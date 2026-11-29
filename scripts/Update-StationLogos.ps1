@@ -284,7 +284,11 @@ if ($none) {
     $lines.Add('')
     $lines.Add('| Station | Candidates | Why not |')
     $lines.Add('| :--- | :--- | :--- |')
-    foreach ($result in $none) { $lines.Add("| $($result.Title) | $($result.Tried) | $($result.Reasons) |") }
+    # An empty cell ("|  |") fails markdownlint MD060 in the pull request (refresh of 2026-11-28): no candidate, no reason.
+    foreach ($result in $none) {
+        $why = if ([string]::IsNullOrWhiteSpace("$($result.Reasons)")) { 'no candidate found' } else { $result.Reasons }
+        $lines.Add("| $($result.Title) | $($result.Tried) | $why |")
+    }
     $lines.Add('')
 }
 $report = $lines -join "`n"
