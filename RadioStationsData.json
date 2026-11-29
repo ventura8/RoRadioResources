@@ -1065,7 +1065,7 @@
       {
         "GUID": "9fa8fb1b-ed13-4c15-88bc-cee535b8468d",
         "Title": "Radio Gansta",
-        "Url": "http://live.radiogangsta.ro:8800/;",
+        "Url": "https://live.radiogangsta.ro:8800/stream",
         "ImageUrl": "radio-gansta.png"
       },
       {
@@ -1095,7 +1095,7 @@
       {
         "GUID": "78a556fc-6b2e-400a-afc3-8552fd34fba2",
         "Title": "Radio Nebunya",
-        "Url": "http://radionebunya.sytes.net:7575/;",
+        "Url": "http://asculta.radionebunya.ro:7575/stream",
         "ImageUrl": "radio-nebunya.png"
       },
       {
@@ -1239,7 +1239,7 @@
       {
         "GUID": "7c7964a1-63ae-4ef3-9d52-1128d50ae877",
         "Title": "Radio Bucovina",
-        "Url": "http://live.radiobucovina.ro:8000/",
+        "Url": "https://live.radiobucovina.ro:8000/stream",
         "ImageUrl": "radio-bucovina.png"
       },
       {
