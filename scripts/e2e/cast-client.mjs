@@ -5,7 +5,7 @@
 // media status, PAUSE / PLAY, STOP.
 //
 //   node cast-client.mjs <address> <step> [json|@path]
-//   steps: avail | launch | load | song | tap | jump | pause | play | status | shown | volume | stop
+//   steps: avail | launch | load | song | tap | jump | pause | play | status | shown | apps | volume | stop
 //   On Windows, pass @path (UTF-8 file) so PowerShell cannot strip the JSON's quotes from argv.
 //   "shown" needs no session of its own: it reads what the receiver shows in whichever session runs it (the app's).
 //   "volume" neither: the device's Cast volume ({ level: 0-1, muted }), which every sender's cast plays at.
@@ -276,6 +276,12 @@ async function main() {
             const status = await cast.request(running.transportId, NS.media, { type: 'GET_STATUS' });
             const media = status.status && status.status[0];
             answer = (media && media.customData && media.customData.shown) || null;
+            break;
+        }
+        case 'apps': {
+            // The Cast apps the device runs now (their app ids): what a receiver whose log names none shows.
+            const device = await cast.request('receiver-0', NS.receiver, { type: 'GET_STATUS' });
+            answer = (device.status.applications || []).map((a) => a.appId);
             break;
         }
         case 'volume': {
