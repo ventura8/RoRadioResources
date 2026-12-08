@@ -27,7 +27,7 @@
 
 <body>
   <h1>RoRadio privacy policy</h1>
-  <p class="updated">Last updated 19 November 2026. Applies to RoRadio for Windows (2.x) and RoRadio for Xbox and
+  <p class="updated">Last updated 8 December 2026. Applies to RoRadio for Windows (2.x) and RoRadio for Xbox and
     Windows 10 (1.x) in the Microsoft Store, RoRadio for Android on Google Play, and RoRadio for Linux in the Snap
     Store and as a package.</p>
 
@@ -41,8 +41,10 @@
 
   <h2>What RoRadio never collects</h2>
   <ul>
-    <li>Your name, e-mail address, gamertag, machine name or user name, and your Microsoft account details
-      (cloud sync, below, reads your account identifier on your device and stores only a one-way hash of it).</li>
+    <li>Your name, e-mail address, gamertag, machine name or user name, and your Microsoft or Google account details.
+      Cloud sync, below, sends RoRadio's sync service the sign-in token your provider issued; the service reads your
+      account identifier from it to find your record and stores only a one-way hash of that identifier, never the
+      token.</li>
     <li>Your location.</li>
     <li>Your IP address as part of diagnostics (the diagnostics service is configured with personally identifiable
       information disabled).</li>
@@ -110,7 +112,9 @@
     first in its own cache (RoRadio's sync service on Cloudflare Workers, which keeps the cache in MongoDB Atlas),
     then at Qwant and Google Programmable Search. Those services receive the
     song title and the usual technical data of a web request, such as your IP address, under their own privacy
-    policies; they do not receive your installation identifier. Song titles are not attached to diagnostics.</p>
+    policies; they do not receive your installation identifier. This happens with cloud sync off too: Cloudflare sees
+    your IP address for each cover lookup, and RoRadio's service uses it only to limit the request rate and does not
+    store it. Song titles are not attached to diagnostics.</p>
 
   <h2>Cloud sync (off until you sign in)</h2>
   <p>If you turn on user data synchronisation, RoRadio signs you in with a <strong>Microsoft</strong> or
