@@ -10,9 +10,10 @@ The station list of [RoRadio](https://github.com/ventura8/RoRadio), in one place
 | `scripts/Update-StationUrls.ps1` | Finds a verified current url for every broken station and writes it into the list. |
 | `scripts/Update-StationLogos.ps1` | Finds a logo for every station without one, checks it and adds it to `RadioLogos/` and the list. |
 | `scripts/New-RefreshNote.ps1` | Writes a weekly refresh's release note from the two reports. |
-| `scripts/lib/` | What the scripts share: checked and pinned requests (`Net.ps1`), name matching (`Names.ps1`), the logo check (`normalize_logo.py`, Pillow). |
+| `scripts/Publish-Refresh.ps1` | The refresh's last step: the release note, the pull request (opened and merged), the issue of the stations it could not fix. |
+| `scripts/lib/` | What the scripts share: checked and pinned requests (`Net.ps1`), the stream probe (`Probe.ps1`), name matching (`Names.ps1`), the logo check (`normalize_logo.py`, Pillow). |
 | `docs/releases/` | One release note per change to the list: what changed, where each url or logo was found, the logos themselves. |
-| `tests/` | The list's integrity and the scripts' helpers (Pester), the logo check (Python `unittest`). |
+| `tests/` | The list's integrity and the scripts' helpers (Pester), the probe and the whole refresh end to end against a fake station server (`tests/e2e/`), the logo check (Python, pytest). |
 | `.github/workflows/ci.yml` | Every linter and every test on each pull request and push to `master`. |
 | `.github/workflows/refresh-stations.yml` | Runs the refresh every Monday, opens a pull request with the release note and merges it. |
 
@@ -61,13 +62,46 @@ developer runs:
 
 ```powershell
 ./scripts/ci/Invoke-Lint.ps1    # every linter at its strictest, no inline suppressions
-./scripts/ci/Invoke-Tests.ps1   # the list's integrity, the helpers, the logo check
+./scripts/ci/Invoke-Tests.ps1   # the list's integrity, the helpers, the refresh end to end, the logo check
 ```
+
+The weekly refresh's code is held to **100% coverage**: every command of `Test-StationStreams.ps1`,
+`Update-StationUrls.ps1`, `Update-StationLogos.ps1`, `New-RefreshNote.ps1`, `Publish-Refresh.ps1` and `scripts/lib/*.ps1`
+(Pester code coverage), and every line of `scripts/lib/*.py` (pytest-cov `--cov-fail-under=100`). Below that the
+test run fails and lists the commands no test reached. Most of it comes from `tests/Refresh.E2E.Tests.ps1`, which runs
+the real scripts against `tests/e2e/fake_station_server.py`: a server on 127.0.0.1 that serves a fake station list's
+streams (audio, ICY, HLS, redirects, HTML, HTTP errors, dead ports, a stream that answers once and then fails) and
+the pages the refresh reads (myradioonline.ro, radio-browser.info, the Shoutcast directory, radio.net, Icecast and
+Shoutcast status pages, logos), with a fake GitHub CLI (`tests/e2e/fake-gh.ps1`) and a real git remote. It checks
+that the refresh finds the broken stations and their replacements, writes only urls that played twice, never
+removes, renames or reorders a station, and produces the release note, the pull request and the issue. The scripts
+refuse loopback addresses; the tests open them with `RORADIO_REFRESH_ALLOW_LOOPBACK=1`, which no workflow sets.
+`tests/Probe.Tests.ps1` calls the probe in its own runspace, because `Test-StationStreams.ps1` runs it in parallel
+runspaces that coverage cannot see.
 
 The linters are PSScriptAnalyzer (every rule, every severity), ruff (every rule, lint and format), yamllint
 (strict), actionlint, zizmor, markdownlint, cspell, editorconfig-checker and gitleaks (working tree and history).
+The Cast receiver adds three: ESLint, html-validate and stylelint. ESLint runs `eslint:all` on
+`receiver/receiver.js` and the recommended and strict rules on its tests and the E2E sender
+(`scripts/ci/eslint.config.mjs`). html-validate runs its recommended and accessibility presets. stylelint runs its
+standard config on the page's `<style>`, through postcss-html.
 A finding is fixed in the file; a comment or attribute that silences a linter fails the run. Two paths are left
 out of spelling on purpose: `RadioStationsData.json` and `docs/releases/` are station names, not English.
+
+### The Cast receiver's tests
+
+- `receiver/receiver.js` is the page's whole script (none inline in `receiver/index.html`).
+  `tests/receiver.test.js` loads it with the framework stubbed. `Invoke-Tests.ps1` runs Node's coverage over it and
+  fails below 100 % lines, branches and functions. Every change to the script comes with the tests that keep it at
+  100 %.
+- `tests/receiver.browser.test.js` serves the page and its files (a missing file is a 404) to headless Chrome with
+  Google's real Cast framework. It plays every user flow: the splash with the icon, a load, a song update, a station
+  switch, the touch buttons (on screen, under the song, tapped), pause and resume, a failed stream, and the end
+  back to idle.
+- `scripts/e2e/Test-ReceiverOnTablet.ps1` plays the same flows on a real Pixel Tablet over adb and Cast (a small
+  sender in `scripts/e2e/cast-client.mjs`, no packages). It saves a screenshot per step, then checks
+  `dumpsys media_session` and logcat. It launches the receiver and plays audio at volume 10, so run it only when
+  the device is free.
 
 One-time setup: `python -m pip install -r scripts/ci/requirements.txt`, `npm ci --prefix scripts/ci`,
 `Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser`,
@@ -122,9 +156,91 @@ What the manual revival of 2026-09-29 (137 failing stations, two rounds) taught,
    when that page plays from the station's own host; otherwise a suggestion). A logo must be an image of at least
    128 px, logo-shaped and not blank; the same image for several stations is a placeholder and is not used. It is
    written as `<slug>.png`, at most 400 px. An existing logo is never replaced or renamed by the workflow.
-5. Runs the tests (`scripts/ci/Invoke-Tests.ps1`), writes the release note `docs/releases/<date>-refresh.md`,
-   commits the list, the logos and the note to `automation/station-refresh`, opens (or updates) a pull request
-   whose body is the note (logos shown from that commit), squash-merges it, and asks Pages to rebuild.
+5. Runs the tests (`scripts/ci/Invoke-Tests.ps1`), then `Publish-Refresh.ps1` writes the release note
+   `docs/releases/<date>-refresh.md`, commits the list, the logos and the note to `automation/station-refresh`,
+   opens (or updates) a pull request whose body is the note (logos shown from that commit), squash-merges it, and
+   asks Pages to rebuild.
+6. Keeps the issue **"Stations the weekly refresh could not fix"** current: the stations that need review, the
+   unresolved ones and any source that could not be read (a source that was down means its stations were not
+   searched there). The first run that leaves nothing closes it.
+
+A candidate is written only when it played twice (in the candidate probe and again just before it is chosen), and
+the written list is checked against the old one: the same stations in the same order, only the fixed urls changed.
+Two stations are never given the same new stream in one run.
+
+**Branch protection and the refresh's own pull request.** `master` requires the Lint and Tests checks and refuses
+force pushes. A branch pushed with `GITHUB_TOKEN` starts no workflow, so the refresh pushes with the repository
+secret `REFRESH_TOKEN` (a fine-grained personal access token for this repository only: Contents, Pull requests and
+Issues read and write). That push starts CI on the pull request, and `Publish-Refresh.ps1 -AutoMerge` turns on
+auto-merge, so GitHub merges it once Lint and Tests pass. The refresh job also runs the tests itself before it
+commits. Without the secret the workflow uses `GITHUB_TOKEN` and merges at once, which only works while `master`
+is unprotected.
+
+**Dry run against the live list:** Run workflow with `dry_run` checked (the report goes to the run's summary; no
+commit, pull request or issue), or locally `./scripts/Update-StationUrls.ps1 -ReplaceOnlyDead -WhatIf -ReportPath
+report.md`.
+
+### Retired stations
+
+A station that is dead, with every source read and nothing found (not even a suggestion), for 30 counted days is
+**retired** by `Update-StationLifecycle.ps1`. A run that cannot judge a station pauses its count instead of adding the
+days. Two kinds of run cannot judge it: one where a source could not be read for that station, and one where too many
+stations fail at once.
+
+- Its block leaves `RadioStationsData.json` and goes verbatim to `RetiredStations.json`, with:
+  - its category, and the station it followed;
+  - its last url and logo (the file stays in `RadioLogos/`, for when it comes back);
+  - since when it failed, when it was retired, and the evidence.
+- Retired stations are **rechecked** 30 days after retirement, then 60 days after that check, then 90, then 120.
+  A recheck tries the old url and every source. A failed recheck is published too, so the next check waits.
+- A url that played in two probes **restores** the station. The old url gets a second probe of its own. The station
+  goes after the station it followed while that one is still in the same category; otherwise it goes first in its
+  category.
+- Each station's counted days live in `state/failing.json` on the `refresh-data` branch, so the count survives
+  between runs. A station keeps its count until the pull request that retires it is merged.
+- Nothing is retired or rechecked in a run where more than 10% of the stations fail: that is a source or the
+  network, not the stations.
+- Retirements and restorations are listed in the pull request, the release note and the tracking issue.
+
+**Removed stations are safe for listeners.** RoRadio keeps a removed station's favorite and last-station GUID, so a
+restored station is a favorite again. To retire a station by hand, add an entry to `RetiredStations.json` with
+`GUID`, `Title`, `Url`, `Category` and `NextCheck` (`yyyy-MM-dd`), and optionally `After`, `Block`, `Retired` and
+`Checks`. It is then rechecked on the same schedule.
+
+### Resilience, Sentry and metrics
+
+`scripts/Invoke-Refresh.ps1` runs the whole refresh in three parts. Only the publish part gets a token: the search
+contacts untrusted broadcaster servers.
+
+| Failure | What the refresh does |
+| :--- | :--- |
+| A source is down, slow or rate-limited | curl retries with a growing pause. The other sources still run, and the report names the unreadable source. |
+| The GitHub API fails | Every gh command is tried three times with a growing pause. |
+| master moved during the run | The commit is rebased onto the newest master before it is pushed. A real conflict is reported. |
+| An earlier refresh pull request is still open | It is reused (no second pull request). It is closed when this run changes nothing. |
+| The refresh's own pull request fails CI | It stays open, and the issue says which checks fail. The next run pushes to the same pull request. |
+| A run was cut short | Every file is written whole or not at all, the branch is force-pushed, and the data is pushed last: the next run starts clean. |
+| The station list is corrupt or cut short | The run stops before probing, and nothing is written. |
+| The runner's network is blocked (over half the stations fail) | Nothing is searched or written. With over 10% failing, nothing is retired. |
+| `REFRESH_TOKEN` is missing or expired | The run falls back to the workflow token. Sentry and the summary say so. Without any working token it stops with that reason. |
+| A probe or a step hangs | Each probe has its own timeout, each step and the job have one too. |
+| A run fails | A daily retry (Tuesday to Saturday) runs the refresh again until one succeeds. "Succeeded" is read from the recorded runs, so a skipped retry does not count. Run workflow reruns it by hand. A failed run is recorded too: its stage, its reason, its times. |
+
+**Sentry:** every failure and unhandled exception goes to the Sentry project `roradioresources-updater`
+(organization 77bits), through the envelope API. The DSN is the `SENTRY_DSN` secret. Each event carries:
+
+- the run id, the stage, the station and the source as tags;
+- the run's steps as breadcrumbs;
+- no secrets: tokens are removed from every text.
+
+**Metrics:** each run appends one JSON line to `metrics/runs.jsonl` on the `refresh-data` branch, with:
+
+- the stations probed, failing, dead, fixed, unresolved, retired and restored;
+- per source: the queries, the fixes found, the candidates and the milliseconds;
+- each stage's seconds, the retries, and how many days each failing station has failed.
+
+The tracking issue shows the trend of the last eight runs and each source's hit rate. The strong sources are tried
+in the order of their hit rate over the last 12 runs.
 
 It does **not** merge when more than 15 urls or 20 logos changed at once: a wave of urls that size is more likely
 the runner's network than fifteen stations moving in one week, and that many logos is worth a look first. That

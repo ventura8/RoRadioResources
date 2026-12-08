@@ -1,8 +1,15 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--
+        Content Security Policy: scripts only from the Cast framework on www.gstatic.com (and the Shaka player it loads,
+        protocol-relative, from ajax.googleapis.com: https on a device, as the page is https) and the page's own
+        receiver.js ('self'); no inline script, no eval, no plugins, no forms, no base. Pictures and streams are the
+        station's own, on any http(s) host.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com ajax.googleapis.com; style-src 'unsafe-inline' https://www.gstatic.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://www.gstatic.com data:; img-src https: http: data: blob:; media-src https: http: data: blob:; connect-src https: http: wss: ws://localhost:8008; worker-src blob: https://www.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
     <title>RoRadio</title>
     <!--
         The RoRadio Cast receiver (2.4.5). A Chromecast, a TV or a smart display loads this page when the app casts a
@@ -16,22 +23,26 @@
         group, as in the app). A press is not played here: the page broadcasts a media status whose customData is
         {"step": "previous"|"next", "stepId": n}, and the app steps through the group exactly as its own buttons do,
         then loads the new station here.
+        Touch displays (2.4.5): the page plays through its own audio element and declares uiConfig.touchScreenOptimizedApp,
+        so a Pixel Tablet or a Nest Hub shows this page, not Google's default audio UI. The device still draws its
+        system media bar (previous / pause / next) over the bottom; the page keeps above it and has no buttons of its own.
         The cover fills the safe area's height on the left (the station's logo takes its place when the song has no
         cover), the station's logo heads the song's column, and the text is sized for a room away from the TV.
         Layout rules (Cast design guidelines): everything inside a 5 % safe area, text at least 24 px at 720p, white on
-        a dark scrim over the blurred cover, a fixed grid so no element can grow into another, long text clamped with an
-        ellipsis. Audio-only devices draw nothing and play the audio.
+        a dark scrim over the blurred cover, a fixed grid so no element can grow into another, and long text never cut:
+        it wraps and shrinks to fit (receiver/fit.js). Audio-only devices draw nothing and play the audio.
     -->
     <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
     <style>
         :root {
             color-scheme: dark;
+
             --safe-x: 5vw;
             --safe-y: 5vh;
             --gap: clamp(16px, 3.5vmin, 48px);
-            --text: #ffffff;
+            --text: #fff;
             --muted: rgb(255 255 255 / 78%);
-            --scrim: rgb(8 10 14 / 72%);
+            --scrim: rgb(8 10 14 / 64%);
             --accent: #ff6a3d;
         }
 
@@ -50,20 +61,27 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Google's player plays the stream; this page draws its own screen. */
-        cast-media-player {
+        /*
+         * The page's own audio element plays the stream (player.setMediaElement): with Google's cast-media-player, a
+         * touch display (Pixel Tablet, Nest Hub) drew its default audio UI over this page.
+         */
+        #media {
             display: none;
         }
 
+        /*
+         * The whole screen behind the song: its cover (the station's logo when it has none), blurred but still known (its
+         * colours and shapes show: 14vmin left an even olive tint on the tablet), under a dark scrim that keeps the
+         * white text readable (WCAG AA, measured on the real pixels). A new song or station crossfades into the last one.
+         */
         #backdrop {
             position: fixed;
-            inset: -10%;
+            inset: -6%;
             background-position: center;
             background-size: cover;
-            filter: blur(60px) saturate(1.3);
-            transform: scale(1.1);
+            filter: blur(3vmin) saturate(1.1);
             opacity: 0;
-            transition: opacity 600ms ease;
+            transition: opacity 800ms ease, background-image 800ms ease;
         }
 
         #backdrop.shown {
@@ -73,20 +91,34 @@
         #scrim {
             position: fixed;
             inset: 0;
-            background: linear-gradient(180deg, var(--scrim), rgb(8 10 14 / 88%));
+            background: linear-gradient(180deg, var(--scrim), rgb(8 10 14 / 78%));
+            transition: background-color 800ms ease;
+        }
+
+        /*
+         * The app's cover colour theme (opt-in in the app): the scrim takes the app's tint, the colour white text reads
+         * on (AppColorHelper.ReadableTint), over a neutral dark layer, so the cover's own colours still show through
+         * (a tint at 80-92% covered them in one olive wash); the accent colours the page's highlights. Off: the default look.
+         * Only where relative colours work: an older receiver engine keeps the default scrim, never none (CodeRabbit, #46).
+         */
+        @supports (color: rgb(from red r g b / 50%)) {
+            body.themed #scrim {
+                background:
+                    linear-gradient(180deg, rgb(from var(--theme-tint) r g b / 30%), rgb(from var(--theme-tint) r g b / 45%)),
+                    linear-gradient(180deg, rgb(8 10 14 / 52%), rgb(8 10 14 / 68%));
+            }
         }
 
         main {
             position: fixed;
             inset: var(--safe-y) var(--safe-x);
             display: grid;
-            grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-            grid-template-rows: minmax(0, 1fr) auto;
-            grid-template-areas:
-                "cover song"
-                "captions captions";
-            column-gap: var(--gap);
-            row-gap: var(--gap);
+            grid-template:
+                "cover song" minmax(0, 1fr)
+                "captions captions" auto
+                / minmax(0, auto) minmax(0, 1fr);
+            gap: var(--gap);
+
             /* The cover and the song from the same top: the station's logo level with the cover's top edge. */
             align-items: start;
         }
@@ -115,16 +147,20 @@
             aspect-ratio: 1;
             border-radius: clamp(12px, 2vmin, 28px);
             object-fit: cover;
-            background: rgb(255 255 255 / 8%);
-            box-shadow: 0 2vmin 6vmin rgb(0 0 0 / 55%);
-            /* No animation of its size: shrinking as a caption band appeared, it covered the band for 300 ms. */
+
+            /*
+             * The picture sits directly on the page: no background, plate, card or shadow behind the cover or the
+             * logo (owner, 2026-11-14). No animation of its size: shrinking as a caption band appeared, it covered
+             * the band for 300 ms.
+             */
+            background: none;
+            box-shadow: none;
         }
 
-        /* No cover for the song: the station's own logo in its place, whole, on white. */
+        /* No cover for the song: the station's own logo in its place, whole, as it is drawn. */
         #cover.logo {
             object-fit: contain;
-            padding: 4vmin;
-            background: #ffffff;
+            border-radius: 0;
         }
 
         /*
@@ -137,16 +173,27 @@
             max-height: 100%;
             overflow: hidden;
             display: grid;
+
+            /*
+             * A fixed layout, the same with and without a cover (owner, 2026-11-14): the song's text from the top of
+             * the cover, the station's logo and name at the column's bottom, level with the cover's bottom edge. The
+             * column is the cover's height, so nothing moves between a song and the station alone.
+             */
+            height: var(--cover);
+            grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
             align-content: start;
             row-gap: clamp(8px, 1.6vmin, 22px);
         }
 
+        /*
+         * Never cut, never an ellipsis (owner, 2026-11-14): every text wraps over as many lines as it needs, and
+         * receiver/fit.js shrinks the song's texts until they all fit the column.
+         */
         #song > * {
             margin: 0;
             min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
 
         #title {
@@ -154,10 +201,6 @@
             font-weight: 700;
             line-height: 1.1;
             letter-spacing: -0.01em;
-            white-space: normal;
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 2;
         }
 
         #artist {
@@ -166,8 +209,12 @@
             line-height: 1.2;
         }
 
-        /* The album and its year on one line: "Deliria · 2015". */
-        #release {
+        /*
+         * The album, and under it the year on a line of its own; the year joins the album's line ("Deliria · 2015")
+         * only when the column has no room for it (receiver.js).
+         */
+        #release,
+        #yearLine {
             font-size: clamp(24px, 5.5vmin, 80px);
             color: var(--muted);
             line-height: 1.25;
@@ -179,9 +226,10 @@
 
         #station {
             display: flex;
+            grid-row: 6;
+            align-self: end;
             align-items: center;
             min-width: 0;
-            margin-bottom: clamp(4px, 1vmin, 14px);
         }
 
         #station img {
@@ -189,23 +237,28 @@
             width: clamp(72px, 22vmin, 300px);
             height: clamp(72px, 22vmin, 300px);
             flex: none;
-            border-radius: 22%;
             object-fit: contain;
-            /* In vmin: a padding in % is a share of the column's width, which left no room for the logo. */
-            padding: clamp(4px, 1vmin, 14px);
-            background: #ffffff;
-            box-shadow: 0 1vmin 3vmin rgb(0 0 0 / 45%);
+
+            /* Beside a cover the logo looks as it does in the cover's place: transparent, no plate or shadow. */
+            background: none;
+        }
+
+        /*
+         * A dark logo (dark lettering on transparency, measured by receiver.js) on the dark screen: a white glow
+         * around its own shapes makes it readable, with no plate or tile behind it.
+         */
+        #station img.light,
+        #cover.light {
+            filter: drop-shadow(0 0 0.3vmin rgb(255 255 255 / 95%)) drop-shadow(0 0 1.2vmin rgb(255 255 255 / 70%));
         }
 
         /* The station's name beside its logo: never a placeholder, nothing when the app sends none. */
         #stationName {
             min-width: 0;
             margin-left: clamp(10px, 2vmin, 28px);
-            overflow: hidden;
             color: var(--muted);
             font-size: clamp(22px, 4vmin, 56px);
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            overflow-wrap: anywhere;
         }
 
         #station img:not([src]) {
@@ -225,17 +278,19 @@
             text-align: center;
         }
 
-        /* Clamped inside the band: the band's padding never shows a cut third line. */
+        /* Never cut either: a caption the screen has no room for yields its band to the song (receiver/fit.js). */
         #captionText {
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 2;
+            overflow-wrap: anywhere;
+        }
+
+        body.caption-yields #captions {
+            display: none;
         }
 
         #captions.empty,
         /* By class, set by show(): a selector a receiver's browser does not know (:has) would drop the whole rule. */
         #release.empty,
+        #yearLine.empty,
         #station.empty {
             display: none;
         }
@@ -246,19 +301,79 @@
             inset: 0;
             display: grid;
             place-content: center;
+            justify-items: center;
             text-align: center;
-            row-gap: 2vmin;
+            row-gap: 2.4vmin;
+            background: radial-gradient(circle at 50% 42%, rgb(255 106 61 / 18%), transparent 55%), #08090c;
         }
 
+        /* The app's own icon on a soft tile (1920 x 1080: 216 px; 2560 x 1600: 320 px). */
+        #appIcon {
+            width: clamp(120px, 20vmin, 320px);
+            height: clamp(120px, 20vmin, 320px);
+            padding: clamp(16px, 2.6vmin, 40px);
+            box-sizing: border-box;
+            border-radius: 22%;
+            background: rgb(255 255 255 / 8%);
+            box-shadow: 0 2vmin 6vmin rgb(0 0 0 / 50%);
+            object-fit: contain;
+        }
+
+        /* The last station's stream failed: the status says so, in the accent colour. */
+        body.failed #status {
+            max-width: 70vw;
+            color: var(--accent);
+        }
+
+        #idle #hint {
+            /* 24 px at 1080p and in proportion above it (10-foot UI): 2.4 % of the height. */
+            font-size: max(2.4vh, 16px);
+            color: rgb(255 255 255 / 60%);
+        }
+
+        /*
+         * A touch display (Pixel Tablet) draws its system media bar over the bottom of the page: progress, LIVE, the
+         * output chip, previous / pause / next, from 73 % of the height down (2560 x 1600, 2026-11-14). Its time bar
+         * and LIVE counter stay even though the receiver declares no SEEK: the system UI draws them and the receiver
+         * cannot remove them; seeking is no longer offered (2026-11-15). The page keeps out of that band: the song, the cover and the captions end above it, nothing is drawn under the bar.
+         */
+        body.touch {
+            --system-bar: 30vh;
+            --cover: min(64vh, 48vw);
+        }
+
+        body.touch.captioned {
+            --cover: min(44vh, 48vw);
+        }
+
+        body.touch main,
+        body.touch #idle {
+            bottom: var(--system-bar);
+        }
+
+        /* Less height above the bar: the logo and the song's text a size smaller, so a long song still fits. */
+        body.touch #station img {
+            width: clamp(56px, 14vmin, 240px);
+            height: clamp(56px, 14vmin, 240px);
+        }
+
+        body.touch #title {
+            font-size: clamp(32px, 7vmin, 120px);
+        }
+
+        body.touch #artist {
+            font-size: clamp(26px, 5vmin, 84px);
+        }
+
+        body.touch #release,
+        body.touch #yearLine {
+            font-size: clamp(24px, 4vmin, 64px);
+        }
+
+        /* The app's icon is the page's heading: no wordmark beside it (owner, 2026-11-14), its alt text names it. */
         #idle h1 {
             margin: 0;
-            font-size: clamp(40px, 9vmin, 120px);
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-
-        #idle h1 span {
-            color: var(--accent);
+            line-height: 0;
         }
 
         #idle p {
@@ -274,13 +389,17 @@
 
         /* A tall screen (a display turned upright): the cover above the song. */
         @media (aspect-ratio < 1) {
+            /* Upright, the song is under the cover: its column is as tall as its text. */
+            #song {
+                height: auto;
+            }
+
             main {
-                grid-template-columns: minmax(0, 1fr);
-                grid-template-rows: auto minmax(0, 1fr) auto;
-                grid-template-areas:
-                    "cover"
-                    "song"
-                    "captions";
+                grid-template:
+                    "cover" auto
+                    "song" minmax(0, 1fr)
+                    "captions" auto
+                    / minmax(0, 1fr);
                 justify-items: center;
                 text-align: center;
             }
@@ -289,6 +408,12 @@
             body,
             body.captioned {
                 --cover: min(84vw, 36vh);
+            }
+
+            /* Upright on a touch display: the same, above the system media bar. */
+            body.touch,
+            body.touch.captioned {
+                --cover: min(84vw, 24vh);
             }
 
             #station img {
@@ -309,214 +434,30 @@
     </style>
 </head>
 <body>
-    <cast-media-player></cast-media-player>
+    <audio id="media"></audio>
     <div id="backdrop" aria-hidden="true"></div>
     <div id="scrim" aria-hidden="true"></div>
-    <div id="idle">
-        <h1>Ro<span>Radio</span></h1>
-        <p>Ready to play</p>
-    </div>
+    <section id="idle" aria-label="RoRadio">
+        <h1><img id="appIcon" src="icon.png" alt="RoRadio"></h1>
+        <p id="status">Ready to play</p>
+        <p id="hint">Romanian radio, live</p>
+    </section>
     <main>
         <img id="cover" alt="">
         <section id="song" aria-live="polite">
             <div id="station" class="empty"><img alt=""><span id="stationName"></span></div>
-            <h1 id="title"></h1>
-            <h2 id="artist"></h2>
+            <p id="title"></p>
+            <p id="artist"></p>
             <p id="release"><span id="album"></span><span id="year"></span></p>
+            <p id="yearLine" class="empty"></p>
         </section>
         <div id="captions" class="empty" aria-live="polite"><span id="captionText"></span></div>
     </main>
-    <script>
-        'use strict';
-
-        const context = cast.framework.CastReceiverContext.getInstance();
-        const player = context.getPlayerManager();
-        const byId = (id) => document.getElementById(id);
-
-        /** The year of a release date ("2015" or "2015-03-01"); empty when there is none. */
-        function yearOf(date) {
-            return typeof date === 'string' ? date.slice(0, 4) : '';
-        }
-
-        /**
-         * Sets an image's source once it has loaded, so a broken url never shows a broken picture. Only the newest
-         * request for an image applies: a slow old cover never replaces a newer one, nor brings back a removed one.
-         */
-        function showImage(image, url, onShown) {
-            const request = (image.dataset.request = String(Number(image.dataset.request || 0) + 1));
-            if (!url) {
-                image.removeAttribute('src');
-                return;
-            }
-
-            const probe = new Image();
-            probe.onload = () => {
-                if (image.dataset.request !== request) {
-                    return;
-                }
-
-                image.src = url;
-                if (onShown) {
-                    onShown(url);
-                }
-            };
-            probe.onerror = () => {
-                // A picture that does not load: none, rather than the last song's.
-                if (image.dataset.request !== request) {
-                    return;
-                }
-
-                image.removeAttribute('src');
-                if (onShown) {
-                    onShown(null);
-                }
-            };
-            probe.src = url;
-        }
-
-        /**
-         * The app's data for this item: {"caption", "previous", "next"} as JSON text; a plain string (older app builds)
-         * is the caption alone, with no steps.
-         */
-        function appData(customData) {
-            const none = { caption: '', previous: false, next: false, station: '', logo: '' };
-            const text = (value) => (typeof value === 'string' ? value : '');
-            if (typeof customData !== 'string') {
-                return none;
-            }
-
-            if (customData.startsWith('{')) {
-                try {
-                    const data = JSON.parse(customData);
-                    return {
-                        caption: text(data.caption),
-                        previous: data.previous === true,
-                        next: data.next === true,
-                        station: text(data.station),
-                        logo: text(data.logo),
-                    };
-                } catch (e) {
-                    // Not the app's JSON: a caption that starts with a brace.
-                }
-            }
-
-            return { ...none, caption: customData };
-        }
-
-        const Command = cast.framework.messages.Command;
-        const stepCommands = Command.QUEUE_PREV | Command.QUEUE_NEXT;
-        let baseCommands = null;
-
-        /**
-         * Previous / next as the app offers them: declared only for a step the station has, so the device's own media
-         * controls (smart display, Google TV, Google Home) show exactly those buttons.
-         */
-        function showSteps(previous, next) {
-            if (baseCommands === null) {
-                baseCommands = player.getSupportedMediaCommands() & ~stepCommands;
-            }
-
-            const commands = baseCommands | (previous ? Command.QUEUE_PREV : 0) | (next ? Command.QUEUE_NEXT : 0);
-            player.setSupportedMediaCommands(commands, true);
-        }
-
-        /** A previous / next press, for the app: a media status whose customData names it, numbered upwards. */
-        let lastStepId = 0;
-        function step(name) {
-            lastStepId = Math.max(Date.now(), lastStepId + 1);
-            player.broadcastStatus(false, undefined, { step: name, stepId: lastStepId });
-        }
-
-        /** Draws the song of `media`: its metadata, its pictures (the cover, then the station's logo), its caption. */
-        function show(media) {
-            const metadata = (media && media.metadata) || {};
-            byId('title').textContent = metadata.title || metadata.songName || '';
-            byId('artist').textContent = metadata.artist || metadata.subtitle || '';
-            byId('album').textContent = metadata.albumName || '';
-            byId('year').textContent = yearOf(metadata.releaseDate);
-            byId('release').classList.toggle('empty', !metadata.albumName && !yearOf(metadata.releaseDate));
-            const data = appData(media && media.customData);
-            const caption = data.caption;
-            showSteps(data.previous, data.next);
-            byId('captionText').textContent = caption;
-            byId('captions').classList.toggle('empty', !caption);
-            document.body.classList.toggle('captioned', Boolean(caption));
-
-            // The app sends [cover, station logo] when the song has a cover, and [station logo] alone when it has none:
-            // the logo then takes the cover's place, whole, and is not shown twice. Since 2.4.5 the customData also
-            // names the station and its logo, so the logo shows beside the cover whatever the images hold.
-            const images = metadata.images || [];
-            const cover = images[0] && images[0].url;
-            const logo = (images[1] && images[1].url) || (data.logo !== cover ? data.logo : '');
-            byId('stationName').textContent = data.station;
-            byId('cover').classList.toggle('logo', Boolean(cover) && !logo);
-            const backdrop = byId('backdrop');
-            const showBackdrop = (url) => {
-                // No picture for this song (none sent, or it did not load): no backdrop from the last one.
-                backdrop.style.backgroundImage = url ? `url("${url}")` : '';
-                backdrop.classList.toggle('shown', Boolean(url));
-            };
-            if (!cover) {
-                showBackdrop(null);
-            }
-
-            showImage(byId('cover'), cover, showBackdrop);
-            const station = byId('station');
-            station.classList.toggle('empty', !logo && !data.station);
-            showImage(station.querySelector('img'), logo);
-            document.body.classList.add('playing');
-        }
-
-        /** A LOAD: the station starts; its song is shown with it. */
-        player.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, (request) => {
-            if (request.media) {
-                show(request.media);
-            }
-
-            return request;
-        });
-
-        /**
-         * A song change or a caption (the app's QUEUE_UPDATE of the item playing): shown here, and given to the
-         * player's media information so the senders' notifications and the Google Home app show the new song too.
-         */
-        player.setMessageInterceptor(cast.framework.messages.MessageType.QUEUE_UPDATE, (request) => {
-            // A sender's previous / next (the Google Home app, an Android notification) is a jump in the queue: the app
-            // steps instead, and loads the station it reaches.
-            if (request.jump === 1 || request.jump === -1) {
-                step(request.jump === 1 ? 'next' : 'previous');
-                return null;
-            }
-
-            const media = request.items && request.items[0] && request.items[0].media;
-            if (media && media.metadata) {
-                show(media);
-                const playing = player.getMediaInformation();
-                if (playing) {
-                    // The new song's metadata whole: an album or a year the new song has none of must not stay.
-                    playing.metadata = media.metadata;
-                    playing.customData = media.customData;
-                    player.setMediaInformation(playing, true);
-                }
-            }
-
-            return request;
-        });
-
-        /*
-         * The device's own previous / next (a smart display's touch controls, Google TV's remote, the Assistant) reach
-         * the page as a QUEUE_UPDATE jump, above. No interceptor for QUEUE_NEXT / QUEUE_PREV: the framework names them in
-         * MessageType but throws "Unknown message type" for an interceptor, which stopped this script before
-         * context.start(), so the page never answered the launch and the app fell back to the Default Media Receiver
-         * after 30 s (Pixel Tablet, 2026-11-14).
-         */
-
-        player.addEventListener(cast.framework.events.EventType.MEDIA_FINISHED, () => document.body.classList.remove('playing'));
-
-        const options = new cast.framework.CastReceiverOptions();
-        // A radio station plays until it is stopped; the receiver stays while it is idle between two stations.
-        options.maxInactivity = 3600;
-        context.start(options);
-    </script>
+    <!-- The page's scripts: after the elements they draw in, as the framework above; the logo measure first. -->
+    <script src="logo-tone.js"></script>
+    <script src="theme.js"></script>
+    <script src="layout-report.js"></script>
+    <script src="fit.js"></script>
+    <script src="receiver.js"></script>
 </body>
 </html>

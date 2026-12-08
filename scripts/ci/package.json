@@ -2,14 +2,25 @@
   "name": "roradioresources-lint-tools",
   "version": "1.0.0",
   "private": true,
-  "description": "Pinned Node-based linters of scripts/ci/Invoke-Lint.ps1 (markdownlint, cspell, editorconfig-checker).",
+  "description": "Pinned Node-based linters of scripts/ci/Invoke-Lint.ps1 (markdownlint, cspell, editorconfig-checker, ESLint, html-validate, stylelint) and axe-core for the receiver's accessibility tests.",
   "license": "MIT",
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "axe-core": "4.14.1",
     "cspell": "10.4.1",
     "editorconfig-checker": "7.0.0",
-    "markdownlint-cli2": "0.24.0"
+    "eslint": "10.14.0",
+    "globals": "17.15.0",
+    "html-validate": "11.21.1",
+    "markdownlint-cli2": "0.24.1",
+    "postcss-html": "2.0.0",
+    "stylelint": "18.1.0",
+    "stylelint-config-standard": "41.0.0"
   },
   "overrides": {
-    "katex": "0.19.0"
+    "katex": "0.19.0",
+    "eslint": {
+      "minimatch": "11.0.3"
+    }
   }
 }

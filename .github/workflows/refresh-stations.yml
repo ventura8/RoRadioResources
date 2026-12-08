@@ -1,10 +1,13 @@
 name: Refresh station urls and logos
 
-# Broadcasters move their streams and change their logos without notice. Once a week this probes every station,
-# finds a verified current url for the broken ones (scripts/Update-StationUrls.ps1) and a logo for the stations
-# without one (scripts/Update-StationLogos.ps1), checks the list (scripts/ci/Invoke-Tests.ps1), writes the release
-# note docs/releases/<date>-refresh.md, opens a pull request with it and merges it, so GitHub Pages serves the fixed
-# list and logos to every RoRadio install within minutes.
+# Broadcasters move their streams and change their logos without notice. Once a week scripts/Invoke-Refresh.ps1
+# probes every station, finds a verified current url for the broken ones, retires the stations gone for 30 days and
+# restores retired ones that play again, finds logos, runs the tests, then opens a pull request with the release note
+# docs/releases/<date>-refresh.md and merges it, so GitHub Pages serves the list to every RoRadio install within
+# minutes; it keeps the issue "Stations the weekly refresh could not fix" current, reports every failure to Sentry
+# and keeps its own data (failing dates, metrics) on the refresh-data branch. A run that fails is retried every day
+# until one succeeds. The whole flow runs end to end against fakes in tests/Refresh.E2E.Tests.ps1 and
+# tests/Resilience.E2E.Tests.ps1.
 on:
   workflow_dispatch:
     inputs:
@@ -12,8 +15,13 @@ on:
         description: Merge the pull request when the fix is small enough
         type: boolean
         default: true
+      dry_run:
+        description: Dry run against the live station list (report only; no commit, pull request or issue)
+        type: boolean
+        default: false
   schedule:
-    - cron: '17 4 * * 1'  # Mondays 04:17 UTC
+    - cron: '17 4 * * 1'    # Mondays 04:17 UTC: the weekly refresh
+    - cron: '47 5 * * 2-6'  # Tuesday to Saturday: the retry, which runs only when no refresh succeeded this week
 
 permissions:
   contents: read
@@ -24,113 +32,97 @@ concurrency:
 
 jobs:
   refresh:
+    name: Refresh the station urls and logos
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     permissions:
-      contents: write       # push the refresh branch and merge it
+      contents: write       # push the refresh branch and the refresh-data branch, merge
       pull-requests: write  # open and merge the pull request
+      issues: write         # keep the issue of the stations it could not fix current
       pages: write          # request a Pages build after the merge
-      actions: write        # re-enable this workflow so GitHub does not disable it after 60 quiet days
+      actions: write        # read earlier runs (the retry); re-enable this workflow after 60 quiet days
+    # A token is given only to the steps that need one: the search runs the station scripts against untrusted
+    # broadcaster servers and gets none.
     env:
-      GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      BRANCH: automation/station-refresh
-      # More fixes than this in one run means the runner's network, not the stations, is the problem
-      # (a US runner blocked by Romanian geo-restrictions): the pull request stays open for a human.
-      MAX_AUTO_MERGE: '15'
-      # More new logos than this at once is worth a look before every listener sees them.
-      MAX_AUTO_MERGE_LOGOS: '20'
-      MERGE: ${{ github.event_name == 'schedule' || inputs.merge }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
+      - name: Is there work (the retry runs only when no refresh succeeded this week, by the recorded runs)
+        id: due
+        shell: pwsh
+        env:
+          RETRY: ${{ github.event.schedule == '47 5 * * 2-6' }}
+        run: ./scripts/Invoke-Refresh.ps1 -Stage Due -RetryOnly:($env:RETRY -eq 'true') -OutputPath $env:GITHUB_OUTPUT
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        if: steps.due.outputs.due == 'true'
         with:
           python-version: '3.13'
 
-      - name: Install Pillow and Pester (pinned)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        if: steps.due.outputs.due == 'true'
+        with:
+          node-version: '24'
+
+      - name: Install the Python tools and Pester (pinned)
+        if: steps.due.outputs.due == 'true'
         shell: pwsh
+        timeout-minutes: 10
         run: |
           python -m pip install --quiet -r scripts/ci/requirements.txt
           Install-Module Pester -RequiredVersion 6.2.0 -Scope CurrentUser -Force -SkipPublisherCheck
 
-      - name: Probe the stations and fix the broken urls
-        id: urls
+      # The search stage runs the whole test suite, and tests/receiver.browser.test.js loads axe-core from
+      # scripts/ci/node_modules: without it every run since 2026-11-24 failed before publishing. No package
+      # lifecycle scripts, as in CI.
+      - name: Install axe-core (pinned)
+        if: steps.due.outputs.due == 'true'
+        timeout-minutes: 10
+        run: npm ci --prefix scripts/ci --ignore-scripts --no-audit --no-fund
+
+      - name: Search (probe, fix urls, retire and restore, logos, tests)
+        if: steps.due.outputs.due == 'true'
         shell: pwsh
+        timeout-minutes: 75
         # Only outright dead streams: from a US runner an HTTP error can be geo-blocking (see the script's help).
-        run: |
-          $results = ./scripts/Update-StationUrls.ps1 -ReplaceOnlyDead -ReportPath "$env:RUNNER_TEMP/urls.md"
-          "count=$(@($results | Where-Object NewUrl).Count)" >> $env:GITHUB_OUTPUT
-
-      - name: Find logos for the stations without one
-        id: logos
         # Released apps older than the Pages logo fallback (RoRadio 2.0.1, 1.6.x) look for a logo only in their own
-        # package and show an empty tile for one they do not bundle, so this step waits for the repository variable
-        # REFRESH_LOGOS, set to 'true' once the releases that load such logos from Pages are out (README).
-        if: vars.REFRESH_LOGOS == 'true'
-        shell: pwsh
-        run: |
-          $results = ./scripts/Update-StationLogos.ps1 -Python python -ReportPath "$env:RUNNER_TEMP/logos.md"
-          "count=$(@($results | Where-Object File).Count)" >> $env:GITHUB_OUTPUT
-
-      - name: Check the list before committing (a pull request opened by this workflow starts no CI)
-        shell: pwsh
-        run: ./scripts/ci/Invoke-Tests.ps1 -Python python
-
-      - name: Write the release note, open and merge the pull request
-        shell: bash
+        # package, so logos wait for the repository variable REFRESH_LOGOS (README).
         env:
-          URLS: ${{ steps.urls.outputs.count }}
-          LOGOS: ${{ steps.logos.outputs.count || '0' }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LOGOS: ${{ vars.REFRESH_LOGOS == 'true' }}
         run: |
-          set -euo pipefail
-          day=$(date -u +%F)
-          note="docs/releases/${day}-refresh.md"
-          logo_report=()
-          if [ -f "$RUNNER_TEMP/logos.md" ]; then logo_report=(-LogoReport "$RUNNER_TEMP/logos.md"); fi
-          pwsh -NoProfile -File scripts/New-RefreshNote.ps1 -UrlReport "$RUNNER_TEMP/urls.md" "${logo_report[@]}" \
-            -Path "$note" -Date "$day" -RunUrl "$RUN_URL"
-          cat "$note" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$URLS" = '0' ] && [ "$LOGOS" = '0' ]; then
-            echo "Nothing changed." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
+          ./scripts/Invoke-Refresh.ps1 -Stage Search -ReplaceOnlyDead -Logos:($env:LOGOS -eq 'true') `
+            -DryRun:($env:DRY_RUN -eq 'true') -Python python -RunUrl $env:RUN_URL
+          Get-Content "$env:RUNNER_TEMP/urls.md" | Add-Content $env:GITHUB_STEP_SUMMARY
 
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -C "$BRANCH"
-          git add RadioStationsData.json RadioLogos "$note"
-          git commit -q -m "Refresh $URLS station url(s) and $LOGOS logo(s) ($day)"
-          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git" "HEAD:refs/heads/$BRANCH"
-
-          # The pull request body is the same note, its logos read from this commit (a relative path does not
-          # render there; the commit stays reachable through the pull request after the branch is deleted).
-          sha=$(git rev-parse HEAD)
-          pwsh -NoProfile -File scripts/New-RefreshNote.ps1 -UrlReport "$RUNNER_TEMP/urls.md" "${logo_report[@]}" \
-            -Path "$RUNNER_TEMP/body.md" -Date "$day" -RunUrl "$RUN_URL" \
-            -ImageBase "https://raw.githubusercontent.com/${GH_REPO}/${sha}/RadioLogos/"
-          title="Refresh $URLS station url(s) and $LOGOS logo(s) ($day)"
-          if gh pr view "$BRANCH" --json state --jq .state 2>/dev/null | grep -qx OPEN; then
-            gh pr edit "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
-          else
-            gh pr create --base master --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
-          fi
-
-          if [ "$MERGE" != 'true' ]; then
-            echo "Merge not requested: the pull request stays open." >> "$GITHUB_STEP_SUMMARY"
-          elif [ "$URLS" -gt "$MAX_AUTO_MERGE" ] || [ "$LOGOS" -gt "$MAX_AUTO_MERGE_LOGOS" ]; then
-            reason="$URLS urls and $LOGOS logos changed, more than $MAX_AUTO_MERGE urls or $MAX_AUTO_MERGE_LOGOS logos:"
-            reason="$reason not merged automatically."
-            gh pr comment "$BRANCH" --body "$reason Check the urls from Romania and look at the logos before merging."
-          else
-            gh pr merge "$BRANCH" --squash --delete-branch
-            gh api -X POST "repos/$GH_REPO/pages/builds" --silent || echo "::warning::Could not request a Pages build."
-          fi
+      - name: Publish (the note, the pull request, the issue, the data)
+        # Also after a failed or cancelled search: then it publishes nothing and only saves the run's record (a
+        # failed run, with its stage and reason), so the metrics show failed attempts too.
+        if: always() && steps.due.outputs.due == 'true' && env.DRY_RUN != 'true'
+        shell: pwsh
+        timeout-minutes: 20
+        # master's branch protection requires the Lint and Tests checks. A branch pushed with GITHUB_TOKEN starts no
+        # workflow, so those checks would never report on the refresh's pull request. With the REFRESH_TOKEN secret
+        # (a fine-grained token of this repository: Contents, Pull requests and Issues read and write) the push
+        # starts CI and the pull request merges itself through auto-merge once Lint and Tests pass. Without the
+        # secret, or when it has expired, the workflow's own token publishes (FALLBACK_TOKEN) and the run says so.
+        env:
+          GH_TOKEN: ${{ secrets.REFRESH_TOKEN || github.token }}
+          FALLBACK_TOKEN: ${{ github.token }}
+          AUTO_MERGE: ${{ secrets.REFRESH_TOKEN != '' }}
+          MERGE: ${{ github.event_name == 'schedule' || inputs.merge }}
+        run: |
+          ./scripts/Invoke-Refresh.ps1 -Stage Publish -Merge:($env:MERGE -eq 'true') -AutoMerge:($env:AUTO_MERGE -eq 'true') `
+            -RunUrl $env:RUN_URL
 
       - name: Keep the schedule alive
         if: always()
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/$GH_REPO/actions/workflows/refresh-stations.yml/enable" --silent

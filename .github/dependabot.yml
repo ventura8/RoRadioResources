@@ -1,14 +1,26 @@
 version: 2
+# A week's cooldown: a freshly published (possibly compromised) release is proposed only after 7 days in public.
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: pip
     directory: /scripts/ci
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: npm
     directory: /scripts/ci
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    # stylelint and stylelint-config-standard are peer-locked: bumped apart, each fails npm ci with ERESOLVE.
+    groups:
+      stylelint:
+        patterns:
+          - "stylelint*"
