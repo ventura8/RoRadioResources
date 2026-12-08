@@ -19,3 +19,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # stylelint and stylelint-config-standard are peer-locked: bumped apart, each fails npm ci with ERESOLVE.
+    groups:
+      stylelint:
+        patterns:
+          - "stylelint*"
