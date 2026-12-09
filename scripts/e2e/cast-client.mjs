@@ -199,8 +199,8 @@ async function main() {
             }
 
             state.transportId = running.transportId;
-            // Every audio test at volume 10 / 100.
-            await cast.request('receiver-0', NS.receiver, { type: 'SET_VOLUME', volume: { level: 0.1 } });
+            // Every audio test at volume 1 / 100 (owner, 2026-12-09).
+            await cast.request('receiver-0', NS.receiver, { type: 'SET_VOLUME', volume: { level: 0.01 } });
             answer = { appId: running.appId, displayName: running.displayName };
             break;
         }
