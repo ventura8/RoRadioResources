@@ -5,9 +5,10 @@
 // media status, PAUSE / PLAY, STOP.
 //
 //   node cast-client.mjs <address> <step> [json|@path]
-//   steps: avail | launch | load | song | tap | jump | pause | play | status | shown | stop
+//   steps: avail | launch | load | song | tap | jump | pause | play | status | shown | apps | volume | stop
 //   On Windows, pass @path (UTF-8 file) so PowerShell cannot strip the JSON's quotes from argv.
 //   "shown" needs no session of its own: it reads what the receiver shows in whichever session runs it (the app's).
+//   "volume" neither: the device's Cast volume ({ level: 0-1, muted }), which every sender's cast plays at.
 // Prints one JSON line: what the device answered. The session (transport id, media session id) is kept in
 // %TEMP%/roradio-cast-e2e.json between calls, so each step is its own call and the script screenshots in between.
 import fs from 'node:fs';
@@ -198,8 +199,8 @@ async function main() {
             }
 
             state.transportId = running.transportId;
-            // Every audio test at volume 10 / 100.
-            await cast.request('receiver-0', NS.receiver, { type: 'SET_VOLUME', volume: { level: 0.1 } });
+            // Every audio test at volume 1 / 100 (owner, 2026-12-09).
+            await cast.request('receiver-0', NS.receiver, { type: 'SET_VOLUME', volume: { level: 0.01 } });
             answer = { appId: running.appId, displayName: running.displayName };
             break;
         }
@@ -275,6 +276,17 @@ async function main() {
             const status = await cast.request(running.transportId, NS.media, { type: 'GET_STATUS' });
             const media = status.status && status.status[0];
             answer = (media && media.customData && media.customData.shown) || null;
+            break;
+        }
+        case 'apps': {
+            // The Cast apps the device runs now (their app ids): what a receiver whose log names none shows.
+            const device = await cast.request('receiver-0', NS.receiver, { type: 'GET_STATUS' });
+            answer = (device.status.applications || []).map((a) => a.appId);
+            break;
+        }
+        case 'volume': {
+            const device = await cast.request('receiver-0', NS.receiver, { type: 'GET_STATUS' });
+            answer = device.status.volume || null;
             break;
         }
         case 'stop': {
