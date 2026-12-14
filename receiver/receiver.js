@@ -415,7 +415,24 @@ const { EventType } = cast.framework.events;
 
 // The station ended: the idle screen again, saying why when its stream failed.
 player.addEventListener(EventType.MEDIA_FINISHED, (event) => showStatus(Boolean(event) && event.endedReason === 'ERROR'));
-player.addEventListener(EventType.ERROR, () => showStatus(true));
+player.addEventListener(EventType.ERROR, (event) => {
+    showStatus(true);
+    reportError('player', event && event.detailedErrorCode);
+});
+
+/**
+ * What failed on the receiver, for the app's diagnostics (2.7.0): the kind (`script`, `promise`, `player`) and a bounded
+ * name (an error class such as TypeError, or the framework's detailed error code), never a message, a url or a station.
+ * The app reads `receiverError` from the status's custom data and counts it (CastReceiverError).
+ */
+function reportError(kind, name) {
+    const known = typeof name === 'number' || (typeof name === 'string' && /^[A-Za-z]{1,40}$/u.test(name));
+    report({ receiverError: { kind, name: known ? String(name) : 'unknown' } });
+}
+
+const errorName = (error) => (error && error.constructor && error.constructor.name) || '';
+window.addEventListener('error', (event) => reportError('script', errorName(event && event.error)));
+window.addEventListener('unhandledrejection', (event) => reportError('promise', errorName(event && event.reason)));
 
 /*
  * No buttons of the page's own: a touch display (Pixel Tablet) always draws its system media bar (progress,
