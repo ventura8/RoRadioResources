@@ -11,15 +11,15 @@ const path = require('node:path');
 const test = require('node:test');
 
 const script = path.join(__dirname, '..', 'receiver', 'receiver.js');
-const logoTone = path.join(__dirname, '..', 'receiver', 'logo-tone.js');
+const logoOutline = path.join(__dirname, '..', 'receiver', 'logo-outline.js');
 const themeScript = path.join(__dirname, '..', 'receiver', 'theme.js');
 const layoutScript = path.join(__dirname, '..', 'receiver', 'layout-report.js');
 const fitScript = path.join(__dirname, '..', 'receiver', 'fit.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'receiver', 'index.html'), 'utf8');
 assert.ok(html.includes('<script src="receiver.js"></script>'), 'receiver/index.html loads receiver.js');
 assert.ok(
-    html.indexOf('<script src="logo-tone.js"></script>') < html.indexOf('<script src="receiver.js"></script>'),
-    'receiver/index.html loads logo-tone.js before receiver.js',
+    html.indexOf('<script src="logo-outline.js"></script>') < html.indexOf('<script src="receiver.js"></script>'),
+    'receiver/index.html loads logo-outline.js before receiver.js',
 );
 assert.ok(!/<script>/.test(html), 'receiver/index.html has no inline script');
 const source = fs.readFileSync(script, 'utf8');
@@ -195,8 +195,10 @@ function run(
     };
     // Pictures load at once ('load'), fail ('error'), or wait for the test to settle them ('later').
     did.probes = [];
+    did.outlines = [];
+    const side = Array.isArray(logoPixels) ? Math.round(Math.sqrt(logoPixels.length / 4)) : 1;
     function Image() {
-        const probe = {};
+        const probe = { naturalWidth: side, naturalHeight: side };
         Object.defineProperty(probe, 'src', {
             set(url) {
                 probe.url = url;
@@ -262,19 +264,29 @@ function run(
                     },
                 },
             },
-            // A canvas that reads back `logoPixels` (RGBA), or throws as a picture without CORS does.
-            createElement: () => ({
-                getContext: () => ({
-                    drawImage: () => undefined,
-                    getImageData: () => {
-                        if (logoPixels === 'tainted') {
-                            throw new Error('The canvas has been tainted by cross-origin data.');
-                        }
+            // A canvas that reads back `logoPixels` (RGBA, a square picture), or throws as a picture without CORS does;
+            // what the page draws into one (the outlined logo) is kept in did.outlines.
+            createElement: () => {
+                const canvas = {
+                    getContext: () => ({
+                        drawImage: () => undefined,
+                        getImageData: () => {
+                            if (logoPixels === 'tainted') {
+                                throw new Error('The canvas has been tainted by cross-origin data.');
+                            }
 
-                        return { data: logoPixels };
+                            return { data: logoPixels };
+                        },
+                        createImageData: (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }),
+                        putImageData: (pixels) => (canvas.drawn = pixels.data),
+                    }),
+                    toDataURL: () => {
+                        did.outlines.push({ data: canvas.drawn, width: canvas.width, height: canvas.height });
+                        return `data:image/png;base64,outline${did.outlines.length}`;
                     },
-                }),
-            }),
+                };
+                return canvas;
+            },
         },
         Image,
     };
@@ -300,9 +312,9 @@ function run(
     }
 
     try {
-        // The page's scripts, in its order: the logo measure, the theme, then the receiver.
-        delete require.cache[logoTone];
-        require(logoTone);
+        // The page's scripts, in its order: the logo outline, the theme, then the receiver.
+        delete require.cache[logoOutline];
+        require(logoOutline);
         delete require.cache[themeScript];
         require(themeScript);
         delete require.cache[layoutScript];
@@ -642,30 +654,122 @@ const pixels = (dark, light, clear) => [
     ...Array(clear).fill([0, 0, 0, 0]).flat(),
 ];
 
-test('a dark logo (dark lettering on transparency) gets the light treatment; a light one does not', () => {
+/** A square RGBA logo `size` px wide: a `mark`-coloured square of `inner` px in its middle, see-through around it. */
+function squareLogo(size, inner, mark) {
+    const from = (size - inner) / 2;
+    const data = [];
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            const inside = x >= from && x < from + inner && y >= from && y < from + inner;
+            data.push(...(inside ? mark : [0, 0, 0, 0]));
+        }
+    }
+
+    return data;
+}
+
+/** The [r, g, b, a] pixel (x, y) of an outline the page drew. */
+const at = (drawn, x, y) => Array.from(drawn.data.slice((y * drawn.width + x) * 4, (y * drawn.width + x) * 4 + 4));
+
+/** receiver/logo-outline.js on its own, for its measure. */
+function outlineModule() {
+    const saved = globalThis.window;
+    globalThis.window = {};
+    try {
+        delete require.cache[logoOutline];
+        require(logoOutline);
+        return globalThis.window.logoOutline;
+    } finally {
+        globalThis.window = saved;
+    }
+}
+
+test('a dark logo on transparency gets the light plate\'s outline, a light one the dark plate\'s (the app\'s LogoOutline)', () => {
     const images = ['https://x/cover.jpg', 'https://x/logo.png'];
-    assert.equal(run([loadWith(images, '')], { logoPixels: pixels(8, 2, 6) }).stationImage.classList.has('light'), true);
-    assert.equal(run([loadWith(images, '')], { logoPixels: pixels(2, 8, 6) }).stationImage.classList.has('light'), false);
-    // Nothing opaque, or a picture the canvas may not read (no CORS): readable as it is.
-    assert.equal(run([loadWith(images, '')], { logoPixels: pixels(0, 0, 6) }).stationImage.classList.has('light'), false);
-    assert.equal(run([loadWith(images, '')], { logoPixels: 'tainted' }).stationImage.classList.has('light'), false);
+    const dark = run([loadWith(images, '')], { logoPixels: pixels(8, 2, 6) });
+    assert.equal(dark.stationImage.classList.has('outlined'), true);
+    assert.equal(dark.logo, 'data:image/png;base64,outline1');
+    const light = run([loadWith(images, '')], { logoPixels: pixels(2, 8, 6) });
+    assert.equal(light.stationImage.classList.has('outlined'), true);
+    // Nothing opaque, a picture the canvas may not read (no CORS), or an empty one: as it is, no outline.
+    for (const logoPixels of [pixels(0, 0, 16), 'tainted', []]) {
+        const plain = run([loadWith(images, '')], { logoPixels });
+        assert.equal(plain.stationImage.classList.has('outlined'), false, String(logoPixels));
+        assert.equal(plain.logo, 'https://x/logo.png');
+    }
 });
 
-test('the logo in the cover\'s place is measured too; a song\'s cover never is', () => {
-    const asCover = run([loadWith(['https://x/logo.png'], '')], { logoPixels: pixels(9, 1, 0) });
-    assert.equal(asCover.elements.cover.classList.has('light'), true);
-    const song = run([loadWith(['https://x/cover.jpg', 'https://x/logo.png'], '')], { logoPixels: pixels(9, 1, 0) });
-    assert.equal(song.elements.cover.classList.has('light'), false);
+test('the outline\'s band is 3 DIP of the 62 DIP logo, its outer 2 DIP the keyline; the logo inside is unchanged', () => {
+    // A 56 px mark: the band is 3 * 56 / 56 = 3 px, so the picture grows by 4 px on each side.
+    const mark = [10, 20, 40, 255];
+    const did = run([loadWith(['https://x/c.jpg', 'https://x/l.png'], '')], { logoPixels: squareLogo(64, 56, mark) });
+    const [drawn] = did.outlines;
+    assert.equal(drawn.width, 56 + 8);
+    const middle = 32;
+    // Inside: the logo's own pixels.
+    assert.deepEqual(at(drawn, 4, middle), mark);
+    assert.deepEqual(at(drawn, middle, middle), mark);
+    // Pixel centres 1, 2 and 3 px out (the band's inner 1 px is the plate, its outer 2 px the keyline, as
+    // LogoOutline.Compose): half the light plate (#E6E6E6) and half its keyline (#B8B8B8), opaque; the keyline,
+    // opaque; the keyline at its anti-aliased outer edge, half covered.
+    assert.deepEqual(at(drawn, 3, middle), [0xCF, 0xCF, 0xCF, 255]);
+    assert.deepEqual(at(drawn, 2, middle), [0xB8, 0xB8, 0xB8, 255]);
+    assert.deepEqual(at(drawn, 1, middle), [0xB8, 0xB8, 0xB8, 128]);
+    // Beyond the band: nothing.
+    assert.equal(at(drawn, 0, 0)[3], 0);
+    // A white mark: the dark plate (#262626) and its keyline (#4A4A4A).
+    const white = run([loadWith(['https://x/c.jpg', 'https://x/w.png'], '')], { logoPixels: squareLogo(64, 56, [255, 255, 255, 255]) });
+    assert.deepEqual(at(white.outlines[0], 3, middle), [0x38, 0x38, 0x38, 255]);
+    assert.deepEqual(at(white.outlines[0], 2, middle), [0x4A, 0x4A, 0x4A, 255]);
 });
 
-test('a slow tone measure of an old logo never marks the new one', () => {
-    const did = run([loadWith(['https://x/c.jpg', 'https://x/old.png'], '')], { pictures: 'later', logoPixels: pixels(9, 1, 0) });
+test('a logo that fills its own opaque rectangle, or reads on either plate, gets no outline', () => {
+    const images = ['https://x/c.jpg', 'https://x/l.png'];
+    // Opaque to every edge, one see-through pixel inside: its own rectangle.
+    const filled = [...pixels(5, 0, 0), ...pixels(0, 0, 1), ...pixels(10, 0, 0)];
+    assert.equal(run([loadWith(images, '')], { logoPixels: filled }).stationImage.classList.has('outlined'), false);
+    const grey = [128, 128, 128, 255];
+    assert.equal(run([loadWith(images, '')], { logoPixels: squareLogo(8, 4, grey) }).stationImage.classList.has('outlined'), false);
+});
+
+test('the plate is chosen as LogoTone chooses it: 3:1 first, a tie at 3:1 decided at 2:1, else the theme\'s', () => {
+    const { tone } = outlineModule();
+    const clear = [0, 0, 0, 0];
+    // #606060 shows at 3:1 on the light plate only and at 2:1 on both; #A8A8A8 at 3:1 on the dark plate only.
+    assert.equal(tone([0x60, 0x60, 0x60, 255, 0xA8, 0xA8, 0xA8, 255, ...clear]), 'dark');
+    assert.equal(tone([128, 128, 128, 255, ...clear]), '');
+    assert.equal(tone([0, 0, 0, 255, ...clear]), 'light');
+    assert.equal(tone([255, 255, 255, 255, ...clear]), 'dark');
+    assert.equal(tone([0, 0, 0, 255]), '');
+    assert.equal(tone([]), '');
+});
+
+test('the logo in the cover\'s place is outlined too; a song\'s cover never is', () => {
+    const asCover = run([loadWith(['https://x/logo.png'], '')], { logoPixels: pixels(8, 2, 6) });
+    assert.equal(asCover.elements.cover.classList.has('outlined'), true);
+    const song = run([loadWith(['https://x/cover.jpg', 'https://x/logo.png'], '')], { logoPixels: pixels(8, 2, 6) });
+    assert.equal(song.elements.cover.classList.has('outlined'), false);
+    assert.equal(song.cover, 'https://x/cover.jpg');
+});
+
+test('an outline drawn before the plain picture loads stays', () => {
+    const did = run([loadWith(['https://x/c.jpg', 'https://x/l.png'], '')], { pictures: 'later', logoPixels: pixels(8, 2, 6) });
+    const probes = did.probes.filter((p) => p.url === 'https://x/l.png');
+    for (const probe of [...probes.filter((p) => p.crossOrigin), ...probes.filter((p) => !p.crossOrigin)]) {
+        did.within(() => probe.onload());
+    }
+
+    assert.equal(did.stationImage.src, 'data:image/png;base64,outline1');
+});
+
+test('a slow outline of an old logo never marks the new one', () => {
+    const did = run([loadWith(['https://x/c.jpg', 'https://x/old.png'], '')], { pictures: 'later', logoPixels: pixels(8, 2, 6) });
     did.within((more) => more([loadWith(['https://x/c.jpg', 'https://x/new.png'], '')]));
     for (const probe of did.probes.filter((p) => p.url === 'https://x/old.png')) {
         did.within(() => probe.onload());
     }
 
-    assert.equal(did.stationImage.classList.has('light'), false);
+    assert.equal(did.stationImage.classList.has('outlined'), false);
 });
 
 test('the song\'s texts are never cut: they keep their size while they fit, then the caption yields, the year joins, and they shrink', () => {

@@ -12,7 +12,7 @@ beside the source (a .jpg becomes a .png of the same name) and one JSON line per
 {"logo", "result": "transparent" | "already transparent" | "covers its square", "written"}.
 
 The cast receiver's dark screen (#08090c) shows a transparent logo directly. dark_share() tells how much of a
-logo's mark is hard to see there; a logo that is mostly dark gets the receiver's light treatment (receiver.js).
+logo's mark is hard to see there; the receiver outlines such a logo as the app does (receiver/logo-outline.js).
 """
 
 import json

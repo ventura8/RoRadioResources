@@ -14,6 +14,9 @@ fromarray
 getpixel
 IDAT
 IHDR
+IEND
+Felzenszwalb
+unpremultiplied
 linalg
 SRGB
 Paeth
@@ -45,6 +48,8 @@ istupakov
 itemprop
 katex
 keyevent
+keyline
+keylines
 kolozsvari
 Kolozsvári
 LANCZOS

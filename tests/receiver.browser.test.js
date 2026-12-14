@@ -19,6 +19,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { problems, resize, contrast } = require('./receiver-layout');
+const { encode } = require('./png');
 
 const SDK = 'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js';
 const page = fs.readFileSync(path.join(__dirname, '..', 'receiver', 'index.html'), 'utf8');
@@ -124,12 +125,31 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** The receiver's files beside its page, with their content types. */
 const ownFiles = {
     '/receiver/receiver.js': 'text/javascript; charset=utf-8',
-    '/receiver/logo-tone.js': 'text/javascript; charset=utf-8',
+    '/receiver/logo-outline.js': 'text/javascript; charset=utf-8',
     '/receiver/theme.js': 'text/javascript; charset=utf-8',
     '/receiver/layout-report.js': 'text/javascript; charset=utf-8',
     '/receiver/fit.js': 'text/javascript; charset=utf-8',
     '/receiver/icon.png': 'image/png',
 };
+
+/**
+ * The outline's test logo: 64 px square, a 56 px dark mark (#0A1428) in its middle, see-through around it. Dark on
+ * transparency takes the light plate (#E6E6E6) and its keyline (#B8B8B8); the band is 3 px (3 DIP of the 62 DIP logo
+ * for a 56 px mark), so the outlined picture is the 56 px mark plus 4 px on each side.
+ */
+const OUTLINE_LOGO = (() => {
+    const [size, inner, mark] = [64, 56, [10, 20, 40, 255]];
+    const from = (size - inner) / 2;
+    const rgba = [];
+    for (let y = 0; y < size; y += 1) {
+        for (let x = 0; x < size; x += 1) {
+            const inside = x >= from && x < from + inner && y >= from && y < from + inner;
+            rgba.push(...(inside ? mark : [0, 0, 0, 0]));
+        }
+    }
+
+    return { mark, png: encode(size, size, rgba) };
+})();
 
 /** The page as a device gets it, with the probe after the framework; pictures served from /img/<name>.png. */
 function serve(withPage) {
@@ -160,6 +180,10 @@ function serve(withPage) {
             const name = path.basename(request.url);
             response.writeHead(200, { 'content-type': 'image/png' });
             response.end(fs.readFileSync(path.join(__dirname, '..', 'RadioLogos', name)));
+        } else if (request.url.startsWith('/outline/')) {
+            // The outline's test logo (OUTLINE_LOGO): a dark square on transparency.
+            response.writeHead(200, { 'content-type': 'image/png' });
+            response.end(OUTLINE_LOGO.png);
         } else if (request.url.startsWith('/white/')) {
             // A white cover: the brightest backdrop the scrim has to keep the text readable on (CodeRabbit, #49).
             response.writeHead(200, { 'content-type': 'image/png' });
@@ -1071,22 +1095,43 @@ test('layout and accessibility in every state, at 1920 x 1080, on the tablet (25
         });
     }
 
-    await t.test('a dark logo gets the light glow on the real canvas; Pro FM\'s white lettering does not', async () => {
+    await t.test('a logo on transparency carries the app\'s outline on the real canvas: keyline at its edge, the logo unchanged inside', async () => {
         await resize(session, 1920, 1080);
-        for (const [name, light] of [['24house', true], ['Profm', false]]) {
-            await evaluate(intercept('LOAD', { media: song(name, name, { station: name }, [logo(name)]) }));
-            await waitFor(
-                async () => (await evaluate('document.getElementById("cover").getAttribute("src")')) === logo(name),
-                `${name} as the cover`,
-                10000,
-            );
-            await pause(500);
-            assert.equal(await evaluate('document.getElementById("cover").classList.contains("light")'), light, name);
-            // The class is drawn: a glow around the logo's shapes, or nothing at all.
-            const filter = await evaluate('getComputedStyle(document.getElementById("cover")).filter');
-            assert.equal(filter.includes('drop-shadow'), light, `${name}: filter ${filter}`);
-            assert.deepEqual(await evaluate(PLATE('#cover')), NO_PLATE);
-        }
+        const url = `${origin}/outline/test.png`;
+        // The state before may already show an outlined logo (Europa FM): wait for this one's.
+        const before = await evaluate('document.getElementById("cover").getAttribute("src") || ""');
+        await evaluate(intercept('LOAD', { media: song('Outline', 'Outline', { station: 'Outline' }, [url]) }));
+        await waitFor(
+            async () => {
+                const shown = await evaluate('document.getElementById("cover").getAttribute("src") || ""');
+                return shown !== before && shown.startsWith('data:image/png');
+            },
+            'the outlined test logo as the cover',
+            10000,
+        );
+        assert.equal(await evaluate('document.getElementById("cover").classList.contains("outlined")'), true);
+        // The outlined picture's own pixels, as Chrome decoded and drew them.
+        const drawn = await evaluate(`(async () => {
+            const image = document.getElementById('cover');
+            await image.decode();
+            const canvas = Object.assign(document.createElement('canvas'), { width: image.naturalWidth, height: image.naturalHeight });
+            const context = canvas.getContext('2d');
+            context.drawImage(image, 0, 0);
+            const at = (x, y) => Array.from(context.getImageData(x, y, 1, 1).data);
+            return { width: canvas.width, inside: at(32, 32), inEdge: at(4, 32), plate: at(3, 32), keyline: at(2, 32), outer: at(1, 32), corner: at(0, 0) };
+        })()`);
+        assert.equal(drawn.width, 64, 'the 56 px mark and a 4 px pad on each side');
+        assert.deepEqual(drawn.inside, OUTLINE_LOGO.mark, 'the logo inside is unchanged');
+        assert.deepEqual(drawn.inEdge, OUTLINE_LOGO.mark, 'the logo up to its edge is unchanged');
+        assert.deepEqual(drawn.keyline, [0xB8, 0xB8, 0xB8, 255], 'the keyline at the band\'s outer part');
+        // Half covered: Chrome keeps the canvas premultiplied, so the colour comes back within one level.
+        assert.ok(drawn.outer.slice(0, 3).every((c) => Math.abs(c - 0xB8) <= 1) && drawn.outer[3] === 128, `keyline's outer edge ${drawn.outer}`);
+        assert.ok(drawn.plate[3] === 255 && drawn.plate[0] > 0xB8 && drawn.plate[0] <= 0xE6, `plate into keyline ${drawn.plate}`);
+        assert.equal(drawn.corner[3], 0, 'nothing beyond the band');
+        // Drawn into the picture: no CSS glow, plate or shadow besides.
+        const filter = await evaluate('getComputedStyle(document.getElementById("cover")).filter');
+        assert.equal(filter, 'none');
+        assert.deepEqual(await evaluate(PLATE('#cover')), NO_PLATE);
     });
 
     await t.test('no error from our script in any state', () => {
