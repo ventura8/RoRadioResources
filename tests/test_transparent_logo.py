@@ -4,14 +4,13 @@
 The receiver draws a logo directly on its dark background, never on a plate (owner, 2026-11-14): Pro FM's white
 "OPEN RADIO" vanished on the white tile the page drew. So every logo either has a transparent background, or is
 artwork that covers its square (no solid background to remove); and a logo whose mark is mostly too dark for the
-dark screen is one the receiver gives its light treatment, by the same measure (receiver.js).
+dark screen gets the app's outline (receiver/logo-outline.js).
 """
 
 import contextlib
 import importlib.util
 import io
 import json
-import re
 import runpy
 import shutil
 import sys
@@ -32,8 +31,8 @@ transparent_logo = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(transparent_logo)
 
 LOGOS = ROOT / "RadioLogos"
-# The receiver's logo measure (receiver/logo-tone.js), whose constants must be this test's.
-RECEIVER = (ROOT / "receiver" / "logo-tone.js").read_text(encoding="utf-8")
+# A logo with more than this share of its mark too dark for the dark screen relies on its outline to be seen.
+DARK_SHARE = 0.5
 
 
 def square(colour: tuple, size: int = 40, mark: tuple | None = None) -> Image.Image:
@@ -162,16 +161,13 @@ class ReceiverLogosTest(unittest.TestCase):
             with self.subTest(logo=path.name), Image.open(path) as image:
                 self.assertNotEqual(transparent_logo.make_transparent(image)[1], "transparent", "a solid background")
 
-    def test_a_logo_too_dark_for_the_screen_is_one_the_receiver_lights(self) -> None:
-        """The receiver's light treatment uses the same measure as this test: its constants are these."""
-        share = float(re.search(r"const DARK_SHARE = ([\d.]+);", RECEIVER).group(1))
-        contrast = float(re.search(r"const VISIBLE_CONTRAST = ([\d.]+);", RECEIVER).group(1))
-        self.assertEqual(contrast, transparent_logo.VISIBLE_CONTRAST)
+    def test_most_logos_read_on_the_dark_screen_as_they_are(self) -> None:
+        """Most logos' marks are mostly visible on the receiver's dark screen without their outline."""
         readable = 0
         for path in sorted(LOGOS.iterdir()):
             with Image.open(path) as image:
-                readable += transparent_logo.dark_share(image) <= share
-        # Most logos read as they are; the rest get the receiver's light glow.
+                readable += transparent_logo.dark_share(image) <= DARK_SHARE
+        # Most logos read as they are; the rest rely on the app's outline (receiver/logo-outline.js).
         self.assertGreater(readable, len(list(LOGOS.iterdir())) * 0.7)
 
 

@@ -244,13 +244,10 @@
         }
 
         /*
-         * A dark logo (dark lettering on transparency, measured by receiver.js) on the dark screen: a white glow
-         * around its own shapes makes it readable, with no plate or tile behind it.
+         * A logo with a transparent shape carries the app's outline (owner, 2026-12-14: the same on every platform):
+         * logo-outline.js draws it into the picture itself, a plate band that follows the logo's shape and a keyline,
+         * so no CSS filter, plate or tile is added here.
          */
-        #station img.light,
-        #cover.light {
-            filter: drop-shadow(0 0 0.3vmin rgb(255 255 255 / 95%)) drop-shadow(0 0 1.2vmin rgb(255 255 255 / 70%));
-        }
 
         /* The station's name beside its logo: never a placeholder, nothing when the app sends none. */
         #stationName {
@@ -453,8 +450,8 @@
         </section>
         <div id="captions" class="empty" aria-live="polite"><span id="captionText"></span></div>
     </main>
-    <!-- The page's scripts: after the elements they draw in, as the framework above; the logo measure first. -->
-    <script src="logo-tone.js"></script>
+    <!-- The page's scripts: after the elements they draw in, as the framework above; the logo outline first. -->
+    <script src="logo-outline.js"></script>
     <script src="theme.js"></script>
     <script src="layout-report.js"></script>
     <script src="fit.js"></script>

@@ -66,4 +66,26 @@ function decode(buffer) {
     return { width, height, pixel };
 }
 
-module.exports = { decode };
+/** Encodes RGBA bytes as an 8-bit RGBA PNG (no filter): the receiver's test logos. */
+function encode(width, height, rgba) {
+    const chunk = (type, body) => {
+        const length = Buffer.alloc(4);
+        length.writeUInt32BE(body.length);
+        const crc = Buffer.alloc(4);
+        crc.writeUInt32BE(zlib.crc32(Buffer.concat([Buffer.from(type, 'ascii'), body])));
+        return Buffer.concat([length, Buffer.from(type, 'ascii'), body, crc]);
+    };
+    const header = Buffer.alloc(13);
+    header.writeUInt32BE(width, 0);
+    header.writeUInt32BE(height, 4);
+    header.set([8, 6, 0, 0, 0], 8);
+    const raw = Buffer.alloc(height * (width * 4 + 1));
+    for (let y = 0; y < height; y += 1) {
+        Buffer.from(rgba.slice(y * width * 4, (y + 1) * width * 4)).copy(raw, y * (width * 4 + 1) + 1);
+    }
+
+    const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    return Buffer.concat([signature, chunk('IHDR', header), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
+module.exports = { decode, encode };

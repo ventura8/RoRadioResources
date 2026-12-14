@@ -50,7 +50,11 @@ function showImage(image, url, onShown) {
     const probe = new Image();
     probe.onload = () => {
         if (image.dataset.request === request) {
-            image.src = url;
+            // The logo's outline (markTone) may have been drawn first, from its own copy: it stays.
+            if (!image.classList.contains('outlined')) {
+                image.src = url;
+            }
+
             onShown(url);
         }
     };
@@ -64,8 +68,8 @@ function showImage(image, url, onShown) {
     probe.src = url;
 }
 
-/** Whether a logo is too dark for the screen (receiver/logo-tone.js, loaded before this script). */
-const { isDark } = window.logoTone;
+/** The app's logo outline (receiver/logo-outline.js, loaded before this script). */
+const { outline } = window.logoOutline;
 /** The app's cover colour theme (receiver/theme.js, loaded before this script), and the one on screen. */
 const { applyTheme, themeOf } = window.receiverTheme;
 /** The test mode's layout report (receiver/layout-report.js). */
@@ -73,11 +77,12 @@ const { layoutNow } = window.layoutReport;
 let theme = null;
 
 /**
- * The light treatment for a dark logo (class "light", a white glow in the page's styles; never a plate behind it),
- * measured on a CORS copy of the picture (GitHub Pages, where the app's logos are, allows it).
+ * The app's logo outline (owner, 2026-12-14: the same on every platform; it replaced the receiver's own white glow):
+ * the logo, measured and drawn on a CORS copy of the picture (GitHub Pages, where the app's logos are, allows it),
+ * shown with its plate band and keyline (class "outlined") when it needs one, else left as it is.
  */
 function markTone(image, url) {
-    image.classList.remove('light');
+    image.classList.remove('outlined');
     if (!url) {
         return;
     }
@@ -86,8 +91,10 @@ function markTone(image, url) {
     const probe = new Image();
     probe.crossOrigin = 'anonymous';
     probe.onload = () => {
-        if (image.dataset.request === request) {
-            image.classList.toggle('light', isDark(probe));
+        const outlined = image.dataset.request === request ? outline(probe) : '';
+        if (outlined) {
+            image.classList.add('outlined');
+            image.src = outlined;
         }
     };
     probe.src = url;
