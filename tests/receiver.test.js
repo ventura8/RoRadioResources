@@ -1001,6 +1001,32 @@ test('a station that ends goes back to the idle screen; a failed stream says why
     assert.equal(did.body.classList.has('playing'), true);
 });
 
+test('a failure on the receiver reaches the app as a kind and a bounded name, never a message', () => {
+    const did = run([load('')]);
+    const last = () => did.statuses.at(-1).customData.receiverError;
+    did.within(() => did.playerEvents.ERROR({ detailedErrorCode: 311 }));
+    assert.deepEqual(last(), { kind: 'player', name: '311' });
+    did.within(() => did.playerEvents.ERROR());
+    assert.deepEqual(last(), { kind: 'player', name: 'unknown' });
+
+    did.within(() => did.windowEvents.error({ error: new TypeError('secret https://x/?token=1') }));
+    assert.deepEqual(last(), { kind: 'script', name: 'TypeError' });
+    did.within(() => did.windowEvents.error({ error: Object.create(null) }));
+    assert.deepEqual(last(), { kind: 'script', name: 'unknown' });
+    did.within(() => did.windowEvents.error());
+    assert.deepEqual(last(), { kind: 'script', name: 'unknown' });
+
+    did.within(() => did.windowEvents.unhandledrejection({ reason: new RangeError('x') }));
+    assert.deepEqual(last(), { kind: 'promise', name: 'RangeError' });
+    // A class name that is not a plain word (an anonymous or odd class) is not sent as it is.
+    const Odd = { 'Bad name!': class {} }['Bad name!'];
+    did.within(() => did.windowEvents.unhandledrejection({ reason: new Odd() }));
+    assert.deepEqual(last(), { kind: 'promise', name: 'unknown' });
+    // A rejection with a plain value says only its type.
+    did.within(() => did.windowEvents.unhandledrejection({ reason: 'some text' }));
+    assert.deepEqual(last(), { kind: 'promise', name: 'String' });
+});
+
 test('touch comes from the device, else from a coarse pointer; a device not ready yet leaves it to the pointer', () => {
     assert.equal(run([], { capabilities: 'throws', coarse: true }).touch, true);
     assert.equal(run([], { capabilities: 'none', coarse: false }).touch, false);
