@@ -121,6 +121,104 @@
         "Title": "Radio Total FM",
         "Url": "http://radiototal.radioca.st/stream/;",
         "ImageUrl": "radio-total.png"
+      },
+      {
+        "GUID": "b515cb92-4b96-4786-a935-291c6daaa509",
+        "Title": "BOOM Gold",
+        "Url": "https://stream.radioboom.ro/listen/boom_gold/radio.mp3",
+        "ImageUrl": "boom-gold.png"
+      },
+      {
+        "GUID": "a2a0f6d4-8e36-477a-b097-70874883a879",
+        "Title": "Kiss 4 Love",
+        "Url": "https://dc.digi.live.kissfm.ro/kiss4love",
+        "ImageUrl": "kiss-4-love.png"
+      },
+      {
+        "GUID": "a3098771-c98c-4501-9b22-093fcef3bd9f",
+        "Title": "Kiss Hits from the 10s",
+        "Url": "https://live.kissfm.ro/kiss.hits.from.the.10s",
+        "ImageUrl": "kiss-hits-from-the-10s.png",
+        "Description": "Cele mai tari piese ale anilor 2010-2020!"
+      },
+      {
+        "GUID": "0b13a067-f566-4255-a213-20841a86b276",
+        "Title": "Kiss Millenium Hits",
+        "Url": "https://live.kissfm.ro/milleniumhits",
+        "ImageUrl": "kiss-millenium-hits.png",
+        "Description": "Cele mai tari piese ale anilor 2000-2010!"
+      },
+      {
+        "GUID": "4621f68b-cb44-4b71-a413-5091406ecc63",
+        "Title": "Magic 80s Hits",
+        "Url": "https://live.kissfm.ro/Magic-80s",
+        "ImageUrl": "magic-80s-hits.png"
+      },
+      {
+        "GUID": "4798aaee-3066-42a0-87f3-2ecc885a096e",
+        "Title": "Magic FM Clasic",
+        "Url": "https://dc.digi.live.kissfm.ro/bestmusic",
+        "ImageUrl": "magic-fm-clasic.png",
+        "Description": "Ascultă clasicul Magic FM cu care ești obișnuit chiar și în perioada sărbătorilor."
+      },
+      {
+        "GUID": "17e09c1d-0588-4b6a-a1c2-a99313862049",
+        "Title": "Magic Gold",
+        "Url": "https://live.kissfm.ro/magic.gold.hits",
+        "ImageUrl": "magic-gold.png"
+      },
+      {
+        "GUID": "babaa5ba-afb2-4c13-a4c5-5bec767862b0",
+        "Title": "Magic Love",
+        "Url": "https://dc.digi.live.kissfm.ro/magiclove",
+        "ImageUrl": "magic-love.png"
+      },
+      {
+        "GUID": "0497dbf8-70e7-4d40-8124-0ecd20b14738",
+        "Title": "Nostalgia Radio",
+        "Url": "https://live.radionostalgia.ro:8443/nostalgia.aac",
+        "ImageUrl": "nostalgia-radio.png",
+        "Description": "Muzică retro, hituri îndrăgite și emisiuni speciale."
+      },
+      {
+        "GUID": "e0603db5-08fb-4239-986a-dcacd305ea42",
+        "Title": "Radio Clasic FM",
+        "Url": "https://live.radioclasic.com/listen/radio_clasic_fm/live.mp3",
+        "ImageUrl": "radio-clasic-fm.png",
+        "Description": "Actualitate, emisiuni și muzică bună din toate timpurile"
+      },
+      {
+        "GUID": "94ccf912-929f-48ee-8bcc-142206350008",
+        "Title": "Radio DA",
+        "Url": "https://stream.radiojar.com/du8khw2d2wzuv",
+        "ImageUrl": "radio-da.png",
+        "Description": "De acasă la tine în casă"
+      },
+      {
+        "GUID": "6b90f2ea-e932-4437-80b9-d9ea8c3fb2ec",
+        "Title": "Radio Noise Hits",
+        "Url": "https://hitslive.radionoise.ro:9140/stream",
+        "ImageUrl": "radio-noise-hits.png"
+      },
+      {
+        "GUID": "a066c9fa-1044-4800-ae03-b3d2ce2ae7ba",
+        "Title": "Radio Noise Top 40",
+        "Url": "https://top40live.radionoise.ro:9108/stream",
+        "ImageUrl": "radio-noise-top-40.png"
+      },
+      {
+        "GUID": "5305e69e-fb84-47c6-84d0-5eef96347cf5",
+        "Title": "Radio Sun FM",
+        "Url": "https://live.radiosun.ro/sunfm",
+        "ImageUrl": "radio-sun-fm.png",
+        "Description": "Hituri internaționale din anii ’80, ’90 și de azi."
+      },
+      {
+        "GUID": "3b17bd94-5bc2-4659-98f9-c7fba89bbeea",
+        "Title": "Radio7ABC",
+        "Url": "https://desktop-jcf8pp6.taila8446a.ts.net/live",
+        "ImageUrl": "radio7abc.png",
+        "Description": "Vocea comunității tale, LIVE non-stop"
       }
     ]
   },
@@ -326,6 +424,637 @@
         "Title": "Radio NRJ",
         "Url": "http://stream.metacast.eu/nrj.ogg",
         "ImageUrl": "energy_logo.png"
+      },
+      {
+        "GUID": "1f485444-d59c-4853-9847-46064afaa896",
+        "Title": "Activ FM",
+        "Url": "https://stream.clever-host.ro/8008/stream",
+        "ImageUrl": "activ-fm.png",
+        "Description": "Un Radio Regional"
+      },
+      {
+        "GUID": "18ab7d0d-e821-47e3-aff0-6407446e9155",
+        "Title": "Adjud FM",
+        "Url": "https://live.adjudfm.ro:8000/adjudfm.aac",
+        "ImageUrl": "adjud-fm.png",
+        "Description": "Sunet cu suflet"
+      },
+      {
+        "GUID": "70363cd4-391b-4c56-b5f3-0ffd8f215d5f",
+        "Title": "Agnus Rádió",
+        "Url": "https://agnusradio.ro/radio-stream/",
+        "ImageUrl": "agnus-radio.png",
+        "Description": "Kolozsvár közösségi rádiója"
+      },
+      {
+        "GUID": "13dce74f-b49e-4522-89bd-3eca32b55dce",
+        "Title": "Banat FM",
+        "Url": "https://cast.banatfm.ro/listen/banat_fm/live.aacp",
+        "ImageUrl": "banat-fm.png",
+        "Description": "sound factory"
+      },
+      {
+        "GUID": "9d4dac56-c5f8-41ff-a170-0705184ff055",
+        "Title": "Bistrița FM",
+        "Url": "https://streams.radiomast.io/66f238bb-8b61-4196-a8c3-28aea07235e8",
+        "ImageUrl": "bistrita-fm.png",
+        "Description": "Radioul orașului tău!"
+      },
+      {
+        "GUID": "27f0f20c-4387-47d6-8555-17aa8801f81b",
+        "Title": "Bucovina FM",
+        "Url": "https://cloud.radiosonicpanel.ro/8032/stream",
+        "ImageUrl": "bucovina-fm.png"
+      },
+      {
+        "GUID": "3d2543df-c88f-424c-a0cf-cff7dd23dec2",
+        "Title": "Buzz FM",
+        "Url": "https://radio.sonicpanel.ro/8034/stream",
+        "ImageUrl": "buzz-fm.png"
+      },
+      {
+        "GUID": "70b29335-6e0a-449a-b1eb-1c2d9bf209b2",
+        "Title": "City FM Sibiu",
+        "Url": "https://mscp5.gazduireradio.ro:1270/stream",
+        "ImageUrl": "city-fm-sibiu.png",
+        "Description": "Radioul orașului tău"
+      },
+      {
+        "GUID": "21fc159b-88e2-4bda-968d-24e4cc18ff99",
+        "Title": "Csángó Rádió",
+        "Url": "https://sonic.xservere.net/8064/stream",
+        "ImageUrl": "csango-radio.png",
+        "Description": "Radioul Ceangăilor"
+      },
+      {
+        "GUID": "b49debea-8cea-481e-81e8-e91423270cde",
+        "Title": "EBS Radio",
+        "Url": "https://azura.ebsmedia.ro/listen/live/live128.mp3",
+        "ImageUrl": "ebs-radio.png",
+        "Description": "Cluj Sounds Better"
+      },
+      {
+        "GUID": "31364702-683a-4764-b295-1805fa4d6bfd",
+        "Title": "Erdély FM",
+        "Url": "https://efm.radioca.st/stream",
+        "ImageUrl": "erdely-fm.png",
+        "Description": "a bizalom hangja"
+      },
+      {
+        "GUID": "66685443-8cd3-435d-a890-b001ca929d7d",
+        "Title": "Erdélyi Magyar Rádió",
+        "Url": "https://adas.erdelyimagyarradio.eu:8443/emr",
+        "ImageUrl": "erdelyi-magyar-radio.png",
+        "Description": "Ahol a zene, a közösség és Erdély hangja találkozik."
+      },
+      {
+        "GUID": "d5779a17-4d9c-4cf6-87e7-9c5301fd1727",
+        "Title": "Eveniment FM",
+        "Url": "https://live.gofm.ro:2000/stream/eveniment",
+        "ImageUrl": "eveniment-fm.png",
+        "Description": "Radio la maxim!"
+      },
+      {
+        "GUID": "879585ca-73cc-45ed-9f6c-5615d408a97a",
+        "Title": "Focus FM",
+        "Url": "http://live.focusfm.ro:8000/focusfmhigh.ogg",
+        "ImageUrl": "focus-fm.png",
+        "Description": "Facem atmosferă!"
+      },
+      {
+        "GUID": "4c8748a8-9ded-4e0f-97f4-8214036f0f48",
+        "Title": "Gyergyói Székely Rádió",
+        "Url": "http://live.szekelyradio.top:8000/live/",
+        "ImageUrl": "gyergyoi-szekely-radio.png",
+        "Description": "Rádió, amely a szívedhez szól"
+      },
+      {
+        "GUID": "4875e7b0-9a00-4714-b3f6-adc58d2d43e6",
+        "Title": "Hangos Rádió",
+        "Url": "https://stream.zeno.fm/mv62tmd8wp8uv",
+        "ImageUrl": "hangos-radio.png",
+        "Description": "Rólad és rólunk, neked és nekünk szól hangosan a Hangos Rádió!"
+      },
+      {
+        "GUID": "4b41147e-bc9b-44ef-b32a-bef8d5a3d5ea",
+        "Title": "Impact FM",
+        "Url": "https://cloud.radiosonicpanel.ro/8016/stream",
+        "ImageUrl": "impact-fm.png",
+        "Description": "All the hits... One station!"
+      },
+      {
+        "GUID": "3aff6fbe-1072-4dae-baf5-b3cb646db6c1",
+        "Title": "Joy FM",
+        "Url": "https://custom-azura1.asurahosting.com/listen/joy_fm_/radio.mp3",
+        "ImageUrl": "joy-fm.png",
+        "Description": "Muzică. Viață. Comunitate."
+      },
+      {
+        "GUID": "f56c74c4-22e8-41e0-ab42-7ac5ac5342c8",
+        "Title": "Lider FM",
+        "Url": "https://stream.proliderfm.ro/?type=http",
+        "ImageUrl": "lider-fm.png",
+        "Description": "Muzica ta. Orașul tău."
+      },
+      {
+        "GUID": "0c3a6f0e-0e43-47aa-9c14-380e98a5e5ba",
+        "Title": "MuscelFM",
+        "Url": "http://188.27.135.199:8000/muscelfm",
+        "ImageUrl": "muscel-fm.png"
+      },
+      {
+        "GUID": "888dbbf4-9966-4497-a179-2e828dd6a549",
+        "Title": "Napoca FM",
+        "Url": "https://nfm-s1.bit-ns.cloud/stream1",
+        "ImageUrl": "napoca-fm.png",
+        "Description": "Spirit of Cluj"
+      },
+      {
+        "GUID": "d2c30ae2-a2de-4e3d-b30c-cf201ecb2ee9",
+        "Title": "News FM",
+        "Url": "https://live.newspascani.com/newsfm",
+        "ImageUrl": "news-fm.png"
+      },
+      {
+        "GUID": "58536011-f54f-47b0-8628-6b42927779fb",
+        "Title": "NewsRadio",
+        "Url": "https://servidor22-2.brlogic.com:7250/live",
+        "ImageUrl": "newsradio.png",
+        "Description": "Cele mai noi știri, cea mai bună muzică"
+      },
+      {
+        "GUID": "7e52404d-ec34-485b-850a-c94fefa07ef2",
+        "Title": "Onești City Radio",
+        "Url": "https://streamer.airadiohost.com/listen/air/a2",
+        "ImageUrl": "onesti-city-radio.png",
+        "Description": "Radioul orașului Onești"
+      },
+      {
+        "GUID": "caffcd12-3768-427f-a23c-17b0cf7e801c",
+        "Title": "Play Radio",
+        "Url": "https://live.playradio.org:8443/FMHD",
+        "ImageUrl": "play-radio.png",
+        "Description": "Ritmul Anilor Tăi"
+      },
+      {
+        "GUID": "b02ceb76-54e5-42e1-b634-adf6465633fa",
+        "Title": "Plusz FM Margitta",
+        "Url": "https://stream.radiotransilvania.ro/Margitta",
+        "ImageUrl": "plusz-fm-margitta.png",
+        "Description": "Több mint rádió"
+      },
+      {
+        "GUID": "b47b06c7-4c9f-41c8-b209-6e50c15d330e",
+        "Title": "Power FM",
+        "Url": "https://powerfm.radioca.st/stream",
+        "ImageUrl": "power-fm.png"
+      },
+      {
+        "GUID": "2dfded02-b719-4ee1-abf1-0c10d149b166",
+        "Title": "Profi Rádió",
+        "Url": "http://93.115.174.139:8000/stream",
+        "ImageUrl": "profi-radio.png",
+        "Description": "A zene árad belőle"
+      },
+      {
+        "GUID": "3e7753a1-bb89-408a-88e1-1fa2d2be833a",
+        "Title": "Radio 9 FM",
+        "Url": "https://lb01.bpstream.com:8600/9fm.mp3",
+        "ImageUrl": "radio-9-fm.png",
+        "Description": "Pentru o viață nouă"
+      },
+      {
+        "GUID": "9dba4f38-436c-4733-981f-d38a3c87c3db",
+        "Title": "Radio Balada",
+        "Url": "http://94.52.142.229:85/broadwave.mp3",
+        "ImageUrl": "radio-balada.png",
+        "Description": "din inima Ardealului"
+      },
+      {
+        "GUID": "00b87326-bff0-4460-86b9-586693c115ad",
+        "Title": "Radio Banat Link",
+        "Url": "http://banatlink.go.ro:8080/",
+        "ImageUrl": "radio-banat-link.png"
+      },
+      {
+        "GUID": "810f2a0b-46c7-485d-8aa6-11c57a85b42c",
+        "Title": "Radio Blaj",
+        "Url": "https://ssl.asculta.live:8016/;stream.mp3",
+        "ImageUrl": "radio-blaj.png",
+        "Description": "mai mult decât local"
+      },
+      {
+        "GUID": "f2f10457-b405-42d4-927f-37625b96dea2",
+        "Title": "Radio Campus Craiova",
+        "Url": "http://86.123.232.187:8000/test",
+        "ImageUrl": "radio-campus-craiova.png",
+        "Description": "Mereu printre studenți"
+      },
+      {
+        "GUID": "74315ebc-fc69-4eaf-94ab-020a74845797",
+        "Title": "Radio Campus Slobozia & Urziceni",
+        "Url": "https://stream.rcast.net/72294",
+        "ImageUrl": "radio-campus-slobozia-urziceni.png",
+        "Description": "We Love Music"
+      },
+      {
+        "GUID": "1612b751-7e29-436c-96fb-a8bfee8a3070",
+        "Title": "Radio Campus Transilvania",
+        "Url": "https://rct.unitbv.ro/shoutcast/;?sid=1",
+        "ImageUrl": "radio-campus-transilvania.png"
+      },
+      {
+        "GUID": "0e7b5589-765f-45ac-8246-511ec65c2eb8",
+        "Title": "Radio Cuvântul Vieții",
+        "Url": "https://c32.radioboss.fm/stream/908",
+        "ImageUrl": "radio-cuvantul-vietii.png",
+        "Description": "Muzica ce atinge inima!"
+      },
+      {
+        "GUID": "8659c9de-e3e8-4df1-a341-e780fd47ad63",
+        "Title": "Radio Dada",
+        "Url": "https://live.laris.ro:8004/radiodada128.mp3",
+        "ImageUrl": "radio-dada.png",
+        "Description": "Radioul care vă respectă urechile. Și ce se află între ele."
+      },
+      {
+        "GUID": "c8f549a9-0392-4b69-b9ac-0ec55816797e",
+        "Title": "Radio Easy Bacău",
+        "Url": "https://ssl.asculta.live/8108/stream",
+        "ImageUrl": "radio-easy-bacau.png",
+        "Description": "Ușor de prins, greu de lăsat!"
+      },
+      {
+        "GUID": "643379eb-5492-46f5-87b0-edb0034eb458",
+        "Title": "Radio Energy Cugir",
+        "Url": "https://sonicssl.namehost.ro/8790/stream",
+        "ImageUrl": "radio-energy-cugir.png",
+        "Description": "Cu noi… sunetul are sens!"
+      },
+      {
+        "GUID": "1f4f244c-2c4a-434d-9a9f-e9356196a0fc",
+        "Title": "Radio ERCIS FM",
+        "Url": "https://stream.zeno.fm/ehbuv5erws8uv",
+        "ImageUrl": "radio-ercis-fm.png",
+        "Description": "Mereu împreună cu tine"
+      },
+      {
+        "GUID": "4c184d4f-2c1f-4bf3-9406-8078346cda63",
+        "Title": "Radio Fir",
+        "Url": "https://sonic1-rbx.cloud-center.ro:8060/stream",
+        "ImageUrl": "radio-fir.png",
+        "Description": "Legat de tine!"
+      },
+      {
+        "GUID": "0e077c84-f5c7-4a59-b0ca-c63b0ed7936e",
+        "Title": "Radio Flacăra Rusaliilor",
+        "Url": "https://stream.radio-flacararusaliilor.ro/stream",
+        "ImageUrl": "radio-flacara-rusaliilor.png"
+      },
+      {
+        "GUID": "552cdbbc-48c5-4304-ba7f-fadf49a745d4",
+        "Title": "Rádió GaGa Csíkszék",
+        "Url": "https://stream.igenbiza.com/csi",
+        "ImageUrl": "radio-gaga-csikszek.png",
+        "Description": "Slágerek és új zenék"
+      },
+      {
+        "GUID": "8e508f1a-6a4a-4e01-bbe6-b1adbb75bbd2",
+        "Title": "Rádió GaGa Gyergyószék",
+        "Url": "https://stream.igenbiza.com/gye",
+        "ImageUrl": "radio-gaga-gyergyoszek.png",
+        "Description": "Slágerek és új zenék"
+      },
+      {
+        "GUID": "2c3de475-a3b3-4609-b4af-4981eeea085c",
+        "Title": "Rádió GaGa Háromszék",
+        "Url": "https://stream.igenbiza.com/sze",
+        "ImageUrl": "radio-gaga-haromszek.png",
+        "Description": "Slágerek és új zenék"
+      },
+      {
+        "GUID": "d60fa8b2-b961-44b7-8693-9a2cb67fddfe",
+        "Title": "Rádió GaGa Udvarhelyszék",
+        "Url": "https://stream.igenbiza.com/udv",
+        "ImageUrl": "radio-gaga-udvarhelyszek.png",
+        "Description": "Slágerek és új zenék"
+      },
+      {
+        "GUID": "70b149d8-3e0f-4bdc-82ed-e593ef95dc9c",
+        "Title": "Radio Hit Iași",
+        "Url": "http://live02.radiohit.ro:8000/hit.mp3",
+        "ImageUrl": "radio-hit-iasi.png",
+        "Description": "Ia’și’ascultă!"
+      },
+      {
+        "GUID": "dff2ed38-d348-401b-b055-c449d3370eee",
+        "Title": "Radio Horion",
+        "Url": "http://89.39.83.233:9000/;",
+        "ImageUrl": "radio-horion.png"
+      },
+      {
+        "GUID": "3b22ed5f-e73c-4c4a-aab7-5b1f982b18de",
+        "Title": "Radio Infinit",
+        "Url": "http://86.127.68.115:18000/infinit64.ogg",
+        "ImageUrl": "radio-infinit.png",
+        "Description": "Ascultă la infinit"
+      },
+      {
+        "GUID": "d0c2a115-11dc-4af9-8045-3be09615f4c7",
+        "Title": "Radio Kibuț",
+        "Url": "https://s6.citrus3.com/stream/radiokibut",
+        "ImageUrl": "radio-kibut.png",
+        "Description": "Suntem un mic radio online"
+      },
+      {
+        "GUID": "4eb567b1-08b8-4600-acda-607960faafa0",
+        "Title": "Rádió Koko",
+        "Url": "https://radiokoko.ro/live",
+        "ImageUrl": "radio-koko.png",
+        "Description": "Ne hallgass másra!"
+      },
+      {
+        "GUID": "03a59961-25c0-457e-9e87-4fcf98e343ea",
+        "Title": "Radio KPTV",
+        "Url": "https://nl1.streamingpulse.com/ssl/KPTV",
+        "ImageUrl": "radio-kptv.png",
+        "Description": "The Online Radio"
+      },
+      {
+        "GUID": "629acb0c-0e56-48a4-9604-e634161c09aa",
+        "Title": "Radio Levi",
+        "Url": "https://audio-radioleviro.bisericilive.com/radioleviro.mp3",
+        "ImageUrl": "radio-levi.png",
+        "Description": "…oriunde online!"
+      },
+      {
+        "GUID": "792ee7ae-cc7d-4b4a-a840-5385393c6290",
+        "Title": "Radio Lumina",
+        "Url": "https://stream.radiolumina.ro/live",
+        "ImageUrl": "radio-lumina.png",
+        "Description": "Pentru sufletul tău"
+      },
+      {
+        "GUID": "9033c976-0b9f-4bd2-9462-8584a74f3293",
+        "Title": "Radio M Plus",
+        "Url": "https://s4.ssl-stream.com:7880/live",
+        "ImageUrl": "radio-m-plus.png",
+        "Description": "Ascultă orașul!"
+      },
+      {
+        "GUID": "06c90a68-ce57-460b-a156-21d1728d54fd",
+        "Title": "Radio Sălaj",
+        "Url": "https://stream.radiosalaj.ro/listen/radio-salaj/radio.mp3",
+        "ImageUrl": "radio-salaj.png",
+        "Description": "Vocea județului tău."
+      },
+      {
+        "GUID": "85106962-f7b5-425c-b0d3-dd70b3f2677c",
+        "Title": "Radio Sibiu",
+        "Url": "http://asculta.radiosibiu.ro:8080/;stream.mp3",
+        "ImageUrl": "radio-sibiu.png",
+        "Description": "Noi dăm culoare muzicii"
+      },
+      {
+        "GUID": "371ef0c5-794d-4ecb-a8da-a8fadba3b699",
+        "Title": "Radio SON",
+        "Url": "http://89.33.243.3:8000/;",
+        "ImageUrl": "radio-son.png",
+        "Description": "Știri pe hituri!!!"
+      },
+      {
+        "GUID": "95437d5d-c146-4b93-b569-6d6719057c9d",
+        "Title": "Radio T",
+        "Url": "https://a.tunzilla.com/http://82.77.249.68:8000/;stream.mp3",
+        "ImageUrl": "radio-t.png"
+      },
+      {
+        "GUID": "44927bc3-c27c-4292-b57c-8345b0a27bcd",
+        "Title": "Radio Târgu Jiu",
+        "Url": "https://stream.radiotargujiu.ro/stream",
+        "ImageUrl": "radio-targu-jiu.png",
+        "Description": "Se aude bine!"
+      },
+      {
+        "GUID": "6d32a516-e88e-4bb1-abc4-5934aba46c22",
+        "Title": "Radio Turda",
+        "Url": "https://live.aftech.ro/listen/radio_turda/radio.mp3",
+        "ImageUrl": "radio-turda.png",
+        "Description": "Postul de radio din oraș"
+      },
+      {
+        "GUID": "5128ef57-a8b7-49d6-bae3-8255728c6118",
+        "Title": "Radio UMF Craiova",
+        "Url": "https://sonic2-rbx.cloud-center.ro/8072/stream",
+        "ImageUrl": "radio-umf-craiova.png"
+      },
+      {
+        "GUID": "56f24333-3300-428b-aee2-01b0a67cb481",
+        "Title": "Radio UNO",
+        "Url": "https://stream.radiouno.ro/",
+        "ImageUrl": "radio-uno.png"
+      },
+      {
+        "GUID": "c22109fd-4045-42d2-8d34-2a5e55277da5",
+        "Title": "Radio USV",
+        "Url": "http://live2.usv.ro:8000/;",
+        "ImageUrl": "radio-usv.png"
+      },
+      {
+        "GUID": "056c1e5e-eceb-4eea-8f2a-52e1367befd4",
+        "Title": "Radio Vocea Speranței - Văleni, Maramureș",
+        "Url": "https://voceasperanteimm.ro/listen/radio_vocea_sperantei_valeni_maramures/radio.mp3",
+        "ImageUrl": "radio-vocea-sperantei-valeni-maramures.png",
+        "Description": "Radio Local Adventist din Maramureș"
+      },
+      {
+        "GUID": "a78f7cb0-5f42-493d-a892-a894702f6aeb",
+        "Title": "Radio Zalău",
+        "Url": "https://radiozero.ro/listen/muzica-de-la-zero/radio.mp3",
+        "ImageUrl": "radio-zalau.png",
+        "Description": "Vocea orașului tău"
+      },
+      {
+        "GUID": "326d329e-2a08-44db-8310-791f572698bd",
+        "Title": "Régió Rádió",
+        "Url": "https://stream.regioradio.info/listen/regio_radio/radio.mp3",
+        "ImageUrl": "regio-radio.png",
+        "Description": "A hang, ami összeköt"
+      },
+      {
+        "GUID": "868bc1e8-951f-4ec8-b8bc-50b103ee8577",
+        "Title": "Reménység Hangja Rádió",
+        "Url": "https://live.rvs.ro/mg",
+        "ImageUrl": "remenyseg-hangja-radio.png"
+      },
+      {
+        "GUID": "509999ef-73f5-4463-9001-b80060731ff3",
+        "Title": "Retró Rádió Csíkszereda",
+        "Url": "https://www.radioretro.ro/stream",
+        "ImageUrl": "retro-radio-csikszereda.png",
+        "Description": "Înainte de toate, muzică!"
+      },
+      {
+        "GUID": "cef8c933-dd4e-4fe8-baee-eaeede6b4662",
+        "Title": "RVE Bacău",
+        "Url": "https://bacau.rve.ro/bacau",
+        "ImageUrl": "rve-bacau.png"
+      },
+      {
+        "GUID": "dc547a8a-60cd-488d-957b-8bff73c59cbc",
+        "Title": "RVE Brașov",
+        "Url": "https://stream.rve-brasov.ro/rvebv.mp3",
+        "ImageUrl": "rve.png",
+        "Description": "Un radio pentru inima ta"
+      },
+      {
+        "GUID": "5794a770-07e1-4500-ada6-3722e79a3564",
+        "Title": "RVE București",
+        "Url": "https://lb01.bpstream.com:8618/;",
+        "ImageUrl": "rve-bucuresti.png",
+        "Description": "Frecvența Veștilor Bune!"
+      },
+      {
+        "GUID": "c37e4319-f548-4a91-a835-cd2c404578e9",
+        "Title": "RVE Cluj-Napoca",
+        "Url": "https://cj.rve.ro/rvecj.mp3",
+        "ImageUrl": "rve-cluj-napoca.png",
+        "Description": "Aproape de tine!"
+      },
+      {
+        "GUID": "a5be774c-1623-47c1-b781-0f1b17c31691",
+        "Title": "RVE Constanța",
+        "Url": "https://stream.rvect.ro/rvect.mp3",
+        "ImageUrl": "rve.png",
+        "Description": "Un radio pentru inima ta"
+      },
+      {
+        "GUID": "3dabc871-35f5-4bd3-bec0-b821db91aa9e",
+        "Title": "RVE Hunedoara",
+        "Url": "https://stream.rvehunedoara.ro/rvehd.mp3",
+        "ImageUrl": "rve-hunedoara.png"
+      },
+      {
+        "GUID": "5a4aa009-3718-4284-bbb7-dc3ca8aa9a82",
+        "Title": "RVE Timișoara",
+        "Url": "https://tm.rve.ro/rvetm.mp3",
+        "ImageUrl": "rve-timisoara.png",
+        "Description": "Un Radio pentru inima ta!"
+      },
+      {
+        "GUID": "dca3bf3f-7879-4c88-abe0-19a94a81af68",
+        "Title": "Siculus Rádió",
+        "Url": "http://46.214.17.202:8000/radioac3",
+        "ImageUrl": "siculus-radio.png"
+      },
+      {
+        "GUID": "d7c7f27d-d9b6-48d5-ac77-6bfbd45e17a3",
+        "Title": "Sighet FM",
+        "Url": "https://radio.zifer.ro/SighetFM",
+        "ImageUrl": "sighet-fm.png",
+        "Description": "Radio-ul orașului tău!"
+      },
+      {
+        "GUID": "08bc0f0b-144e-4d4f-b45a-5358bf24b865",
+        "Title": "Squad Radio",
+        "Url": "https://a7.asurahosting.com/listen/squad_radio_floresti_/radio.mp3",
+        "ImageUrl": "squad-radio.png",
+        "Description": "Inima Transilvaniei"
+      },
+      {
+        "GUID": "c64c8e22-4332-4e3a-afd3-550283c2122f",
+        "Title": "Star FM Sebeș",
+        "Url": "https://s6.myradiostream.com/47330/listen.mp3",
+        "ImageUrl": "star-fm-sebes.png",
+        "Description": "Your Station , Your MUSIC"
+      },
+      {
+        "GUID": "6e2c8410-e0ee-4db2-8b7e-ba831bb42916",
+        "Title": "Sunrise 85 FM",
+        "Url": "https://radio.sunrise85fm.ro/listen/sunrise_85_fm_radio/radio.mp3",
+        "ImageUrl": "sunrise-85-fm.png",
+        "Description": "Locul unde anii '80 nu se termină niciodată."
+      },
+      {
+        "GUID": "e11d27e2-0d27-47dd-8ce5-3d9d3b0e370d",
+        "Title": "Super FM Făgăraș",
+        "Url": "https://ssl.asculta.live:8308/;",
+        "ImageUrl": "super-fm-fagaras.png",
+        "Description": "Pe frecvență cu tine"
+      },
+      {
+        "GUID": "ccf6055b-f816-48fe-ab49-3978b2601604",
+        "Title": "Szépvíz FM",
+        "Url": "https://szepvizfm.ro:8000/stream",
+        "ImageUrl": "szepviz-fm.png"
+      },
+      {
+        "GUID": "14a6d2b8-d833-40f3-8785-94644b6c5c54",
+        "Title": "UBB Radio",
+        "Url": "http://stream.radio.ubbcluj.ro:8000/ubb.mp3",
+        "ImageUrl": "ubb-radio.png"
+      },
+      {
+        "GUID": "64a183c8-86f3-4f70-bd7b-1f99a96dfaf3",
+        "Title": "VIVA FM Bacău/Neamț",
+        "Url": "https://cloud.radiosonicpanel.ro:8008/stream",
+        "ImageUrl": "viva-fm.png"
+      },
+      {
+        "GUID": "f962ffb0-4ae7-4302-9829-3fc8da4f7e89",
+        "Title": "VIVA FM Botoșani",
+        "Url": "https://cloud.radiosonicpanel.ro:8006/stream",
+        "ImageUrl": "viva-fm.png"
+      },
+      {
+        "GUID": "41f62073-6818-4a8b-b261-1c82d34af27f",
+        "Title": "VIVA FM Fălticeni",
+        "Url": "https://cloud.radiosonicpanel.ro:8012/stream",
+        "ImageUrl": "viva-fm.png"
+      },
+      {
+        "GUID": "98a42f6d-d52f-42ba-8e87-10678c9cfa6a",
+        "Title": "VIVA FM Iași",
+        "Url": "https://cloud.radiosonicpanel.ro/8002/stream",
+        "ImageUrl": "viva-fm.png"
+      },
+      {
+        "GUID": "4da4e1c9-c8bf-419d-9fa8-9b2065b146b5",
+        "Title": "VIVA FM Pașcani",
+        "Url": "https://cloud.radiosonicpanel.ro:8010/stream",
+        "ImageUrl": "viva-fm.png"
+      },
+      {
+        "GUID": "05413420-dbe8-40d5-8295-67e02ddf5568",
+        "Title": "VIVA FM Rădăuți",
+        "Url": "https://cloud.radiosonicpanel.ro:8014/stream",
+        "ImageUrl": "viva-fm.png"
+      },
+      {
+        "GUID": "1e8b381b-d2ae-4b84-b481-d717ef20c716",
+        "Title": "VIVA FM Suceava",
+        "Url": "https://cloud.radiosonicpanel.ro:8004/stream",
+        "ImageUrl": "viva-fm.png"
+      },
+      {
+        "GUID": "2d4c892a-4b25-4896-afde-037f098bc3c3",
+        "Title": "Wave Radio",
+        "Url": "https://s2.ssl-stream.com/listen/wave_radio/radio.mp3",
+        "ImageUrl": "wave-radio.png",
+        "Description": "Best Wave in Constanta"
+      },
+      {
+        "GUID": "b07a1f60-92d2-4a18-b7c3-cc44849ef3b7",
+        "Title": "We Radio",
+        "Url": "http://ado1.weradio.ro:8000/;",
+        "ImageUrl": "we-radio.png"
+      },
+      {
+        "GUID": "059734d9-7b7e-4296-9647-f31b11a4347f",
+        "Title": "ZC Radio",
+        "Url": "https://sonicssl.namehost.ro/8020/stream",
+        "ImageUrl": "zc-radio.png",
+        "Description": "un radio online de nota ZeCe"
       }
     ]
   },
@@ -350,6 +1079,19 @@
         "Title": "rfi România",
         "Url": "http://asculta.rfi.ro:9128/live.aac",
         "ImageUrl": "rfi.png"
+      },
+      {
+        "GUID": "8c97536a-8a21-4fb8-91c5-986aede80ee9",
+        "Title": "Digi24 FM",
+        "Url": "https://edge76.rcs-rds.ro/digifm/digi24fm.mp3",
+        "ImageUrl": "digi24-fm.png"
+      },
+      {
+        "GUID": "0e10614f-f83d-4f7d-a5b1-1b5129f3fbad",
+        "Title": "Euronews Radio",
+        "Url": "https://live.euronewsradio.ro/stream",
+        "ImageUrl": "euronews-radio.png",
+        "Description": "Știri și emisiuni live"
       }
     ]
   },
@@ -362,6 +1104,70 @@
         "Url": "https://live.rockfm.ro/rockfm.aacp",
         "ImageUrl": "rockfm.png",
         "Description": "It Rocks!"
+      },
+      {
+        "GUID": "5d780fc9-b4a4-45e9-8889-2248bd5e2ca4",
+        "Title": "BOOM Rock",
+        "Url": "https://stream.radioboom.ro/listen/boom_rock/radio.mp3",
+        "ImageUrl": "boom-rock.png",
+        "Description": "Less Talk & More Rock!"
+      },
+      {
+        "GUID": "3c2539b3-e7a6-48a1-af4e-2b4ccd02e585",
+        "Title": "goREBEL",
+        "Url": "https://live.gofm.ro:8024/stream",
+        "ImageUrl": "gorebel.png"
+      },
+      {
+        "GUID": "6f35112e-b203-4251-8ca3-ccc2c150e6ab",
+        "Title": "Hard Rock by Rock FM",
+        "Url": "https://live.kissfm.ro/hard.rock",
+        "ImageUrl": "hard-rock-by-rock-fm.png"
+      },
+      {
+        "GUID": "9dbaeb1c-91f0-493e-ae36-03b6e50b16a1",
+        "Title": "Radio Noise Rock",
+        "Url": "https://rocklive.radionoise.ro:9130/stream",
+        "ImageUrl": "radio-noise-rock.png"
+      },
+      {
+        "GUID": "10ba9912-e33a-420c-8d1e-6275e78fe45a",
+        "Title": "Radio Romanian Rock",
+        "Url": "https://asculta.radioromanian.net/rock",
+        "ImageUrl": "radio-romanian-rock.png",
+        "Description": "cele mai bune hituri rock, de la clasic la modern"
+      },
+      {
+        "GUID": "9b5b15f1-e354-40ac-82eb-f550d31621d4",
+        "Title": "Rock 80s & 90s",
+        "Url": "https://live.kissfm.ro/rock.8090",
+        "ImageUrl": "rock-80s-90s.png"
+      },
+      {
+        "GUID": "3824c0aa-fc34-4227-8390-7ae7bdc39043",
+        "Title": "Rock Ballads",
+        "Url": "https://live.kissfm.ro/ballads.rock",
+        "ImageUrl": "rock-ballads.png"
+      },
+      {
+        "GUID": "6f626c3f-9495-4140-a517-4ad433abbcdb",
+        "Title": "Rock Blues",
+        "Url": "https://live.kissfm.ro/blues",
+        "ImageUrl": "rock-blues.png"
+      },
+      {
+        "GUID": "5927de07-5d8a-4474-a786-41ad6695b721",
+        "Title": "Rock Now Radio",
+        "Url": "https://listen.rocknowradio.ro",
+        "ImageUrl": "rock-now-radio.png",
+        "Description": "Classic Rocks & Metal Works 24/7"
+      },
+      {
+        "GUID": "0f5d732f-ba18-4f7f-8afe-1fb6902bed7a",
+        "Title": "Rock Radio",
+        "Url": "https://online.webcastradio.ro/rock-u.aac",
+        "ImageUrl": "rock-radio.png",
+        "Description": "Dăm rock lumii tale."
       }
     ]
   },
@@ -524,6 +1330,96 @@
         "Title": "Radio România Târgu Mureș",
         "Url": "http://streaming.radiomures.ro:8302",
         "ImageUrl": "RomaniaCluj.png"
+      },
+      {
+        "GUID": "53de4a3a-6d09-4475-a9c7-5b41ba181100",
+        "Title": "Conviețuiri",
+        "Url": "https://stream4.srr.ro:8443/radio-convietuiri",
+        "ImageUrl": "radio-romania-convietuiri.png"
+      },
+      {
+        "GUID": "b837365b-c620-4127-b3d2-903d2af42820",
+        "Title": "Radio Chișinău",
+        "Url": "https://radiochisinau.md/hls/RChisinau.m3u8",
+        "ImageUrl": "radio-chisinau.png"
+      },
+      {
+        "GUID": "a9898538-ed93-4191-8de8-77c0dd68df01",
+        "Title": "Radio Mureș Multicultural",
+        "Url": "https://stream4.srr.ro:8443/radio-tgmures-multi",
+        "ImageUrl": "radio-mures-multicultural.png"
+      },
+      {
+        "GUID": "96e3e9d9-01c3-4607-8b81-8ce1afd295b1",
+        "Title": "Radio România Arad FM",
+        "Url": "https://stream4.srr.ro:8443/arad-fm",
+        "ImageUrl": "radio-romania-arad-fm.png",
+        "Description": "Știri, informații și... muzica fiecărei generații"
+      },
+      {
+        "GUID": "dc0d2a67-57da-4b21-82e8-bcc6163ba991",
+        "Title": "Radio România Bacău",
+        "Url": "https://stream1.srr.ro:8208/;",
+        "ImageUrl": "radio-romania-bacau.png"
+      },
+      {
+        "GUID": "4f1288fe-29c8-43db-927f-af8449f60696",
+        "Title": "Radio România Brașov FM",
+        "Url": "https://stream4.srr.ro:8443/radio-brasov",
+        "ImageUrl": "radio-romania-brasov-fm.png"
+      },
+      {
+        "GUID": "f7f4658c-11cd-4d3e-86ad-b0488e9b4bef",
+        "Title": "Radio România Constanța Folclor",
+        "Url": "https://stream4.srr.ro:8443/radio-constanta-am",
+        "ImageUrl": "radio-romania-constanta-folclor.png"
+      },
+      {
+        "GUID": "dff732d6-44fd-4ae2-91ba-adf7c558313e",
+        "Title": "Radio România Regional 100% Românesc",
+        "Url": "https://stream4.srr.ro:8443/radio-ro-regio-100ro",
+        "ImageUrl": "radio-romania-regional-100-romanesc.png"
+      },
+      {
+        "GUID": "18c766ae-53c0-48ca-afcc-e5a3b702f94e",
+        "Title": "Radio România Sighet",
+        "Url": "https://stream4.srr.ro:8443/radio-sighet",
+        "ImageUrl": "radio-romania-sighet.png"
+      },
+      {
+        "GUID": "b0dcf35f-db65-41b6-a05d-e5fa83a7b8d8",
+        "Title": "Radio România Tezaur",
+        "Url": "https://stream4.srr.ro:8443/radio-tezaur",
+        "ImageUrl": "radio-romania-tezaur.png",
+        "Description": "Cele mai mari voci ale muzicii populare românești."
+      },
+      {
+        "GUID": "48468c2e-510e-4bce-9158-5fcd99a1b720",
+        "Title": "Radio România Timișoara FM",
+        "Url": "https://stream4.srr.ro:8443/timisoara-fm",
+        "ImageUrl": "radio-romania-timisoara-fm.png",
+        "Description": "Știri, informații și... muzica fiecărei generații - pe 105,9 MHz!"
+      },
+      {
+        "GUID": "e77b82e7-6a27-4660-867b-2823b934a8be",
+        "Title": "Radio Vacanța Fresh",
+        "Url": "https://stream4.srr.ro:8443/fresh_rv",
+        "ImageUrl": "radio-vacanta-fresh.png",
+        "Description": "Hiturile momentului sunt pentru toate vârstele!"
+      },
+      {
+        "GUID": "201792bd-170a-4844-945a-6677404e87b9",
+        "Title": "Radio Vacanța Gold",
+        "Url": "https://stream4.srr.ro:8443/gold_rv",
+        "ImageUrl": "radio-vacanta-gold.png",
+        "Description": "Muzica vacanțelor tale trecute, prezente și viitoare."
+      },
+      {
+        "GUID": "512f768e-0b08-423e-8f7d-8e33b1719b24",
+        "Title": "Radio Vacanța Nostalgia",
+        "Url": "https://stream4.srr.ro:8443/nostalgia_rv",
+        "ImageUrl": "radio-vacanta-nostalgia.png",
+        "Description": "Muzica românească te cucerește!"
       }
     ]
   },
@@ -592,6 +1488,122 @@
         "Title": "goFM",
         "Url": "https://live.gofm.ro:2020/stream/gofmro",
         "ImageUrl": "gofm.png"
+      },
+      {
+        "GUID": "42530716-68f5-42d9-87da-dc8acec1ad57",
+        "Title": "BOOM Energy",
+        "Url": "https://stream.radioboom.ro/listen/boom_energy/radio.mp3",
+        "ImageUrl": "boom-energy.png"
+      },
+      {
+        "GUID": "65731683-e519-48fb-8d28-34a610dd2e48",
+        "Title": "Classic Energy",
+        "Url": "https://fra-pioneer01.dedicateware.com:3000/;",
+        "ImageUrl": "energy-fm.png",
+        "Description": "Hituri clasice dance din anii ’80, ’90 și ’00, non-stop."
+      },
+      {
+        "GUID": "6d18ba56-986a-48af-a10c-d5392a3f9b40",
+        "Title": "DJ Radio Romania",
+        "Url": "https://stream.djradio.ro/listen/dj_radio_romania/aac",
+        "ImageUrl": "dj-radio-romania.png"
+      },
+      {
+        "GUID": "33e0e583-d084-42f0-b6a8-38b9cfe022a8",
+        "Title": "Kiss Festival Radio",
+        "Url": "https://dc.digi.live.kissfm.ro/summerkissfestivalradio",
+        "ImageUrl": "kiss-festival-radio.png",
+        "Description": "Non Stop Festival Hits"
+      },
+      {
+        "GUID": "45196f32-d567-4e99-b52c-ee3c168e5138",
+        "Title": "Kiss Kiss in the Mix Radio",
+        "Url": "https://live.kissfm.ro/kkm.radio",
+        "ImageUrl": "kiss-kiss-in-the-mix-radio.png",
+        "Description": "Cele mai bune mixuri de la Kiss Kiss in the Mix"
+      },
+      {
+        "GUID": "ad3c7d3d-05f0-4d24-bc15-bfbf574149f6",
+        "Title": "Magic Party Mix",
+        "Url": "https://live.kissfm.ro/magic.party.mix",
+        "ImageUrl": "magic-party-mix.png"
+      },
+      {
+        "GUID": "034bf22f-7606-412b-8595-03db065927f1",
+        "Title": "Radio Disco Mix",
+        "Url": "https://play.discomix.ro/8002/stream",
+        "ImageUrl": "radio-disco-mix.png",
+        "Description": "Disco Mix – muzică de calitate!"
+      },
+      {
+        "GUID": "aea99abd-6270-4b24-a7c0-f252a2054268",
+        "Title": "Radio Noise Club",
+        "Url": "https://clublive.radionoise.ro:9180/stream",
+        "ImageUrl": "radio-noise-club.png"
+      },
+      {
+        "GUID": "9a43e33e-9eaf-4e9b-9653-2b4d61826268",
+        "Title": "Radio Noise DISCO",
+        "Url": "https://discolive.radionoise.ro:9020/stream",
+        "ImageUrl": "radio-noise-disco.png"
+      },
+      {
+        "GUID": "150d375a-4793-4924-ab97-d8cff8a33cfa",
+        "Title": "Radio Noise EDM",
+        "Url": "https://edmlive.radionoise.ro:9116/stream",
+        "ImageUrl": "radio-noise-edm.png"
+      },
+      {
+        "GUID": "bf44357c-a649-436a-ac0f-ffb74e930de4",
+        "Title": "Radio Noise Eurodance",
+        "Url": "https://eurodancelive.radionoise.ro:9128/stream",
+        "ImageUrl": "radio-noise-eurodance.png"
+      },
+      {
+        "GUID": "0c779119-cb77-49c5-8631-252f2ac31d83",
+        "Title": "Radio Noise Mix",
+        "Url": "https://mixlive.radionoise.ro:9190/stream",
+        "ImageUrl": "radio-noise-mix.png"
+      },
+      {
+        "GUID": "89b886f0-6d17-4cb1-8e3d-645de3161474",
+        "Title": "Radio Romanian Dance",
+        "Url": "https://asculta.radioromanian.net/dance",
+        "ImageUrl": "radio-romanian-dance.png",
+        "Description": "Hituri dance, remixuri și muzică de club non-stop 24/7."
+      },
+      {
+        "GUID": "dd3c48c5-935c-4b93-bd98-6e15c43cd34c",
+        "Title": "Radio Romanian Disco",
+        "Url": "https://asculta.radioromanian.net/disco",
+        "ImageUrl": "radio-romanian-disco.png",
+        "Description": "Muzică de petrecere, nostalgie și energie, 24/7"
+      },
+      {
+        "GUID": "374e8b38-7e14-43e4-b164-d283359b2268",
+        "Title": "Radio Tequila Dance",
+        "Url": "https://ssl.hostclean.ro/7000/stream",
+        "ImageUrl": "radio-tequila.png"
+      },
+      {
+        "GUID": "4c7f5a89-6b37-4799-b368-024c965bde64",
+        "Title": "SpaceFM DANCE",
+        "Url": "https://spacefm.live/listen/spacefm_romania/spacefm128",
+        "ImageUrl": "spacefm.png"
+      },
+      {
+        "GUID": "436f08cc-beba-4c0a-b65a-21ebb4fa0969",
+        "Title": "Sweet FM",
+        "Url": "https://live.gofm.ro:2000/stream/SWEET/stream.mp3",
+        "ImageUrl": "sweet-fm.png",
+        "Description": "Pure Dance Radio"
+      },
+      {
+        "GUID": "6d13b237-5aa7-4cf8-86e0-0b73e6245465",
+        "Title": "UNTOLD Radio",
+        "Url": "https://stream4.themediasite.co.uk/stream/stream1-3",
+        "ImageUrl": "untold-radio.png",
+        "Description": "ALWAYS ON."
       }
     ]
   },
@@ -681,6 +1693,79 @@
         "Url": "http://colindefanfmro.zapto.org:8585/live",
         "ImageUrl": "radiofanfmrocolinde.png",
         "Description": "Colinde tradiționale"
+      },
+      {
+        "GUID": "7edd4489-1b38-4bf2-9f5d-ec9eab129bc7",
+        "Title": "E.M.R Mulatós",
+        "Url": "https://s02.diazol.hu:9002/stream",
+        "ImageUrl": "erdelyi-magyar-radio.png",
+        "Description": "Mulass velünk"
+      },
+      {
+        "GUID": "fd044bfc-4ae2-4eee-bd6d-9d2441313a1e",
+        "Title": "Radio Doza Petrecere",
+        "Url": "https://petrecere.radiodoza.eu:8000/stream",
+        "ImageUrl": "radio-doza-petrecere.png"
+      },
+      {
+        "GUID": "9848be10-948b-4da7-8bda-ed4f740f0157",
+        "Title": "Radio Folclor Muntenia",
+        "Url": "https://live.radiofolclormuntenia.ro:8008/stream",
+        "ImageUrl": "radio-folclor-muntenia.png",
+        "Description": "Muzică populară și de petrecere."
+      },
+      {
+        "GUID": "4a27ecd4-c8bc-4b7f-b80b-418fc9864c2f",
+        "Title": "Radio Noise Party",
+        "Url": "https://partylive.radionoise.ro:9160/stream",
+        "ImageUrl": "radio-noise-party.png"
+      },
+      {
+        "GUID": "f8eeeb5a-50ff-43b9-92ef-30fc9d2b506c",
+        "Title": "Radio Oradea Online",
+        "Url": "https://live.radiooradea.ro:9500/stream",
+        "ImageUrl": "radio-oradea-online.png",
+        "Description": "Muzica Bihorului, oriunde te-ai afla."
+      },
+      {
+        "GUID": "ba477013-5671-4864-bd53-f159e3f00f5d",
+        "Title": "Radio Party Mix",
+        "Url": "https://play.discomix.ro/8004/stream",
+        "ImageUrl": "radio-party-mix.png",
+        "Description": "Party Mix – muzică de calitate!"
+      },
+      {
+        "GUID": "c30e39e9-bb28-46f1-9e1b-fa2679115c85",
+        "Title": "Radio Romanian Popular",
+        "Url": "https://asculta.radioromanian.net/popular",
+        "ImageUrl": "radio-romanian-popular.png",
+        "Description": "muzică populară românească autentică, folclor tradițional și artiști îndrăgiți"
+      },
+      {
+        "GUID": "e3e56922-6908-40fe-a42f-7f025252112e",
+        "Title": "Radio Sun Colinde România",
+        "Url": "https://live.radiosun.ro/sunfolk",
+        "ImageUrl": "radio-sun-colinde-romania.png",
+        "Description": "Colinde românești și cântece tradiționale de Crăciun, difuzate anual între 1 noiembrie și 30 decembrie."
+      },
+      {
+        "GUID": "7f319891-7d1b-464d-a300-1ffbe541045a",
+        "Title": "Radio Sun Mania",
+        "Url": "https://live.radiosun.ro/sunmania",
+        "ImageUrl": "radio-sun-mania.png",
+        "Description": "Muzică populară românească și de petrecere."
+      },
+      {
+        "GUID": "874799f2-c25d-4351-8c4c-720a37983f15",
+        "Title": "Radio Tequila Petrecere",
+        "Url": "https://petrecere.radiotequila.ro/7000/stream",
+        "ImageUrl": "radio-tequila.png"
+      },
+      {
+        "GUID": "3925d992-339c-4ca1-840b-ad921005f336",
+        "Title": "RR21 Etno",
+        "Url": "https://etno.radioromance21.ro:8012/stream",
+        "ImageUrl": "rr21-etno.png"
       }
     ]
   },
@@ -744,6 +1829,24 @@
         "GUID": "b0acbca1-0381-4ec4-8ec5-9410730a74e8",
         "Title": "Smooth Jazz Oasis",
         "Url": "http://144.217.158.59:5330/stream"
+      },
+      {
+        "GUID": "9cae4119-efd1-47cb-8f77-ce4a6dc8e0db",
+        "Title": "Jazzy.Life",
+        "Url": "https://live.gofm.ro:8016/stream",
+        "ImageUrl": "jazzy-life.png"
+      },
+      {
+        "GUID": "92cb8e36-f922-470e-95b1-dc566c9a8691",
+        "Title": "Magic Jazz",
+        "Url": "https://dc.digi.live.kissfm.ro/magic-jazz",
+        "ImageUrl": "magic-jazz.png"
+      },
+      {
+        "GUID": "36aac7da-47f8-4ac7-8b72-4e8a2c5bac1f",
+        "Title": "Radio Noise JAZZ",
+        "Url": "https://jazzlive.radionoise.ro:9102/stream",
+        "ImageUrl": "radio-noise-jazz.png"
       }
     ]
   },
@@ -790,6 +1893,71 @@
         "Title": "Deep House Energy",
         "Url": "https://fra-pioneer01.dedicateware.com:2930/stream",
         "ImageUrl": "energy-fm-house.png"
+      },
+      {
+        "GUID": "0907a02b-5b6c-4f97-9dcf-fb5c44b84168",
+        "Title": "BOOM House Music",
+        "Url": "https://stream.radioboom.ro/listen/boom_house_music/radio.mp3",
+        "ImageUrl": "boom-house-music.png"
+      },
+      {
+        "GUID": "24583a1e-cf64-477c-916c-6957ab54e6e4",
+        "Title": "DHR FM - Afro House Radio",
+        "Url": "https://streaming.xtservers.com/listen/afro/afroxq.mp3",
+        "ImageUrl": "dhr-fm-2.png",
+        "Description": "Soulful. Rhythmic. Organic."
+      },
+      {
+        "GUID": "66b3b47f-8bcc-4bb9-92f4-32e81505f426",
+        "Title": "Extravaganza Radio",
+        "Url": "https://s3.radio.co/s1492c0564/listen",
+        "ImageUrl": "extravaganza-radio.png",
+        "Description": "The finest music selection"
+      },
+      {
+        "GUID": "a61eca3a-f4b1-43e0-aede-41a7968b3b2e",
+        "Title": "Five FM",
+        "Url": "https://c22.radioboss.fm:8700/stream",
+        "ImageUrl": "five-fm.png",
+        "Description": "Electronic Music Radio Online 24/7"
+      },
+      {
+        "GUID": "aff647ca-80d1-4e49-8828-b2d0655c3cc2",
+        "Title": "OXO Radio",
+        "Url": "https://s4.ssl-stream.com/listen/oxo_radio/radio.mp3",
+        "ImageUrl": "oxo-radio.png",
+        "Description": "Level UP!"
+      },
+      {
+        "GUID": "5748db46-47a2-428f-aea1-eb24a06aca62",
+        "Title": "Radio DEEP Romania",
+        "Url": "https://stream.radiojar.com/8q8770pucfhvv",
+        "ImageUrl": "radio-deep-romania.png",
+        "Description": "Non-Stop Dancing"
+      },
+      {
+        "GUID": "5396da7d-d572-4ce3-b1a3-d0cbba8c9148",
+        "Title": "Radio Noise House",
+        "Url": "https://houselive.radionoise.ro:9030/stream",
+        "ImageUrl": "radio-noise-house.png"
+      },
+      {
+        "GUID": "f193e7bb-a8c7-4d7b-bf24-7d0031646426",
+        "Title": "Radio Noise Tech House",
+        "Url": "https://techhouselive.radionoise.ro:9118/stream",
+        "ImageUrl": "radio-noise-tech-house.png"
+      },
+      {
+        "GUID": "10afb382-b6e5-423d-9ce8-5357f2ae0b5e",
+        "Title": "Space DELUXE",
+        "Url": "https://spacefm.live/listen/spacefm_deluxe/space-deluxe192",
+        "ImageUrl": "space-deluxe.png"
+      },
+      {
+        "GUID": "b8732767-1fa1-427b-8245-a3ad8a580cf5",
+        "Title": "VIVA DEEP MUSIC",
+        "Url": "https://cloud.radiosonicpanel.ro/8024/stream",
+        "ImageUrl": "viva-deep-music.png"
       }
     ]
   },
@@ -813,6 +1981,19 @@
         "Title": "TranceBase.FM",
         "Url": "https://listen.trancebase.fm/tunein-mp3",
         "ImageUrl": "trancebase-fm.png"
+      },
+      {
+        "GUID": "0585bb8a-c52c-49b2-a0dd-dca903133f1e",
+        "Title": "Radio Noise Trance",
+        "Url": "https://trancelive.radionoise.ro:9060/stream",
+        "ImageUrl": "radio-noise-trance.png"
+      },
+      {
+        "GUID": "1fd727e8-703a-4d67-b71a-a611370d8703",
+        "Title": "Trance Energy",
+        "Url": "https://fra-pioneer01.dedicateware.com:2990/;",
+        "ImageUrl": "energy-fm.png",
+        "Description": "Trance uplifting, vocal și progressive, energic și euforic."
       }
     ]
   },
@@ -866,6 +2047,44 @@
         "Title": "Radio Cartier",
         "Url": "http://radiocartier.zapto.org:8048/",
         "ImageUrl": "radio-cartier.png"
+      },
+      {
+        "GUID": "19a0bd7d-a01c-475f-96bf-dc6869e2d42e",
+        "Title": "Play Urban",
+        "Url": "https://live.playradio.org:8443/UrbanHD",
+        "ImageUrl": "play-urban.png",
+        "Description": "The Best Hip-Hop And R'n'B"
+      },
+      {
+        "GUID": "b43cbb90-f868-48d7-8d0e-c2c3bd782184",
+        "Title": "Radio Doza Trap",
+        "Url": "https://server.radiodoza.eu:8010/stream",
+        "ImageUrl": "radio-doza-trap.png"
+      },
+      {
+        "GUID": "a74410e3-ceb8-4f2d-8017-d4d61434e80b",
+        "Title": "Radio Doza Urban",
+        "Url": "https://urban.radiodoza.eu:8016/stream",
+        "ImageUrl": "radio-doza-urban.png"
+      },
+      {
+        "GUID": "af84b2ee-2b00-4f30-9a6d-00762199c375",
+        "Title": "Radio Noise Hip-Hop",
+        "Url": "https://hiphoplive.radionoise.ro:9110/stream",
+        "ImageUrl": "radio-noise-hip-hop.png"
+      },
+      {
+        "GUID": "62f56d34-2f03-4adc-b2c6-21b788eb3720",
+        "Title": "Radio Noise Underground",
+        "Url": "https://undergroundlive.radionoise.ro:9114/stream",
+        "ImageUrl": "radio-noise-underground.png"
+      },
+      {
+        "GUID": "6ad11e8f-ef2f-4488-9597-372e33ba3b57",
+        "Title": "Urban FM",
+        "Url": "https://urbanfm.ro:8777/live",
+        "ImageUrl": "urban-fm.png",
+        "Description": "The City's #1 Urban Music Station"
       }
     ]
   },
@@ -932,6 +2151,25 @@
         "Title": "Gherla FM",
         "Url": "http://89.39.189.52:8000/stream",
         "ImageUrl": "gherlafm.png"
+      },
+      {
+        "GUID": "c2b2085e-d50c-4622-83e1-e195a7fcc955",
+        "Title": "Magic 90s Hits",
+        "Url": "https://live.kissfm.ro/Magic-90s",
+        "ImageUrl": "magic-90s-hits.png"
+      },
+      {
+        "GUID": "699b9312-7a3f-489b-83cf-f4884b2485eb",
+        "Title": "Radio Noise We Love 90s",
+        "Url": "https://welove90slive.radionoise.ro:9090/stream",
+        "ImageUrl": "radio-noise-we-love-90s.png"
+      },
+      {
+        "GUID": "6c163eb2-88c2-4128-bf0f-bdd8290548c5",
+        "Title": "Radio Romance 21",
+        "Url": "https://live.radioromance21.ro:9950/stream",
+        "ImageUrl": "radio-romance-21.png",
+        "Description": "Suntem Preferații Voștri!"
       }
     ]
   },
@@ -1445,6 +2683,617 @@
         "Title": "Radyo 90",
         "Url": "https://playerservices.streamtheworld.com/api/livestream-redirect/POP90_SC",
         "ImageUrl": "radyo90.png"
+      },
+      {
+        "GUID": "bd3a10b5-b1db-4a43-93e6-e15d63eacd86",
+        "Title": "Antiohia by Radio Filadelfia",
+        "Url": "https://live.radiofiladelfia.ro/antiohia_128.mp3",
+        "ImageUrl": "radio-filadelfia-2.png",
+        "Description": "Transmisiuni în direct și mesaje biblice din Biserica Antiohia București"
+      },
+      {
+        "GUID": "1ecaf5e6-e4f9-4a1f-96d9-19f83cc8d240",
+        "Title": "Biblia Audio - Radio Calea Spre Cer",
+        "Url": "https://panel.radiocaleasprecer.com/listen/biblia_audio/radio.mp3",
+        "ImageUrl": "radio-calea-spre-cer.png",
+        "Description": "Biblia audio, capitol cu capitol."
+      },
+      {
+        "GUID": "e94392c3-f4db-4d73-896f-34bb68f750f3",
+        "Title": "Black Rhino Radio",
+        "Url": "https://blackrhinoradio.out.airtime.pro/blackrhinoradio_a",
+        "ImageUrl": "black-rhino-radio.png"
+      },
+      {
+        "GUID": "ae412a7b-23c7-449e-8da5-6df97edf46d9",
+        "Title": "Cozy FM",
+        "Url": "https://live.cozyfm.ro:8010/live",
+        "ImageUrl": "cozy-fm.png",
+        "Description": "chillout - relax - unwind"
+      },
+      {
+        "GUID": "c7692d36-4f53-4df3-a6b9-94ec1b496538",
+        "Title": "Cross One Radio",
+        "Url": "https://lb01.bpstream.com:8630/;",
+        "ImageUrl": "cross-one-radio.png",
+        "Description": "sound for your heart"
+      },
+      {
+        "GUID": "fb0b80f0-e98e-4b70-943f-b7860b01b08b",
+        "Title": "DHR FM - Lounge Radio",
+        "Url": "https://streaming.xtservers.com/listen/lounge/loungexq.mp3",
+        "ImageUrl": "dhr-fm-2.png",
+        "Description": "Relax. Calm. Escape."
+      },
+      {
+        "GUID": "7d996cec-9376-45a6-87c3-89f398b795a3",
+        "Title": "Glasul Ortodoxiei",
+        "Url": "https://sonic.xservere.net/glasulortodoxiei/",
+        "ImageUrl": "glasul-ortodoxiei.png",
+        "Description": "Învierea este TAINA vieții veșnice"
+      },
+      {
+        "GUID": "dd373ffd-f300-4d8c-971b-fe3ad23482a3",
+        "Title": "Kiss & Chill",
+        "Url": "https://dc.digi.live.kissfm.ro/kissnchill",
+        "ImageUrl": "kiss-chill.png"
+      },
+      {
+        "GUID": "16b19845-7aca-4098-ae28-82f113080e8c",
+        "Title": "Lounge Avenue Radio",
+        "Url": "http://arlandria.go.ro:8000/lounge",
+        "ImageUrl": "lounge-avenue-radio.png"
+      },
+      {
+        "GUID": "08e5cab0-33c1-404a-98d8-752540485b6d",
+        "Title": "Magic Classic Music",
+        "Url": "https://dc.digi.live.kissfm.ro/magic-classic",
+        "ImageUrl": "magic-classic-music.png"
+      },
+      {
+        "GUID": "6bb18506-d84d-4586-965b-0fa0b897f867",
+        "Title": "Magic Relax",
+        "Url": "https://live.kissfm.ro/magic.lite",
+        "ImageUrl": "magic-relax.png"
+      },
+      {
+        "GUID": "3e47a8f8-5cca-437d-ac2a-25c129c52e37",
+        "Title": "Marlene Radio",
+        "Url": "https://live.gofm.ro:8500/stream",
+        "ImageUrl": "marlene-radio.png"
+      },
+      {
+        "GUID": "bd2388a5-dcae-41fd-a62b-4385cdd4a908",
+        "Title": "MĂRTURII 24/7 - Radio Calea Spre Cer",
+        "Url": "https://panel.radiocaleasprecer.com/listen/m%C4%83rturii_247_-_radio_calea_spre_cer/radio.mp3",
+        "ImageUrl": "radio-calea-spre-cer.png",
+        "Description": "Mărturii care aduc încurajare și speranță."
+      },
+      {
+        "GUID": "2e63e09e-f7fd-46b3-94ba-30abfcee5d49",
+        "Title": "nicecream.fm BLUE",
+        "Url": "https://play.nicecream.fm/blue.aac",
+        "ImageUrl": "nicecream-fm.png",
+        "Description": "Summer-Flavoured Soundtrack"
+      },
+      {
+        "GUID": "ae7c419b-024b-44d8-9891-d90fad2fc45f",
+        "Title": "nicecream.fm GREEN",
+        "Url": "https://play.nicecream.fm/green.aac",
+        "ImageUrl": "nicecream-fm.png",
+        "Description": "Summer-Flavoured Soundtrack"
+      },
+      {
+        "GUID": "31ed81ff-20a8-4983-a414-fb82dbbf627f",
+        "Title": "nicecream.fm RED",
+        "Url": "https://play.nicecream.fm/red.aac",
+        "ImageUrl": "nicecream-fm.png",
+        "Description": "Summer-Flavoured Soundtrack"
+      },
+      {
+        "GUID": "9a4b9f0b-e7b5-4227-a1a6-9baa6efae0a4",
+        "Title": "Play Café",
+        "Url": "https://live.playradio.org:8443/CafeHD",
+        "ImageUrl": "play-cafe.png"
+      },
+      {
+        "GUID": "d21e3807-0ac0-498c-b6b6-a4801e188b12",
+        "Title": "Predic Radio",
+        "Url": "https://s16.myradiostream.com/15576/listen.mp3",
+        "ImageUrl": "predic-radio.png"
+      },
+      {
+        "GUID": "d1b1d55e-13cd-40f9-b1be-aee541eddc0f",
+        "Title": "PREDICI 24/7 - Radio Calea Spre Cer",
+        "Url": "https://panel.radiocaleasprecer.com/listen/predici_247_-_radio_calea_spre_cer_/radio.mp3",
+        "ImageUrl": "radio-calea-spre-cer.png",
+        "Description": "Predici și învățături pentru creștere spirituală."
+      },
+      {
+        "GUID": "50dde1a0-d419-4eef-a8b4-2a23c3a53fe8",
+        "Title": "Radio Allelon",
+        "Url": "https://lb01.bpstream.com:8636/;",
+        "ImageUrl": "radio-allelon.png",
+        "Description": "Unii pentru alții!"
+      },
+      {
+        "GUID": "780f7637-9226-494f-8529-e88b35135aef",
+        "Title": "Radio Arhanghelii",
+        "Url": "https://stream.zeno.fm/xr2y6e2raervv",
+        "ImageUrl": "radio-arhanghelii.png",
+        "Description": "radioul Mănăstirii \"Sf. Treime\" Orlat"
+      },
+      {
+        "GUID": "65f67e4b-bbf3-4b47-b1d0-fd16bd593761",
+        "Title": "Radio Armonia",
+        "Url": "https://video.bluespot.ro/stream",
+        "ImageUrl": "radio-armonia.png",
+        "Description": "O referință în incertitudine!"
+      },
+      {
+        "GUID": "431b3ea2-b84b-4c33-8881-274843f52c75",
+        "Title": "Radio ASCOR Cluj",
+        "Url": "https://radioascorcluj.go.ro:4433/lisen",
+        "ImageUrl": "radio-ascor-cluj.png"
+      },
+      {
+        "GUID": "ca35d6ec-01f2-4b15-884a-dafab5469aa7",
+        "Title": "Radio Bunul Creștin",
+        "Url": "https://ssl.asculta.live/8030/stream",
+        "ImageUrl": "radio-bunul-crestin.png",
+        "Description": "un radio ortodox"
+      },
+      {
+        "GUID": "f84c3b84-57df-4dc9-adbd-003f466dc1e8",
+        "Title": "Radio Calea Spre Cer",
+        "Url": "https://panel.radiocaleasprecer.com/listen/general/radio.mp3",
+        "ImageUrl": "radio-calea-spre-cer.png",
+        "Description": "Un radio pentru suflet."
+      },
+      {
+        "GUID": "02bdcc93-2eb0-41fe-9fb9-bc70c9b1c4c4",
+        "Title": "Radio Calea Spre Cer LIVE 24/7 - COPII",
+        "Url": "https://panel.radiocaleasprecer.com/listen/copii/radio.mp3",
+        "ImageUrl": "radio-calea-spre-cer.png",
+        "Description": "Cântări și programe potrivite pentru cei mici."
+      },
+      {
+        "GUID": "a3a6cf3e-7dc8-4e5f-9ca7-5867873ed466",
+        "Title": "Radio Creștin Aripi Spre Cer",
+        "Url": "https://radiohq.stream.aripisprecer.ro/radio.mp3",
+        "ImageUrl": "radio-crestin-aripi-spre-cer.png"
+      },
+      {
+        "GUID": "67a6e3db-4299-40c4-91e7-af2331ce58b5",
+        "Title": "Radio Creștin Aripi Spre Cer Instrumental",
+        "Url": "https://instrumental.stream.aripisprecer.ro/radio.mp3",
+        "ImageUrl": "radio-crestin-aripi-spre-cer.png"
+      },
+      {
+        "GUID": "e6261beb-8585-4f16-b97c-3c52b1b1699e",
+        "Title": "Radio Creștin Aripi Spre Cer International",
+        "Url": "https://international.stream.aripisprecer.ro/radio.mp3",
+        "ImageUrl": "radio-crestin-aripi-spre-cer.png"
+      },
+      {
+        "GUID": "6167f4f9-11e1-40f2-afc0-c027949f63db",
+        "Title": "Radio Creștin Aripi Spre Cer Popular",
+        "Url": "https://popular.stream.aripisprecer.ro/radio.mp3",
+        "ImageUrl": "radio-crestin-aripi-spre-cer.png"
+      },
+      {
+        "GUID": "f33acbc9-2e04-431e-88d4-e76cdd5692b2",
+        "Title": "Radio Creștin Aripi Spre Cer Predici",
+        "Url": "https://predici.stream.aripisprecer.ro/radio.mp3",
+        "ImageUrl": "radio-crestin-aripi-spre-cer.png",
+        "Description": "Biblia este citită și predicată în fiecare zi pe acest canal de predici."
+      },
+      {
+        "GUID": "4b17e9f4-299c-4736-8720-62dd19330dc6",
+        "Title": "Radio Creștin Aripi Spre Cer Special",
+        "Url": "https://special.aac.aripisprecer.ro/radio.mp3",
+        "ImageUrl": "radio-crestin-aripi-spre-cer.png"
+      },
+      {
+        "GUID": "cfb10b0d-4b9c-4fa5-a1cd-aebf9c1ff14b",
+        "Title": "Radio Creștin Aripi Spre Cer Worship",
+        "Url": "https://worship.stream.aripisprecer.ro/radio.mp3",
+        "ImageUrl": "radio-crestin-aripi-spre-cer.png"
+      },
+      {
+        "GUID": "7fc24158-d4a0-485f-b7e2-de807fab7824",
+        "Title": "Radio de Cuvânt",
+        "Url": "https://streamer.radio.co/sb94ce6fe2/listen",
+        "ImageUrl": "radio-de-cuvant.png",
+        "Description": "Pentru românii de peste tot"
+      },
+      {
+        "GUID": "2050d8de-0b4f-414b-9635-e17b10e567ae",
+        "Title": "Radio Domeldo Live",
+        "Url": "https://www.radiodomeldo.ro/live",
+        "ImageUrl": "radio-domeldo.png",
+        "Description": "Classical and More"
+      },
+      {
+        "GUID": "b129c095-2d0a-4ceb-a602-5178ffb1ed5e",
+        "Title": "Radio Domeldo Movie",
+        "Url": "https://www.radiodomeldo.ro/movie",
+        "ImageUrl": "radio-domeldo.png",
+        "Description": "The Best of Soundtracks"
+      },
+      {
+        "GUID": "c633c4c7-4516-4e87-a7c5-fd0500969f81",
+        "Title": "Radio Doza Manele",
+        "Url": "https://manele.radiodoza.eu:8100/stream",
+        "ImageUrl": "radio-doza-manele.png"
+      },
+      {
+        "GUID": "48f852ec-c67a-4cd2-8a0b-1a42909c4073",
+        "Title": "Radio Eco Natura",
+        "Url": "https://stream.radiojar.com/fp5c3fgbyzzuv",
+        "ImageUrl": "radio-eco-natura.png",
+        "Description": "Ascultă, relaxează-te, implică-te!"
+      },
+      {
+        "GUID": "d6a78b56-dac1-4a4d-950d-db27aa24cc4c",
+        "Title": "Radio Ekklesia",
+        "Url": "https://radio.sonicpanel.ro/8056/stream",
+        "ImageUrl": "radio-ekklesia.png",
+        "Description": "Împreună pentru veșnicie !"
+      },
+      {
+        "GUID": "f7fdcf50-02d0-430e-95ee-b5ae1ed7cd91",
+        "Title": "Radio El Roi",
+        "Url": "https://radio.radioelroi.com/listen/radio_elroi/radio.mp3",
+        "ImageUrl": "radio-el-roi.png",
+        "Description": "Dumnezeul care mă vede"
+      },
+      {
+        "GUID": "3a254662-16e7-4a55-8611-2b84993258d7",
+        "Title": "Radio Eldad",
+        "Url": "https://c40.radioboss.fm/stream/170",
+        "ImageUrl": "radio-eldad.png",
+        "Description": "Muzică și cuvinte care hrănesc sufletul"
+      },
+      {
+        "GUID": "ee6851d8-d287-40dc-81a9-d36061c7446c",
+        "Title": "Radio Elim Air",
+        "Url": "http://91.213.11.102:8011/stream",
+        "ImageUrl": "radio-elim-air.png",
+        "Description": "Muzică creștină pentru momente de relaxare"
+      },
+      {
+        "GUID": "6205576d-fbe4-4f96-bf5c-940db3559b83",
+        "Title": "Radio Elim Christmas",
+        "Url": "http://91.213.11.102:8015/stream",
+        "ImageUrl": "radio-elim-christmas.png",
+        "Description": "Muzică creștină de sărbători în limba engleză"
+      },
+      {
+        "GUID": "f4d61195-9538-42cb-a867-9367a8b09fc1",
+        "Title": "Radio Elim Colind",
+        "Url": "http://91.213.11.102:8019/stream",
+        "ImageUrl": "radio-elim-colind.png",
+        "Description": "Muzică creștină de sărbători, în limba română"
+      },
+      {
+        "GUID": "702ad2f5-d0f3-448d-b049-ca880721187e",
+        "Title": "Radio Elim Español",
+        "Url": "http://91.213.11.102:8023/stream",
+        "ImageUrl": "radio-elim-espanol.png",
+        "Description": "Muzică creștină din lumea latino-americană"
+      },
+      {
+        "GUID": "a26826be-6087-4251-aee1-a99586a78c48",
+        "Title": "Radio Elim Kids",
+        "Url": "http://91.213.11.102:8007/stream",
+        "ImageUrl": "radio-elim-kids.png",
+        "Description": "Muzică creștină pentru cei mici și nu numai"
+      },
+      {
+        "GUID": "37340aeb-25b3-4dca-a240-39d6cf155a7c",
+        "Title": "Radio Elim Plus",
+        "Url": "http://91.213.11.102:8003/stream",
+        "ImageUrl": "radio-elim-plus.png",
+        "Description": "Muzică creștină interpretată în limba engleză"
+      },
+      {
+        "GUID": "c2ebab94-cee8-4274-9f92-235cc94baafd",
+        "Title": "Radio Filadelfia Christmas",
+        "Url": "https://live.radiofiladelfia.ro/christmas_128.mp3",
+        "ImageUrl": "radio-filadelfia-2.png",
+        "Description": "Colinde și cântece de Crăciun"
+      },
+      {
+        "GUID": "e9e72d29-add6-4ce6-a048-071978fb6909",
+        "Title": "Radio Filadelfia Special",
+        "Url": "https://live.radiofiladelfia.ro/special_128.mp3",
+        "ImageUrl": "radio-filadelfia-2.png",
+        "Description": "Mesaje și selecții speciale"
+      },
+      {
+        "GUID": "d391b47a-b88f-4468-a925-1340dad37276",
+        "Title": "Radio Holy Doctor",
+        "Url": "https://streaming.radioholydoctor.com/radio/8000/radio.mp3",
+        "ImageUrl": "radio-holy-doctor.png",
+        "Description": "Un radio care te conectează cu cerul"
+      },
+      {
+        "GUID": "8f650808-28ef-4a19-9d19-0932255deeac",
+        "Title": "Radio Kids",
+        "Url": "https://live.radiokids.ro/radio",
+        "ImageUrl": "radio-kids.png"
+      },
+      {
+        "GUID": "0fa39d0c-2ab9-4377-beaf-21e94e88a420",
+        "Title": "Radio Liberty Manele",
+        "Url": "https://sonicssl.namehost.ro/7770/stream",
+        "ImageUrl": "radio-liberty-manele.png"
+      },
+      {
+        "GUID": "3cd6e735-1e34-4052-8a97-03bc83ef7c2e",
+        "Title": "Radio Liberty Oldies",
+        "Url": "https://sonicssl.namehost.ro/7790/stream",
+        "ImageUrl": "radio-liberty-oldies.png",
+        "Description": "Radio Liberty Oldies difuzează playlist cu muzică veche din anii 70s, 80s și 90s"
+      },
+      {
+        "GUID": "3d54cec0-0fa4-40d1-a4c2-2936f19e29f9",
+        "Title": "Radio Liberty Românească",
+        "Url": "https://sonicssl.namehost.ro/7060/stream",
+        "ImageUrl": "radio-liberty-romaneasca.png",
+        "Description": "un playlist exclusiv de hituri românești"
+      },
+      {
+        "GUID": "d734dcfb-811e-41ef-af4f-b13d7c70c552",
+        "Title": "Radio Liberty Șlagăre",
+        "Url": "https://sonicssl.namehost.ro/7050/stream",
+        "ImageUrl": "radio-liberty-slagare.png"
+      },
+      {
+        "GUID": "fb5f07e9-7a23-4e71-85c2-699f02ffd7e0",
+        "Title": "Radio Majesty",
+        "Url": "https://pegasus.nucast.co.uk:8070/stream",
+        "ImageUrl": "radio-majesty.png",
+        "Description": "Muzică creștină românească"
+      },
+      {
+        "GUID": "f379abb0-0446-4a25-90b4-ea0c0ad08c51",
+        "Title": "Radio Manele Vechi",
+        "Url": "https://mars.streamerr.co:8216/stream",
+        "ImageUrl": "radio-manele-vechi.png",
+        "Description": "Manele vechi și noi online"
+      },
+      {
+        "GUID": "adc4b091-c3c9-4d62-bcd2-3fe22d9032b0",
+        "Title": "Radio Maria România",
+        "Url": "https://dreamsiteradiocp2.com/proxy/rmromania2?mp=/stream",
+        "ImageUrl": "radio-maria-romania.png",
+        "Description": "O rază de lumină pentru sufletul tău!"
+      },
+      {
+        "GUID": "7e963e8c-0311-4dfe-900f-e0485d7b0384",
+        "Title": "Radio Noise 2000s",
+        "Url": "https://2000slive.radionoise.ro:9122/stream",
+        "ImageUrl": "radio-noise-2000s.png"
+      },
+      {
+        "GUID": "8317c937-631b-4988-93da-089c30bcbff8",
+        "Title": "Radio Noise 2010s",
+        "Url": "https://2010slive.radionoise.ro:9124/stream",
+        "ImageUrl": "radio-noise-2010s.png"
+      },
+      {
+        "GUID": "cde18d78-1029-40d3-b71b-c683c990915c",
+        "Title": "Radio Noise Chillout",
+        "Url": "https://chilloutlive.radionoise.ro:9040/stream",
+        "ImageUrl": "radio-noise-chillout.png"
+      },
+      {
+        "GUID": "db0ca4c4-6870-4c44-baa7-ab4a277570e1",
+        "Title": "Radio Noise Gold",
+        "Url": "https://goldlive.radionoise.ro:9170/stream",
+        "ImageUrl": "radio-noise-gold.png"
+      },
+      {
+        "GUID": "9eea5331-b321-42c2-acea-b13912c76135",
+        "Title": "Radio Noise Greatest Hits",
+        "Url": "https://greatesthitslive.radionoise.ro:9010/stream",
+        "ImageUrl": "radio-noise-greatest-hits.png"
+      },
+      {
+        "GUID": "2a59d357-3d8d-4279-a730-c560801733a9",
+        "Title": "Radio Noise K POP",
+        "Url": "https://kpoplive.radionoise.ro:9112/stream",
+        "ImageUrl": "radio-noise-k-pop.png"
+      },
+      {
+        "GUID": "c751cf77-a5c0-4229-9d46-4ea9b8d383a7",
+        "Title": "Radio Noise Latino",
+        "Url": "https://latinolive.radionoise.ro:9104/stream",
+        "ImageUrl": "radio-noise-latino.png"
+      },
+      {
+        "GUID": "353a9173-38dd-4400-8a9d-52c7e88b3577",
+        "Title": "Radio Noise Love",
+        "Url": "https://lovelive.radionoise.ro:9070/stream",
+        "ImageUrl": "radio-noise-love.png"
+      },
+      {
+        "GUID": "561f0da5-a601-4529-bace-b8596a06e7d8",
+        "Title": "Radio Noise Manele",
+        "Url": "https://manelelive.radionoise.ro:9162/stream",
+        "ImageUrl": "radio-noise-manele.png"
+      },
+      {
+        "GUID": "646150f6-bfae-46b8-b666-94f0a3d7a8a0",
+        "Title": "Radio Noise Opera",
+        "Url": "https://operalive.radionoise.ro:9126/stream",
+        "ImageUrl": "radio-noise-opera.png"
+      },
+      {
+        "GUID": "43e9d8d3-a303-4f88-8735-2a98fc47298d",
+        "Title": "Radio Noise Retro",
+        "Url": "https://retrolive.radionoise.ro:9120/stream",
+        "ImageUrl": "radio-noise-retro.png"
+      },
+      {
+        "GUID": "f7646f9d-9161-4487-b7cb-c94add374a57",
+        "Title": "Radio Noise Summer Hits",
+        "Url": "https://summerhitslive.radionoise.ro:9050/stream",
+        "ImageUrl": "radio-noise-summer-hits.png"
+      },
+      {
+        "GUID": "8f91e591-f0fa-4c20-b1f9-a89686a18b98",
+        "Title": "Radio Noise We Love 80s",
+        "Url": "https://welove80slive.radionoise.ro:9080/stream",
+        "ImageUrl": "radio-noise-we-love-80s.png"
+      },
+      {
+        "GUID": "2176f8ad-7d6d-4c32-947d-27b18203ffa8",
+        "Title": "Radio O Nouă Şansă",
+        "Url": "https://stream.radioonouasansa.ro/;",
+        "ImageUrl": "radio-o-noua-sansa.png",
+        "Description": "ascultă cu inima"
+      },
+      {
+        "GUID": "2d6edf0b-25f3-4a9b-b8b4-b8459dd01732",
+        "Title": "Radio Oastea Domnului",
+        "Url": "https://rod.rod-od.ro:8443/stream",
+        "ImageUrl": "radio-oastea-domnului.png"
+      },
+      {
+        "GUID": "98b62357-83e7-4371-bb61-2eebe795988a",
+        "Title": "Radio pentinadlac",
+        "Url": "https://radio.pentinadlac.ro/listen/pentinadlac/radio.mp3",
+        "ImageUrl": "radio-pentinadlac.png",
+        "Description": "Fă-ți timp pentru suflet!"
+      },
+      {
+        "GUID": "c78f173a-b5bc-4fcd-ba8e-1b3f995e00a0",
+        "Title": "Radio Pur și Simplu Creștin",
+        "Url": "https://listen.radioking.com/radio/257134/stream/301759",
+        "ImageUrl": "radio-pur-si-simplu-crestin.png",
+        "Description": "Împreună slujim lui Dumnezeu atat prin ascultare ca si prin implinire."
+      },
+      {
+        "GUID": "19c385e3-c768-40c1-82c6-3ea085bb9c84",
+        "Title": "Radio Romanian Gold",
+        "Url": "https://asculta.radioromanian.net/gold",
+        "ImageUrl": "radio-romanian-gold.png",
+        "Description": "Radio Romanian Gold readuce în atenție farmecul muzicii românești de altădată."
+      },
+      {
+        "GUID": "10952e9e-94f4-4bbc-ba42-56ceba6a61a4",
+        "Title": "Radio Romanian Kids",
+        "Url": "https://asculta.radioromanian.net/kids",
+        "ImageUrl": "radio-romanian-kids.png",
+        "Description": "Cele mai frumoase cântece pentru copii, melodii educative și muzică distractivă"
+      },
+      {
+        "GUID": "b87ef3e6-b473-4f81-9a28-dc4e0a7e6e76",
+        "Title": "Radio Romanian Manele",
+        "Url": "https://asculta.radioromanian.net/manele",
+        "ImageUrl": "radio-romanian-manele.png",
+        "Description": "Cele mai noi și vechi manele, non-stop 24/7."
+      },
+      {
+        "GUID": "ca5892b0-1059-4632-bf67-2231048580bf",
+        "Title": "Radio Sun Classic Hits",
+        "Url": "https://live.radiosun.ro/sunclassic",
+        "ImageUrl": "radio-sun-classic-hits.png",
+        "Description": "Hituri de colecție din anii ’70, ’80 și ’90."
+      },
+      {
+        "GUID": "27f8293c-2f05-4ae6-ae93-4ee060917457",
+        "Title": "Radio Sun Lounge",
+        "Url": "https://live.radiosun.ro/sunlounge",
+        "ImageUrl": "radio-sun-lounge.png",
+        "Description": "Muzică lounge, chillout și relaxare."
+      },
+      {
+        "GUID": "14a20016-62e0-4afd-a9c0-e183ef1bf4cd",
+        "Title": "Radio Sun Manele",
+        "Url": "https://live.radiosun.ro/sunmanele",
+        "ImageUrl": "radio-sun-manele.png",
+        "Description": "Manele vechi de dragoste și melodii noi."
+      },
+      {
+        "GUID": "0073b7fc-15df-431d-a8b5-e63d4cda3243",
+        "Title": "Radio Tequila 100% RO",
+        "Url": "https://romaneasca.radiotequila.ro/8989/stream",
+        "ImageUrl": "radio-tequila.png"
+      },
+      {
+        "GUID": "48e58df8-dfc2-44f7-9974-4ca9d2d11d84",
+        "Title": "Radio Vocea Creștinilor",
+        "Url": "https://listen.radioking.com/radio/494884/stream/551902",
+        "ImageUrl": "radio-vocea-crestinilor.png",
+        "Description": "Vocea care ne unește!"
+      },
+      {
+        "GUID": "2b26da05-a7ab-41bf-8779-4071cf4b228d",
+        "Title": "RR21 Manele",
+        "Url": "https://manele.radioromance21.ro:8014/stream",
+        "ImageUrl": "rr21-manele.png"
+      },
+      {
+        "GUID": "7f7bc1de-92f7-4402-9ea8-6abb6ced855c",
+        "Title": "RVE Internațional",
+        "Url": "https://shout5.radio.serverroom.net/10090/stream",
+        "ImageUrl": "rve-oradea.png"
+      },
+      {
+        "GUID": "ca394899-c756-4d65-8d14-ef3dbb915274",
+        "Title": "RVE Muzică",
+        "Url": "https://shout5.radio.serverroom.net/10094/stream",
+        "ImageUrl": "rve-oradea.png"
+      },
+      {
+        "GUID": "066c4a90-37f1-4c5a-8584-ebb5f6cb40db",
+        "Title": "RVE Predici",
+        "Url": "https://shout5.radio.serverroom.net/10092/stream",
+        "ImageUrl": "rve-oradea.png"
+      },
+      {
+        "GUID": "a80489f8-b3fd-4927-9c76-385842548fc7",
+        "Title": "SpaceFM RETRO",
+        "Url": "https://retro.spacefm.live/listen/spacefm_retro/retro128",
+        "ImageUrl": "spacefm-retro.png"
+      },
+      {
+        "GUID": "b1318b6a-5c74-4128-ad00-29abf9da24b8",
+        "Title": "Supersonic Radio",
+        "Url": "https://s5.radio.co/s08e5c5875/listen",
+        "ImageUrl": "supersonic-radio.png",
+        "Description": "100% Supermuzică, Superidei!"
+      },
+      {
+        "GUID": "10cd6239-86bd-4a6a-a852-9a54d06e28e7",
+        "Title": "TRADIȚIONAL / POPULAR - Radio Calea Spre Cer LIVE 24/7",
+        "Url": "https://panel.radiocaleasprecer.com/listen/popular/radio.mp3",
+        "ImageUrl": "radio-calea-spre-cer.png",
+        "Description": "Cântări creștine populare și tradiționale."
+      },
+      {
+        "GUID": "9922198e-5d58-43df-8a1e-84961ad8034c",
+        "Title": "Valori Românești Radio",
+        "Url": "https://securestreams6.autopo.st:2250/stream.mp3",
+        "ImageUrl": "valori-romanesti-radio.png",
+        "Description": "Pentru Că Avem"
+      },
+      {
+        "GUID": "5b9c23a0-fa1b-4c98-8ad9-0bb575ab3cb0",
+        "Title": "Vocea Credinței",
+        "Url": "https://c26.radioboss.fm:18191/stream",
+        "ImageUrl": "vocea-credintei.png",
+        "Description": "Frumusețea trăirii prin har"
+      },
+      {
+        "GUID": "4baf5412-073d-4092-b218-355740a1bb8a",
+        "Title": "VRTW ON AIR",
+        "Url": "https://streamer.radio.co/s17198c529/listen",
+        "ImageUrl": "vrtw-on-air.png"
       }
     ]
   }
