@@ -27,7 +27,7 @@
 
 <body>
   <h1>RoRadio privacy policy</h1>
-  <p class="updated">Last updated 19 November 2026. Applies to RoRadio for Windows (2.x) and RoRadio for Xbox and
+  <p class="updated">Last updated 8 December 2026. Applies to RoRadio for Windows (2.x) and RoRadio for Xbox and
     Windows 10 (1.x) in the Microsoft Store, RoRadio for Android on Google Play, and RoRadio for Linux in the Snap
     Store and as a package.</p>
 
@@ -41,8 +41,10 @@
 
   <h2>What RoRadio never collects</h2>
   <ul>
-    <li>Your name, e-mail address, gamertag, machine name or user name, and your Microsoft account details
-      (cloud sync, below, reads your account identifier on your device and stores only a one-way hash of it).</li>
+    <li>Your name, e-mail address, gamertag, machine name or user name, and your Microsoft or Google account details,
+      except as follows when you turn cloud sync on: the app sends RoRadio's sync service the sign-in token your provider issued; the service reads your
+      account identifier from it to find your record and stores only a one-way hash of that identifier, never the
+      token.</li>
     <li>Your location.</li>
     <li>Your IP address as part of diagnostics (the diagnostics service is configured with personally identifiable
       information disabled).</li>
@@ -107,17 +109,24 @@
 
   <h2>Album art and song titles</h2>
   <p>While a station plays, it broadcasts the current song's title. To show cover art, RoRadio looks that title up —
-    first in its own cache (MongoDB Atlas), then at Qwant and Google Programmable Search. Those services receive the
+    first in its own cache (RoRadio's sync service on Cloudflare Workers, which keeps the cache in MongoDB Atlas),
+    then at Qwant and Google Programmable Search. Those services receive the
     song title and the usual technical data of a web request, such as your IP address, under their own privacy
-    policies; they do not receive your installation identifier. Song titles are not attached to diagnostics.</p>
+    policies; they do not receive your installation identifier. This happens with cloud sync off too: Cloudflare sees
+    your IP address for each cover lookup, and RoRadio's service uses it only to limit the request rate and does not
+    store it. Song titles are not attached to diagnostics.</p>
 
   <h2>Cloud sync (off until you sign in)</h2>
   <p>If you turn on user data synchronisation, RoRadio signs you in with a <strong>Microsoft</strong> or
     <strong>Google</strong> account (on Windows, Xbox, Android and Linux; on Android phones you can use Google's
     in-app account picker, and on every platform you can sign in with a QR code on another device) and stores your
     favourites, your added stations and your settings through RoRadio's sync service in MongoDB Atlas so another
-    device can restore them. The stored record is keyed by a one-way hash of your account identifier: RoRadio does
-    not store your account name, e-mail address or any token in Atlas. Settings may show your name and picture from
+    device can restore them. The sync service runs on Cloudflare Workers and alone talks to the database: with each
+    request the app sends the sign-in token your provider issued for RoRadio, and the service checks that token,
+    works out the one-way hash of your account identifier from it, and reads or writes only the record with that
+    key. Cloudflare sees the usual technical data of a web request, such as your IP address, which the service uses
+    only to limit the request rate and does not store. The stored record is keyed by that hash: RoRadio does not
+    store your account name, e-mail address or any token in Atlas. Settings may show your name and picture from
     the sign-in provider on the device. Turn the setting off or sign out to stop syncing; what was already stored
     stays in Atlas until you ask for it to be deleted at the contact address below. Google and Microsoft records
     are kept apart.</p>
