@@ -613,7 +613,7 @@
       {
         "GUID": "58295af5-92a9-47dd-92b4-8d95be835faf",
         "Title": "Radio Capital FM Etno",
-        "Url": "http://etno.capitalfm.ro:7000/;",
+        "Url": "https://radio.sonicpanel.ro/7000/stream",
         "ImageUrl": "radio-capital-fm-etno.png"
       },
       {
@@ -947,7 +947,7 @@
       {
         "GUID": "1ba9d2f4-bb9c-47d5-87cd-7531dd152cb0",
         "Title": "Radio GMusic Retro",
-        "Url": "https://s9.webradio-hosting.com/proxy/rgmretro/stream",
+        "Url": "https://play.wrhradios.com:8022/stream",
         "ImageUrl": "gmusic-retro.jpg"
       },
       {
@@ -959,13 +959,13 @@
       {
         "GUID": "2c8390d3-c6a6-42c0-ad79-f7f010f9a9d2",
         "Title": "Radio GMusic Rock",
-        "Url": "https://s9.webradio-hosting.com/proxy/rgmrock/stream",
+        "Url": "https://play.wrhradios.com:8026/stream",
         "ImageUrl": "gmusic-rock.jpg"
       },
       {
         "GUID": "3c818bb2-512e-4555-9740-1a92bc9dc9a9",
         "Title": "Radio GMusic Soft",
-        "Url": "https://s9.webradio-hosting.com/proxy/rgmsoft/stream",
+        "Url": "https://play.wrhradios.com:8030/stream",
         "ImageUrl": "gmusic-soft.png"
       },
       {
@@ -977,7 +977,7 @@
       {
         "GUID": "ad6a1eb9-8fa9-4a8d-9890-39f869d2b84e",
         "Title": "Radio GMusic Trap",
-        "Url": "https://s9.webradio-hosting.com/proxy/rgmtrap/stream",
+        "Url": "https://play.wrhradios.com:8032/stream",
         "ImageUrl": "gmusic-trap.png"
       },
       {
