@@ -23,6 +23,8 @@ Paeth
 rects
 WCAG
 CASTV
+Chromecast
+Deezer
 EXTINF
 EXTM
 hidebroken
