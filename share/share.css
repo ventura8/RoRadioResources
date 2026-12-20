@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: clamp(1rem, 5vw, 3rem);
+}
+
+main {
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+a:focus-visible {
+  outline: 0.15rem solid currentColor;
+  outline-offset: 0.25rem;
+}
+
+#open {
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  padding: 0.45rem 0.8rem;
+  border: 0.1rem solid currentColor;
+  border-radius: 0.35rem;
+}
+
+#open:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+}
+
+#station {
+  unicode-bidi: isolate;
+}
+
+@media (forced-colors: active) {
+  #open {
+    border-color: LinkText;
+  }
+}

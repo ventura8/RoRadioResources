@@ -1,9 +1,9 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RoRadio privacy policy</title>
   <style>
     :root { color-scheme: light dark; }
@@ -27,138 +27,314 @@
 
 <body>
   <h1>RoRadio privacy policy</h1>
-  <p class="updated">Last updated 19 November 2026. Applies to RoRadio for Windows (2.x) and RoRadio for Xbox and
-    Windows 10 (1.x) in the Microsoft Store, RoRadio for Android on Google Play, and RoRadio for Linux in the Snap
-    Store and as a package.</p>
+  <p class="updated">Last updated 20 December 2026. Applies to RoRadio for Windows desktop, the older Windows 10
+    app and Xbox in the Microsoft Store, RoRadio for Android phones, tablets, TV, Android Auto, cars with
+    Android Automotive OS and Wear OS watches on Google Play, and RoRadio for Linux. The sections below apply
+    when your app offers the feature.</p>
 
-  <p>RoRadio plays public internet radio streams. It has no account of its own, shows no advertising and contains no
-    third-party advertising or tracking SDKs. This policy says exactly what leaves your device, why, and how to turn
-    it off.</p>
-  <p>Like any internet radio, playing a station connects your device to that station's own server (and, for the
-    station list and logos, to GitHub Pages): those servers see your IP address and the station you asked for, under
-    their own policies. Casting to a TV or speaker on your home network sends the station's address and title to that
-    device only.</p>
+  <p>RoRadio plays internet radio. You can listen without an account. RoRadio shows no advertising and does
+    not track you for advertising. This policy explains what stays on your device, what leaves it and why.</p>
+  <p>In every app, playing a station connects you to its stream server. If a stream fails or stalls and our
+    station list includes backups, RoRadio can try those servers in order for the same station. Stations you add
+    have one address. Each server contacted sees your IP address and the stream requested. Some streams use
+    unencrypted HTTP. GitHub Pages serves the station list and logos. It and other image hosts see your IP
+    address and the files requested, under their own policies.</p>
+  <p>On Windows desktop, Linux and Android phones and tablets, casting gives the receiver the station name
+    and stream address. Depending on the receiver, it can also get the song, artist, album, year, artwork and
+    live captions. The receiver can connect to the stream and image servers itself.</p>
 
   <h2>What RoRadio never collects</h2>
   <ul>
-    <li>Your name, e-mail address, gamertag, machine name or user name, and your Microsoft account details
-      (cloud sync, below, reads your account identifier on your device and stores only a one-way hash of it).</li>
-    <li>Your location.</li>
-    <li>Your IP address as part of diagnostics (the diagnostics service is configured with personally identifiable
-      information disabled).</li>
-    <li>What you type: search text is never sent, only how many characters it had and how many results it found.</li>
-    <li>The names and addresses of stations <em>you</em> added — unless you turn that on yourself (see
-      <a href="#your-stations">Stations you add</a>).</li>
+    <li>Your Microsoft or Google password.</li>
+    <li>Your device's location from location services.</li>
+    <li>Your station search words in diagnostics. RoRadio matches stations (and, where enabled, your local song
+      lists) on your device. Reports can include the length of a search, the number of results and whether you
+      chose one.</li>
+    <li>Your recent song list and recently played stations. These stay on your device. Looking up the song on air
+      is separate from keeping song lists.</li>
+    <li>Live radio audio kept temporarily on your device for rewinding.</li>
   </ul>
 
-  <h2>Diagnostics (on by default, can be turned off)</h2>
+  <h2>Diagnostics (on by default)</h2>
   <p>To find crashes and stations that stopped working, RoRadio sends technical reports to
     <strong>Sentry</strong> (Functional Software, Inc., trading as Sentry), which processes them on RoRadio's behalf.
-    Transmission is over HTTPS. Each report carries:</p>
+    Transmission is over HTTPS. Reports can include the following.</p>
   <table>
-    <tr>
-      <th>Data</th>
-      <th>Why</th>
-    </tr>
-    <tr>
-      <td>A random installation identifier (a GUID created on first run, stored on your device)</td>
-      <td>To tell "one listener hit this 50 times" from "50 listeners hit this once", and to count how many
-        installations run without a crash</td>
-    </tr>
-    <tr>
-      <td>App version and package architecture; operating system and its version, device family (such as desktop, Xbox,
-        phone or tablet) and device model</td>
-      <td>To know which release and which systems a fault affects</td>
-    </tr>
-    <tr>
-      <td>Error type, message and stack trace when something fails</td>
-      <td>To fix the defect</td>
-    </tr>
-    <tr>
-      <td>Playback quality: the station's identifier and stream format, whether playback started, how long it took to
-        start, why it failed, how long you listened</td>
-      <td>To repair or remove stations whose streams no longer work, and to keep start-up fast</td>
-    </tr>
-    <tr>
-      <td>Feature use: which pages are opened, whether favourites, search, the language picker and the controller are
-        used (as counts, never as content)</td>
-      <td>To decide what to improve and what to retire</td>
-    </tr>
-    <tr>
-      <td>App performance: how long RoRadio takes to start and to find a song's year, and the size the window was left
-        at, rounded to 100 pixels, with the display scale</td>
-      <td>To keep start-up fast and to fit the layout to the window sizes people really use</td>
-    </tr>
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>A random installation identifier stored on your device</td>
+        <td>To tell "one listener hit this 50 times" from "50 listeners hit this once", and to count how many
+          installations run without a crash</td>
+      </tr>
+      <tr>
+        <td>App version, processor type, operating system and its version, device type and model</td>
+        <td>To know which release and which systems a fault affects</td>
+      </tr>
+      <tr>
+        <td>Error type, message and stack trace when something fails</td>
+        <td>To fix the defect</td>
+      </tr>
+      <tr>
+        <td>Station details, stream format, time to first sound, time spent listening and playback failures.
+          A backup stream report gives the station ID, the failed address's position in the list and the reason</td>
+        <td>To repair or remove stations whose streams no longer work, and to keep start-up fast</td>
+      </tr>
+      <tr>
+        <td>Pages opened, use of favourites, search, language, playback controls, timer, buffer and rewind settings,
+          and which kind of car or media app connected</td>
+        <td>To decide what to improve and what to retire</td>
+      </tr>
+      <tr>
+        <td>How long RoRadio takes to start and to find a song's year, window size and state, and display scale</td>
+        <td>To keep start-up fast and to fit the layout to the window sizes people really use</td>
+      </tr>
+      <tr>
+        <td>On Windows, Xbox, Linux and Android phones, tablets, TV and cars, the song on air when an artwork
+          search fails or finds nothing, and the image address if a cover fails to load</td>
+        <td>To find missing covers and fix broken image links</td>
+      </tr>
+    </tbody>
   </table>
-  <p>The installation identifier does not name you, but it does single out a device, so this policy treats it as
-    personal data. The lawful basis is our legitimate interest in a working, secure app; you can object at any time by
-    switching diagnostics off.</p>
-  <p class="note"><strong>How to turn it off:</strong> Settings &rsaquo; <em>Send anonymous diagnostics</em>. With it
-    off, RoRadio starts no diagnostics session at all — nothing is queued, buffered or sent, including crash reports —
-    and switching it off ends the session already running.</p>
+  <p>The installation identifier can single out a device, so we treat it as personal data. The lawful basis is
+    our legitimate interest in a working, secure app. Like any service receiving a connection, Sentry sees
+    your IP address.</p>
+  <p class="note"><strong>To stop new reports</strong>, turn off Settings &rsaquo; <em>Send anonymous
+      diagnostics</em> on Windows, Xbox, Linux, Android phones, tablets and TV. Android Auto uses the phone's
+    setting. The separate apps for Wear OS and cars with Android Automotive OS have no diagnostics switch.
+    Turning off reports on your phone does not turn them off there.</p>
 
   <h2 id="your-stations">Stations you add</h2>
-  <p>A station you add yourself can be a private or personal address, so its details stay on your device. Playback
-    quality for it is counted anonymously (the app records only that the station was one of your own, with no name,
-    address or description).</p>
-  <p>If you would like broken streams among your own stations to be diagnosed, Settings &rsaquo; <em>Include my
-      stations' details</em> (off by default) adds their name and address to those reports. Turning it back off stops
-    it immediately.</p>
+  <p>RoRadio saves the name, stream address, description and logo address you give it. Playing, showing a logo,
+    casting, sharing and syncing can give those details to others as described on this page.</p>
+  <p>On apps with the diagnostics switch, playback reports normally mark a station as one of yours without
+    naming it. Settings &rsaquo; <em>Include my stations' details</em> (off by default) lets reports include its
+    identifier, name, description and stream and logo addresses to help diagnose problems. These addresses
+    may contain access tokens.</p>
+  <p>Even with that option off, some reports about slow or failed song information can include the stream
+    address, and media control errors on Windows and Xbox can include the station name. Turn off diagnostics
+    before playing private streams to avoid these reports.</p>
+  <p>On Wear OS, playback reports can include the identifier and name even for your own stations. Where an error
+    message contains a stream address, RoRadio removes credentials and the part after the question mark before
+    sending it.</p>
+
+  <h2>Station and song backup files</h2>
+  <p>Both Windows apps, Linux, Android phones and tablets offer <em>Import stations and songs</em> and
+    <em>Export stations and songs</em> in Settings. On Android TV and Xbox each action depends on the system file
+    picker. In the car or on Wear OS, use the phone or another device to import or export.</p>
+  <p>RoRadio reads only the file you select and writes an export only where you choose. It does not upload
+    the file. Previewing a backup or playlist does not contact stations or load logos. The preview hides
+    the part of a station address after the question mark and shows how many new saved songs are in the file.
+    The stations and saved songs you confirm join your library and follow its sync settings. When you are signed
+    in, confirming a restore can upload saved songs to your account, including songs previously removed on
+    another device.</p>
+  <p class="note">A <code>.roradio</code> backup can save favourites, your own stations in order (names,
+    identifiers, descriptions, categories and full stream and logo addresses) and, when you choose to include
+    them, your saved songs (song identifier, title, artist, station name and identifier, save time and optional
+    artwork hash, with no cover image files). It excludes app settings, sign-in tokens, recent songs and deletion
+    records. <strong>Station addresses can contain private access tokens</strong> even when the preview hides
+    them. Choose a trusted destination and check the file before sharing it. Your file provider may keep a copy,
+    including in the cloud.</p>
+
+  <h2>Sharing a station</h2>
+  <p>In the Windows desktop app, Linux and Android phones, tablets and TV, you can copy a link or show a QR
+    code made on your device. A catalogue link identifies the station by its ID. A personal link includes the
+    station name and full stream address, including any access token. Anyone with the link or a picture of the
+    code can read it. RoRadio asks before saving a personal station. Opening a catalogue link in RoRadio can
+    start playback.</p>
+  <p>The station details follow the <code>#</code> in the link. A browser requesting the page from GitHub
+    Pages leaves that part out of the request, and the fallback page does not load the stream or send the
+    fragment elsewhere. Opening the link passes it through your system's link handler (on desktop systems it can
+    appear in process arguments). Your clipboard, browser and any app you give the link to can still see the
+    whole link.</p>
 
   <h2>Album art and song titles</h2>
-  <p>While a station plays, it broadcasts the current song's title. To show cover art, RoRadio looks that title up —
-    first in its own cache (MongoDB Atlas), then at Qwant and Google Programmable Search. Those services receive the
-    song title and the usual technical data of a web request, such as your IP address, under their own privacy
-    policies; they do not receive your installation identifier. Song titles are not attached to diagnostics.</p>
+  <p>In every app, RoRadio can ask its service what is playing on a supported station. It can send the artist,
+    title and, where used, language to look up artwork, album, year and Wikipedia information. This works
+    without signing in and with song history off. These requests carry no diagnostics identifier. The service
+    uses your IP address to limit requests.</p>
+  <p>RoRadio keeps copies of results on your device and on its service to avoid repeated requests.
+    The service can ask Apple, Deezer, Wikipedia, Wikidata and Google Programmable Search for results.
+    Your device downloads images from their hosts. Opening an article gives its address to your browser.
+    On Wear OS you can open it on the paired phone.</p>
+
+  <h2>Recent and saved songs</h2>
+  <p>Song history starts on in every app that offers it. RoRadio keeps up to 200 recent plays and 500 songs
+    you save on the device. Each local entry has the title, artist when known, station name and identifier, and
+    listening or save time. Where available, RoRadio also keeps a small local cover image or, on Wear OS, a
+    reference to cached artwork. Deleting entries removes unused local cover copies from song history while
+    leaving the separate artwork lookup cache in place.</p>
+  <p><strong>Recent songs and recently played stations never leave your device.</strong> They are not uploaded,
+    synced or included in backups. <strong>Saved songs</strong> stay on your device while you are signed out
+    (except between a paired Android phone and Wear OS watch, described below). When you sign in to cloud sync,
+    RoRadio syncs up to 500 saved songs to your account using only the song identifier (a hash of the artist and
+    title), title, artist, station name and identifier, save time and an optional hash of cached artwork. No
+    cover images, artwork links, station addresses, music-service links or recent plays enter saved-song sync.
+    Removing a saved song stores only its song identifier on the server (up to the last 2,000 removals) so
+    another device does not restore it automatically.</p>
+  <p>Settings &rsaquo; <em>Search</em> lets you include saved songs and recent songs in search independently.
+    Both start on and run on your device. Android Auto and Android Automotive OS can show matching songs and
+    listening times in car search results.</p>
+  <ul>
+    <li>On Windows desktop, Linux, Android phones, tablets, TV and Wear OS, open Settings &rsaquo;
+      <em>Keep song history</em>. Choose <em>Clear recent songs</em> to keep your saved songs, or
+      <em>Clear saved songs</em> to remove the displayed saved songs while keeping recent plays (applying to
+      your account and synced devices when signed in, or to the paired phone and watch when signed out).
+      Turning history off while signed out deletes both lists after confirmation; while signed in, it clears
+      local recent songs and pauses sync while leaving saved songs in your account.</li>
+    <li>Android Auto uses the phone's library and Settings. A car with Android Automotive OS keeps its own local
+      recent history and syncs saved songs when signed in; manage it in the car's Settings while parked.</li>
+    <li>On Xbox and in the older Windows app, use <em>Clear recent songs</em> in Settings (or in <em>Recent
+        songs</em> from the full-screen player) to keep saved songs, or turn off <em>Keep song history</em> in
+      Settings and confirm (which deletes both lists when signed out, or clears local recent songs and pauses
+      sync when signed in).</li>
+  </ul>
+  <p>Where available, <em>Copy</em> puts just the selected artist and title on the system clipboard.
+    <em>Share</em> gives that text to the system and the app you choose. Windows, Android phones, tablets and
+    Wear OS offer sharing where supported. Linux and Xbox offer copy only. Android TV and the car controls
+    offer neither. For copied song text, RoRadio asks Windows to exclude it from clipboard history and sync.</p>
+  <p>When you choose <em>Open in</em> (YouTube Music, Apple Music or Spotify), your device creates a search
+    link from only the selected artist and title and hands it to the chosen app or browser (on Wear OS, it
+    opens on the paired phone). RoRadio makes no search request itself, stores or syncs no music-service links,
+    and sends no station, listening time, account identifier or tracking parameters. Your device remembers
+    locally which service you chose last so it appears first next time.</p>
+
+  <h2>Rewind live radio</h2>
+  <p>In apps that offer <em>Keep for rewinding</em>, RoRadio can temporarily keep the last 5 to 30 minutes of
+    the playing station's audio in temporary files on your device (default 5 minutes, or Off on Wear OS when
+    free storage is below 256 MB or battery is below 20% and not charging) so you can pause, rewind and jump
+    between song chapters. When live captions are on, RoRadio also keeps matching on-device captions in memory
+    for the same window.</p>
+  <p>Temporary rewind audio stays <strong>only on your device</strong>. RoRadio never uploads, syncs, exports,
+    backs up, logs or keeps it across app launches, and records nothing while casting. RoRadio deletes all
+    temporary rewind files immediately when you stop playback, switch stations, sign out, set
+    <em>Keep for rewinding</em> to <em>Off</em>, or close the app. On start-up, RoRadio also removes any
+    leftover temporary rewind folder left by a previous crash.</p>
 
   <h2>Cloud sync (off until you sign in)</h2>
-  <p>If you turn on user data synchronisation, RoRadio signs you in with a <strong>Microsoft</strong> or
-    <strong>Google</strong> account (on Windows, Xbox, Android and Linux; on Android phones you can use Google's
-    in-app account picker, and on every platform you can sign in with a QR code on another device) and stores your
-    favourites, your added stations and your settings through RoRadio's sync service in MongoDB Atlas so another
-    device can restore them. The stored record is keyed by a one-way hash of your account identifier: RoRadio does
-    not store your account name, e-mail address or any token in Atlas. Settings may show your name and picture from
-    the sign-in provider on the device. Turn the setting off or sign out to stop syncing; what was already stored
-    stays in Atlas until you ask for it to be deleted at the contact address below. Google and Microsoft records
-    are kept apart.</p>
+  <p>Windows desktop, Linux and Android support <strong>Microsoft</strong> and <strong>Google</strong> sign-in.
+    Xbox and the older Windows app use Microsoft. Android Auto uses your phone's account. In a car with Android
+    Automotive OS, sign in by QR code while parked. Wear OS can use your paired phone's Microsoft or Google
+    account, or on supported watches with Google Play services you can sign in directly with
+    <strong>Google</strong> on the watch.</p>
+  <p>To restore your library on other devices, RoRadio sends favourites, added stations including their full
+    addresses, list order, last station, settings such as language and colour, and up to 500 saved songs (song
+    identifier, title, artist, station name and identifier, save time and optional artwork hash, plus up to 2,000
+    removed song identifiers; no cover images, artwork links, station addresses or recent songs) to its sync
+    service over HTTPS. The service checks an identity token from your sign-in provider. This can include your
+    name or e-mail address. It stores the library, settings and saved songs in MongoDB Atlas under a one-way
+    hash of your account identifier. The sync record leaves out your account name, e-mail and sign-in tokens.
+    Google and Microsoft records are separate. RoRadio can keep your name and picture on the device to show in
+    Settings.</p>
+  <p>Turn off sync or sign out to stop cloud updates; signing out leaves your synced library and saved songs in
+    your account. To delete everything stored in Atlas for your account (settings, favourites, personal stations
+    and saved songs), choose Settings &rsaquo; <em>Delete cloud data</em> while signed in (your local recent song
+    history stays on your device), or write to the contact address below.</p>
 
-  <h2>Live captions (2.x, experimental, off until you turn them on)</h2>
-  <p>Captions are made on your device by a speech model running on its graphics card, NPU or processor. The station's
-    audio is decoded from the radio stream on the device (the app does not use the microphone). The audio and the
-    recognised text never leave the device and are not stored: they are not sent to us, to the model's publisher or
-    to diagnostics. While captions are on, the app opens a second connection to the station you are playing, so its
-    server sees one more connection from your IP address.</p>
+  <h2>Paired phones and Wear OS watches</h2>
+  <p>Even without cloud sign-in, RoRadio on your Android phone and paired watch can exchange favourites,
+    your stations and their addresses, list order, last station, buffer and colour settings, and saved songs
+    (song identifier, title, artist, station name and identifier, save time and deletion records, with no cover
+    images or recent plays) through Google Play services. The phone also sends the current station, song,
+    playback state and whether phone sign-in is available so you can control playback or start phone sign-in
+    from the watch. The watch sends your commands back. Google Play services can relay this data over an encrypted
+    connection when Bluetooth is unavailable.</p>
+  <p>When you are signed in on the phone, the phone sends a durable account marker (provider, account display
+    name and hashed account key) and a separate live message carrying a short-lived identity token. The watch
+    keeps the identity token in memory only (not written to watch storage) so it can sync your library and saved
+    songs directly with RoRadio's service, and remembers the account label and hashed key locally so each
+    account's library stays separate. Signing out on the phone removes the marker.</p>
+  <p>When no phone account is active, supported Wear OS watches with Google Play services let you sign in
+    directly with <strong>Google</strong> through Android Credential Manager. The watch verifies the Google token
+    with RoRadio's service, keeps that account's stations and saved songs separate from any paired phone library,
+    and stores only the local account selection and library across restarts (renewing tokens silently through
+    Credential Manager). Signing out clears the watch's local selection and returns to the paired or signed-out
+    library.</p>
+
+  <h2>Live captions (experimental, off until you turn them on)</h2>
+  <p>On supported 64-bit Windows desktop, Linux and Android phone, tablet and TV devices, RoRadio makes and
+    translates captions on your device from the radio stream, without using the microphone. It can reuse
+    the playback stream or open another connection to the station. RoRadio sends neither the audio nor the
+    text to us, the model's publisher or diagnostics. If you cast with captions on, Chromecast or AirPlay can
+    display the caption text on the receiving device.</p>
   <p>The first time you turn captions on, RoRadio asks before downloading the model you chose (several hundred
-    megabytes to a few gigabytes) from Hugging Face, GitHub and this site. Those hosts see your IP address and which
-    file was requested, under their own policies; the download carries no installation identifier. The model stays
-    on your device until you remove it in Settings &rsaquo; Downloaded caption models &rsaquo; Delete, or uninstall
-    RoRadio. Diagnostics may count how captions are used (which model, whether it ran on the graphics card, how long
+    megabytes to several gigabytes) from Hugging Face and GitHub. Those hosts see your IP address and which
+    file was requested, under their own policies. The download carries no installation identifier. The model stays
+    on your device until you remove it in Settings &rsaquo; Downloaded caption models &rsaquo; Delete.
+    Diagnostics may count how captions are used (which model, whether it ran on the graphics card, how long
     recognition took), never what was said.</p>
 
+  <h2>System search, media controls and shortcuts</h2>
+  <p>Others who can see your screen or use your profile may see station names, songs, artwork and favourites
+    outside RoRadio, including in system media controls, on a lock screen or in a car.</p>
+  <ul>
+    <li>Android Auto and Android Automotive OS pass search or voice requests to RoRadio and receive matching
+      stations. The result identifiers include the search words so the car can return to the same results.
+      The car's recent list uses up to ten stations from this session and the last station saved.
+      The dashboard can suggest up to ten favourites and recent stations. Wear OS uses the system keyboard
+      or voice recognition. Those services handle what you type or say under their own policies.</li>
+    <li>On Android phones and tablets the home screen widget can show the current or last station, song,
+      artist, artwork, favourites and recent stations. It remembers locally whether you have opened the app.
+      Pinning a station gives the launcher its label, icon, station ID and a random key RoRadio saves to
+      check the shortcut. Remove the widget or shortcut from the home screen to hide it.</li>
+    <li>Wear OS saves the current or last station, logo address, song and playback state for the watch tile,
+      watch face and notification. These displays are separate from song history.</li>
+    <li>On Windows desktop, taskbar shortcuts can show favourites, recent stations and logos even after
+      RoRadio closes. Windows and Android station shortcuts use identifiers and leave out stream addresses.
+      Creating their icons can contact logo hosts.</li>
+    <li>Windows desktop keeps up to six recent station IDs, IDs for up to 100 hidden favourites and small logo
+      copies locally, outside account sync. Turn off recently opened items in Windows Settings &rsaquo;
+      Personalization &rsaquo; Start. RoRadio clears its recent list when it detects the change. Favourites can
+      still appear under Tasks. Windows manages items you pin.</li>
+    <li>On Linux, the tray can show your first eight favourites and mark the one playing. The launcher's
+      Search shortcut opens search in RoRadio.</li>
+  </ul>
+
   <h2>Storage on your device</h2>
-  <p>Favourites, added stations and settings are kept in the app's own storage (on versions of Windows that still
-    roam app data, also in your roaming profile; Windows 11 no longer roams it), not on our servers, unless you turn on
-    cloud sync. Uninstalling RoRadio removes them.</p>
+  <p>RoRadio keeps your library, last station and settings in app storage. Older Windows systems may also
+    keep some of this data in your roaming profile. The Windows desktop app saves the mini player's size,
+    position and pin setting locally. Xbox remembers your dimming preference. On Xbox and older Windows,
+    the quick list of up to five recent stations and the sleep timer last only for the current session.</p>
+  <p>On Android phones, tablets, TV and cars that support app languages, RoRadio and Android Settings share
+    your language choice. The Windows desktop app can check for updates with the Microsoft Store and report
+    the outcome in diagnostics.</p>
+  <p>To stay signed in, RoRadio can keep a token or account marker that lets it renew access. For Google,
+    Windows uses the system credential store, Android and Wear OS use Android Credential Manager, and Linux
+    apps with password vault support use the desktop wallet or, in Flatpak and Snap, a key from the desktop's
+    Secret portal to encrypt the token locally. After a restart, choose Settings &rsaquo; <em>Use password
+      vault</em> in those packages to unlock the saved sign-in and resume sync.</p>
+  <p class="note">If the vault is unavailable, RoRadio can keep a new or older Google sign-in in an
+    <strong>unencrypted file</strong> restricted to your Linux user account. Where the app offers a vault,
+    Settings warns you about this file. Unlock the vault and choose <em>Use password vault</em> to try
+    moving the token. RoRadio checks the saved token before removing the old file. Signing out tries to
+    remove the token and revoke it with Google. If the vault was locked, remove any remaining RoRadio entry
+    there and revoke access in your Google account.</p>
+  <p>Deleting data in RoRadio does not remove copies you exported, copied or shared. Manage those copies
+    with the file provider, clipboard or receiving app.</p>
 
   <h2>Children</h2>
   <p>RoRadio is a general-audience app and does not knowingly collect data from children.</p>
 
   <h2>Retention and your rights</h2>
   <p>Diagnostics are kept for as long as Sentry's plan retains them (a matter of weeks to months) and then deleted
-    automatically. Switching <em>Send anonymous diagnostics</em> off is the immediate way to object: the app sends
-    no new reports from that moment, and what was already sent is deleted on that schedule. You may also ask for
-    access, deletion or restriction by writing to the contact address below. The reports carry only a random
-    installation identifier, which the app does not show, so we cannot always tell your reports from other people's;
-    with the app version and roughly when you used it we will look, and where we cannot isolate your reports we can
-    delete the whole group of reports they belong to. You can complain to your national data-protection authority as
-    well.</p>
+    automatically. Turning off diagnostics where available stops new reports on that device. Existing reports
+    expire on the same schedule. Cloud sync data stays in MongoDB Atlas until you delete it via Settings &rsaquo;
+    <em>Delete cloud data</em> or ask us to delete it. You may object or ask for access, deletion or restriction
+    by writing to the contact address below. We cannot always tell your reports from other people's. With the
+    app version and roughly when you used it, we will look. Where we cannot isolate your reports we can delete
+    the whole group they belong to. You can also complain to your national data-protection authority.</p>
 
   <h2>Changes</h2>
-  <p>This page is the current policy; the date at the top says when it last changed. A change that widens what is
+  <p>This page is the current policy. The date at the top says when it last changed. A change that widens what is
     collected will be announced in the release notes of the version that introduces it.</p>
 
   <h2>Contact</h2>
-  <p>RoRadio is published by <strong>77bits</strong>. Privacy enquiries: <a
+  <p>RoRadio is published by <strong>77bits</strong>. For privacy enquiries, write to <a
       href="mailto:alexandrescu.sergiu@gmail.com">alexandrescu.sergiu@gmail.com</a>.</p>
 </body>
 
