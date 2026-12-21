@@ -1,44 +1,32 @@
 {
-  "58295af5-92a9-47dd-92b4-8d95be835faf": {
-    "Title": "Radio Capital FM Etno",
-    "FirstFailed": "2026-11-16",
-    "LastCounted": "2026-12-14",
-    "Days": 28
-  },
-  "1ba9d2f4-bb9c-47d5-87cd-7531dd152cb0": {
-    "Title": "Radio GMusic Retro",
-    "FirstFailed": "2026-12-14",
-    "LastCounted": "2026-12-14",
+  "46f7ea61-da20-4534-b1df-5b7c63ac38bb": {
+    "Title": "Radio Best FM",
+    "FirstFailed": "2026-12-21",
+    "LastCounted": "2026-12-21",
     "Days": 0
   },
-  "2c8390d3-c6a6-42c0-ad79-f7f010f9a9d2": {
-    "Title": "Radio GMusic Rock",
-    "FirstFailed": "2026-12-14",
-    "LastCounted": "2026-12-14",
+  "034bf22f-7606-412b-8595-03db065927f1": {
+    "Title": "Radio Disco Mix",
+    "FirstFailed": "2026-12-21",
+    "LastCounted": "2026-12-21",
     "Days": 0
   },
-  "3c818bb2-512e-4555-9740-1a92bc9dc9a9": {
-    "Title": "Radio GMusic Soft",
-    "FirstFailed": "2026-12-14",
-    "LastCounted": "2026-12-14",
-    "Days": 0
-  },
-  "ad6a1eb9-8fa9-4a8d-9890-39f869d2b84e": {
-    "Title": "Radio GMusic Trap",
-    "FirstFailed": "2026-12-14",
-    "LastCounted": "2026-12-14",
+  "ba477013-5671-4864-bd53-f159e3f00f5d": {
+    "Title": "Radio Party Mix",
+    "FirstFailed": "2026-12-21",
+    "LastCounted": "2026-12-21",
     "Days": 0
   },
   "f684f703-0cc5-432f-a4b8-cc16a7c611ad": {
     "Title": "Radio Traditional",
     "FirstFailed": "2026-11-16",
-    "LastCounted": "2026-12-14",
-    "Days": 28
+    "LastCounted": "2026-12-21",
+    "Days": 35
   },
   "55578395-bcfd-4fff-abad-0d7adb66ffe0": {
     "Title": "Radio Tradiţional Popular",
     "FirstFailed": "2026-11-16",
-    "LastCounted": "2026-12-14",
-    "Days": 28
+    "LastCounted": "2026-12-21",
+    "Days": 35
   }
 }
