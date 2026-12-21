@@ -1671,11 +1671,6 @@
         "ImageUrl": "radio-popular-autentic.png"
       },
       {
-        "GUID": "55578395-bcfd-4fff-abad-0d7adb66ffe0",
-        "Title": "Radio Tradiţional Popular",
-        "Url": "http://populara.radiotraditional.ro:7600/"
-      },
-      {
         "GUID": "fdd53cb3-9f35-4b23-b6b8-833a10a83d8f",
         "Title": "Radio Mirajul Muzicii",
         "Url": "http://live.radiomiraj.ro:9952/",
@@ -2011,12 +2006,6 @@
         "Title": "Radio Greu de difuzat",
         "Url": "http://greudedifuzat.ro/stream/",
         "ImageUrl": "greudedifuzat.png"
-      },
-      {
-        "GUID": "f684f703-0cc5-432f-a4b8-cc16a7c611ad",
-        "Title": "Radio Traditional",
-        "Url": "http://178.32.183.159:7500/;",
-        "ImageUrl": "traditionalhiphop.png"
       },
       {
         "GUID": "f0615fbe-30b6-493f-be02-46b8b22de13d",

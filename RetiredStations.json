@@ -48,5 +48,35 @@
     "Checks": 1,
     "LastChecked": "2026-12-14",
     "NextCheck": "2027-02-12"
+  },
+  {
+    "GUID": "f684f703-0cc5-432f-a4b8-cc16a7c611ad",
+    "Title": "Radio Traditional",
+    "Url": "http://178.32.183.159:7500/;",
+    "ImageUrl": "traditionalhiphop.png",
+    "Category": "Hip hop",
+    "After": "5c409caf-87f3-4198-8cc3-a11816124c48",
+    "Block": "{\n        \"GUID\": \"f684f703-0cc5-432f-a4b8-cc16a7c611ad\",\n        \"Title\": \"Radio Traditional\",\n        \"Url\": \"http://178.32.183.159:7500/;\",\n        \"ImageUrl\": \"traditionalhiphop.png\"\n      }",
+    "FirstFailed": "2026-11-16",
+    "Retired": "2026-12-21",
+    "LastChecked": "2026-12-21",
+    "Checks": 0,
+    "NextCheck": "2027-01-20",
+    "Evidence": "Dead, with every source read and nothing found, for 35 counted days since 2026-11-16 (3 candidate(s) tried on 2026-12-21)."
+  },
+  {
+    "GUID": "55578395-bcfd-4fff-abad-0d7adb66ffe0",
+    "Title": "Radio Tradiţional Popular",
+    "Url": "http://populara.radiotraditional.ro:7600/",
+    "ImageUrl": null,
+    "Category": "Party",
+    "After": "3c234cec-ed3e-494b-b40a-b42ef28ff93c",
+    "Block": "{\n        \"GUID\": \"55578395-bcfd-4fff-abad-0d7adb66ffe0\",\n        \"Title\": \"Radio Tradiţional Popular\",\n        \"Url\": \"http://populara.radiotraditional.ro:7600/\"\n      }",
+    "FirstFailed": "2026-11-16",
+    "Retired": "2026-12-21",
+    "LastChecked": "2026-12-21",
+    "Checks": 0,
+    "NextCheck": "2027-01-20",
+    "Evidence": "Dead, with every source read and nothing found, for 35 counted days since 2026-11-16 (0 candidate(s) tried on 2026-12-21)."
   }
 ]
