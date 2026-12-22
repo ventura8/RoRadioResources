@@ -27,7 +27,7 @@
 
 <body>
   <h1>RoRadio privacy policy</h1>
-  <p class="updated">Last updated 20 December 2026. Applies to RoRadio for Windows desktop, the older Windows 10
+  <p class="updated">Last updated 22 December 2026. Applies to RoRadio for Windows desktop, the older Windows 10
     app and Xbox in the Microsoft Store, RoRadio for Android phones, tablets, TV, Android Auto, cars with
     Android Automotive OS and Wear OS watches on Google Play, and RoRadio for Linux. The sections below apply
     when your app offers the feature.</p>
@@ -56,8 +56,11 @@
   </ul>
 
   <h2>Diagnostics (on by default)</h2>
-  <p>To find crashes and stations that stopped working, RoRadio sends technical reports to
-    <strong>Sentry</strong> (Functional Software, Inc., trading as Sentry), which processes them on RoRadio's behalf.
+  <p>To find crashes and stations that stopped working, RoRadio sends technical reports to a
+    company that processes them on RoRadio's behalf. From RoRadio 2.7.1, and from 1.8.1 on Xbox and in the older
+    Windows app, this is <strong>Better Stack</strong> (Better Stack, Inc., a company in the United States), which
+    keeps RoRadio's reports in its European data region. Earlier versions still in use send theirs to
+    <strong>Sentry</strong> (Functional Software, Inc., trading as Sentry). The diagnostics setting covers both.
     Transmission is over HTTPS. Reports can include the following.</p>
   <table>
     <thead>
@@ -102,8 +105,8 @@
     </tbody>
   </table>
   <p>The installation identifier can single out a device, so we treat it as personal data. The lawful basis is
-    our legitimate interest in a working, secure app. Like any service receiving a connection, Sentry sees
-    your IP address.</p>
+    our legitimate interest in a working, secure app. Like any service receiving a connection, the
+    company that receives a report sees your IP address.</p>
   <p class="note"><strong>To stop new reports</strong>, turn off Settings &rsaquo; <em>Send anonymous
       diagnostics</em> on Windows, Xbox, Linux, Android phones, tablets and TV. Android Auto uses the phone's
     setting. The separate apps for Wear OS and cars with Android Automotive OS have no diagnostics switch.
@@ -321,9 +324,10 @@
   <p>RoRadio is a general-audience app and does not knowingly collect data from children.</p>
 
   <h2>Retention and your rights</h2>
-  <p>Diagnostics are kept for as long as Sentry's plan retains them (a matter of weeks to months) and then deleted
-    automatically. Turning off diagnostics where available stops new reports on that device. Existing reports
-    expire on the same schedule. Cloud sync data stays in MongoDB Atlas until you delete it via Settings &rsaquo;
+  <p>Better Stack keeps diagnostics for 90 days. Sentry keeps those of earlier versions for as long as its plan
+    retains them (a matter of weeks to months). Both then delete them automatically. Turning off diagnostics where
+    available stops new reports on that device. Existing reports expire on the same schedule. Cloud sync data
+    stays in MongoDB Atlas until you delete it via Settings &rsaquo;
     <em>Delete cloud data</em> or ask us to delete it. You may object or ask for access, deletion or restriction
     by writing to the contact address below. We cannot always tell your reports from other people's. With the
     app version and roughly when you used it, we will look. Where we cannot isolate your reports we can delete
