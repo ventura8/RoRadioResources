@@ -14,7 +14,7 @@ The page now also says that:
 - from RoRadio 2.7.1 the watch no longer names stations you added;
 - while you are signed in, RoRadio can share the image address it found for a song or an artist.
 
-It no longer mentions the Xbox dimming preference, a setting that RoRadio does not have. The paragraph on deleting
-cloud data has its own link: `privacy.html#delete-cloud-data`.
+It no longer mentions the Xbox dimming preference, a setting that RoRadio does not have. How to delete the
+cloud data, in the app or by e-mail, has its own section and link: `privacy.html#delete-cloud-data`.
 
 The two Linux screenshots in `screenshots/` show the current look.
