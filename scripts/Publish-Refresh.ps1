@@ -148,6 +148,23 @@ function Invoke-Gh([string[]]$Arguments) {
     Invoke-WithRetry -What "gh $($Arguments[0..1] -join ' ')" -BaseDelaySeconds $RetryDelaySeconds { Invoke-Tool $Gh $all }
 }
 
+# The names of the failing checks of the open pull request. "gh pr checks" fails when the pull request has no checks at
+# all, as after a push with the workflow's own token, which starts no CI: that is an empty list, not a failure that
+# stops this run and every later one (CodeRabbit, #44). Any other failure still stops it.
+function Get-FailingCheck {
+    Invoke-WithRetry -What 'gh pr checks' -BaseDelaySeconds $RetryDelaySeconds {
+        $answer = @(& $Gh pr checks $Branch --json 'name,bucket' --repo $Repository 2>&1)
+        $exitCode = $LASTEXITCODE
+        $problem = @($answer | Where-Object { $_ -is [Management.Automation.ErrorRecord] }) -join ' '
+        if ($exitCode -eq 0) {
+            $answer | Where-Object { $_ -isnot [Management.Automation.ErrorRecord] } | ConvertFrom-Json |
+                Where-Object bucket -eq 'fail' | ForEach-Object { $_.name }
+        } elseif ($problem -notmatch 'no checks reported') {
+            throw "gh pr checks failed (exit $exitCode)."
+        }
+    }
+}
+
 function Invoke-Git([string[]]$Arguments) {
     Invoke-Tool $Git (@('-C', $RepositoryPath) + $Arguments)
 }
@@ -188,7 +205,7 @@ Add-Summary (Get-Content -Path (Join-Path $RepositoryPath $note) -Raw -Encoding 
 $state = "$(& $Gh pr view $Branch --json state --jq .state --repo $Repository 2>$null)".Trim()
 $failingChecks = @()
 if ($state -eq 'OPEN') {
-    $failingChecks = @(Invoke-Gh @('pr', 'checks', $Branch, '--json', 'name,bucket') | ConvertFrom-Json | Where-Object bucket -eq 'fail' | ForEach-Object { $_.name })
+    $failingChecks = @(Get-FailingCheck)
 }
 
 # 2: the issue.
@@ -243,6 +260,11 @@ if ($LASTEXITCODE -ne 0) {
     & $Git -C $RepositoryPath rebase --abort 2>$null | Out-Null
     Add-Summary "master changed the same lines since this run started: the pull request may need a rebase."
 }
+# An earlier run may have left auto-merge on: this run decides again, from its own change. It goes off before the push,
+# and a failure stops the run: GitHub could otherwise merge the new commit in between (CodeRabbit, #38).
+if ($state -eq 'OPEN' -and "$(Invoke-Gh @('pr', 'view', $Branch, '--json', 'autoMergeRequest', '--jq', '.autoMergeRequest != null'))".Trim() -eq 'true') {
+    Invoke-Gh @('pr', 'merge', $Branch, '--disable-auto') | Out-Null
+}
 Invoke-WithRetry -What 'git push' -BaseDelaySeconds $RetryDelaySeconds { Invoke-Git @('push', '-q', '--force', $Remote, "HEAD:refs/heads/$Branch") } | Out-Null
 
 # The pull request body is the same note, its logos read from this commit (a relative path does not render there;
@@ -252,9 +274,6 @@ $body = Join-Path $TempFolder 'refresh-body.md'
 Write-Note $body "https://raw.githubusercontent.com/$Repository/$sha/RadioLogos/"
 if ($state -eq 'OPEN') {
     Invoke-Gh @('pr', 'edit', $Branch, '--title', $title, '--body-file', $body) | Out-Null
-    # An earlier run may have left auto-merge on: this run decides again, from its own change (CodeRabbit, #38).
-    # gh fails when auto-merge was off, which is fine.
-    & $Gh pr merge $Branch --disable-auto --repo $Repository 2>$null | Out-Null
 } else {
     Invoke-Gh @('pr', 'create', '--base', $Base, '--head', $Branch, '--title', $title, '--body-file', $body) | Out-Null
 }

@@ -88,6 +88,23 @@ class ClearAllowzeroTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             canary_dml_graph.clear_allowzero(graph_model)
 
+    def test_a_constant_piece_held_as_integers_is_read(self) -> None:
+        """A Constant node may hold its values as value_ints instead of a tensor: a 0 there is refused too."""
+        for values, refused in (([0], True), ([6], False)):
+            with self.subTest(values=values):
+                pieces = [
+                    helper.make_node("Constant", [], ["piece"], name="const", value_ints=values),
+                    helper.make_node("Concat", ["one", "piece", "eight"], ["built"], name="concat", axis=0),
+                ]
+                graph_model = model(
+                    [*pieces, reshape("view", "x", "built", 1)], [shape("one", [1]), shape("eight", [8])]
+                )
+                if refused:
+                    with self.assertRaises(ValueError):
+                        canary_dml_graph.clear_allowzero(graph_model)
+                else:
+                    self.assertEqual(canary_dml_graph.clear_allowzero(graph_model), 1)
+
     def test_a_built_shape_without_a_constant_zero_is_rewritten(self) -> None:
         """Shape slices are never 0 for a non-empty tensor; constant pieces without a 0 are safe."""
         pieces = [

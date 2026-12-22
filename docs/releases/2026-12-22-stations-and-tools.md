@@ -21,12 +21,14 @@ Radio Târgu Jiu is off the air online, not moved: its server answers, but no br
 the station's own site points to the same address. radio-browser.info heard it there on 2026-12-22 at 05:04 UTC. Its
 address stays; the weekly refresh never retires a station for an HTTP error.
 
+Stations that are dead in one run only are not new: twelve were dead on 2026-12-07 and played in the run of 2026-12-14
+at the same addresses. A station leaves the list only after 30 counted days without one good run.
+
 ## Refresh
 
-- A retired station that comes back to a category with no station left no longer gets a comma after it. That made the
-  list invalid JSON, and the refresh stopped without writing anything.
-- Two retired stations with the same address can no longer both come back in one run. The first one does; the other
-  stays retired and is checked again later.
+The two fixes for retired stations (the comma in an empty category, two stations with one address) are in
+`2026-12-22-review-follow-up.md`.
+
 - A probe for which `curl` printed nothing at all counts as no answer and is tried again. Before, it stopped the whole
   refresh with an error.
 

@@ -83,7 +83,7 @@ Describe 'Stream verdicts' {
         (Get-Verdict "$base/silent").Verdict | Should -Be 'dead'
     }
 
-    It 'survives a curl that prints nothing at all (it could not start on a busy machine): dead, to be tried again' {
+    It 'survives a curl that prints nothing at all (seen on a busy machine): dead, to be tried again' {
         function Invoke-SilentCurl { }
         $curl = $script:Curl
         $script:Curl = 'Invoke-SilentCurl'

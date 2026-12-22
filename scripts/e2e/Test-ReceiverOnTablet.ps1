@@ -178,7 +178,8 @@ function Test-Layout($Shown, [string]$Png) {
             }
         }
         foreach ($b in $boxes | Where-Object { $_.id -notin @('cover', 'station') }) {
-            $rgb = @([regex]::Matches($b.color, '[\d.]+') | Select-Object -First 3 | ForEach-Object { [double]$_.Value })
+            $color = @([regex]::Matches($b.color, '[\d.]+') | ForEach-Object { [double]$_.Value })
+            $alpha = @(1.0, $color[3])[[int]($color.Count -gt 3)]
             # The background under the text: the median pixel of its box (the glyphs are the minority of a text box;
             # its edges, sampled first, ran through the glyphs and measured the text against itself).
             $samples = [Collections.Generic.List[object]]::new()
@@ -195,7 +196,10 @@ function Test-Layout($Shown, [string]$Png) {
                 continue
             }
             $median = ($samples | Sort-Object { $_.l })[[int]($samples.Count / 2)]
-            $worst = Get-Contrast $rgb $median.rgb
+            # A see-through text colour is drawn blended with what is under it: that is the colour the eye compares
+            # (Greptile, #39), as tests/receiver-layout.js does it.
+            $drawn = @(0..2 | ForEach-Object { $color[$_] * $alpha + $median.rgb[$_] * (1 - $alpha) })
+            $worst = Get-Contrast $drawn $median.rgb
             if ($worst -lt 3) {
                 $failures.Add("$($b.id) contrast $([math]::Round($worst, 2)):1 under 3:1")
                 $ok = $false

@@ -53,8 +53,14 @@ $configuration.CodeCoverage.Path = @($updater | ForEach-Object { Join-Path $root
 $configuration.CodeCoverage.OutputPath = Join-Path ([IO.Path]::GetTempPath()) "roradio-coverage-$PID.xml"
 $configuration.CodeCoverage.CoveragePercentTarget = 100
 # The end-to-end tests run the fake server and draw their logos with this same Python (Greptile and CodeRabbit, #38).
-$env:RORADIO_TEST_PYTHON = $Python
-$pesterResult = Invoke-Pester -Configuration $configuration
+# The caller's own value comes back afterwards, also when Pester throws (CodeRabbit, #38).
+$callersPython = $env:RORADIO_TEST_PYTHON
+try {
+    $env:RORADIO_TEST_PYTHON = $Python
+    $pesterResult = Invoke-Pester -Configuration $configuration
+} finally {
+    $env:RORADIO_TEST_PYTHON = $callersPython
+}
 $updaterCoverage = $pesterResult.CodeCoverage
 $missed = @($updaterCoverage.CommandsMissed)
 foreach ($command in $missed) { Write-Information "  not covered: $($command.File):$($command.Line) $($command.Command)" -InformationAction Continue }
