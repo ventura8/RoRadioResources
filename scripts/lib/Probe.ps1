@@ -24,8 +24,9 @@ function Invoke-Probe([string]$Url, [int]$TimeoutSeconds) {
         $pin = Get-PinnedTarget $current
         if ($null -eq $pin) { break }
         $line = & $script:Curl -s @pin -o $discard -r 0-4095 --max-time $TimeoutSeconds -A 'RoRadio-station-probe' -w $format $current 2>$null
-        # curl prints every field even when it got no answer ("000||0.000000|...").
-        $parts = "$line".Split('|')
+        # curl prints every field even when it got no answer ("000||0.000000|..."). When it prints nothing at all, it
+        # did not run (seen on a busy machine, 2026-12-22): no answer either, and the failures are probed again.
+        $parts = @('000||0|0|0|', "$line")[[int][bool]$line].Split('|')
         $result = [pscustomobject]@{
             Code        = $parts[0]
             ContentType = $parts[1]
