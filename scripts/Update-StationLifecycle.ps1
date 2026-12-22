@@ -198,6 +198,8 @@ if ($due) {
         }
         if ($restored) {
             $text = $restored
+            # Taken from now on: a later entry with the same address stays retired (CodeRabbit, #44).
+            $urls += $url
             $restoredNow.Add([pscustomobject]@{ Guid = $entry.GUID; Title = $entry.Title; Url = $url; Retired = $entry.Retired; Category = $entry.Category })
             $null = $retired.Remove($entry)
             continue
