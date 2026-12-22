@@ -1,7 +1,7 @@
 # Privacy policy: app performance diagnostics, 2026-10-31
 
-RoRadio 2.3.1 measures how the app performs in the field (the owner: every measurement from the field), so
-`privacy.html` gets one more row in its diagnostics table:
+RoRadio 2.3.1 measures how the app performs on listeners' devices, so `privacy.html` gets one more row in its
+diagnostics table:
 
 - how long RoRadio takes to start (process start to the first page on screen);
 - how long it takes to find a song's year in Apple Music's catalogue, and how the lookup ended, never the song;

@@ -4,7 +4,9 @@
 #
 #   FAKE_GH_PR_STATE   what "gh pr view" prints (none: there is no pull request, exit 1)
 #   FAKE_GH_ISSUES     what "gh issue list" prints (default: [])
+#   FAKE_GH_AUTO_MERGE what "gh pr view --json autoMergeRequest" prints ("true": auto-merge is on; default: false)
 #   FAKE_GH_CHECKS     what "gh pr checks" prints (default: [])
+#   FAKE_GH_NO_CHECKS  the error "gh pr checks" stops with, exit 1 (the real one: "no checks reported on the '...' branch")
 #   FAKE_GH_RUNS       what "gh run list" prints (default: [])
 #   FAKE_GH_API_EXIT   the exit code of "gh api -X POST" (the Pages build; default: 0)
 #   FAKE_GH_AUTH_EXIT  1: "gh api repos/..." (the token check) fails (default: it works)
@@ -22,7 +24,11 @@ if ($command -eq $env:FAKE_GH_FLAKY -and -not (Test-Path $flaky)) {
 }
 if ($command -eq 'pr view') {
     if (-not $env:FAKE_GH_PR_STATE) { exit 1 }
-    $env:FAKE_GH_PR_STATE
+    if ($args -contains 'autoMergeRequest') { @($env:FAKE_GH_AUTO_MERGE, 'false') | Where-Object { $_ } | Select-Object -First 1 } else { $env:FAKE_GH_PR_STATE }
+}
+if ($command -eq 'pr checks' -and $env:FAKE_GH_NO_CHECKS) {
+    Write-Error -ErrorAction Continue $env:FAKE_GH_NO_CHECKS
+    exit 1
 }
 if ($command -eq 'issue list') { @($env:FAKE_GH_ISSUES, '[]') | Where-Object { $_ } | Select-Object -First 1 }
 if ($command -eq 'pr checks') { @($env:FAKE_GH_CHECKS, '[]') | Where-Object { $_ } | Select-Object -First 1 }

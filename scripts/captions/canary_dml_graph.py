@@ -43,7 +43,11 @@ def constant_shape_values_of_piece(model: onnx.ModelProto, piece: str, initializ
         return [int(value) for value in numpy_helper.to_array(initializers[piece]).ravel()]
     for node in model.graph.node:
         if node.op_type == "Constant" and piece in node.output:
-            return [int(value) for value in numpy_helper.to_array(node.attribute[0].t).ravel()]
+            # A Constant holds its values as a tensor or, for a list of integers, as value_ints (CodeRabbit, #8).
+            constant = node.attribute[0]
+            if constant.name == "value_ints":
+                return list(constant.ints)
+            return [int(value) for value in numpy_helper.to_array(constant.t).ravel()]
     return []
 
 

@@ -402,6 +402,13 @@ test('a caption that starts with a brace but is not JSON stays the caption', () 
     assert.equal(did.supported, BASE);
 });
 
+test('JSON after white space is read as JSON, and a caption keeps its own', () => {
+    const did = run([load(` \n${appData('News', false, true)}`)]);
+    assert.equal(did.caption, 'News');
+    assert.equal(did.supported, BASE | QUEUE_NEXT);
+    assert.equal(run([load(' {not json')]).caption, ' {not json');
+});
+
 test('JSON declares exactly the steps the station has', () => {
     const cases = [
         [false, false, BASE],
