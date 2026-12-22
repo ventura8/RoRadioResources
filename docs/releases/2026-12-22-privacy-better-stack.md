@@ -4,5 +4,17 @@ No station or logo changes.
 
 The [privacy policy](https://ventura8.github.io/RoRadioResources/privacy.html) names the company that receives the
 diagnostics of RoRadio 2.7.1 and 1.8.1: Better Stack, Inc., which keeps them in its European data region for 90 days.
-Earlier versions still send theirs to Sentry. What the reports contain and the switch that turns them off have not
-changed.
+Earlier versions still send theirs to Sentry. The switch that turns the reports off has not changed.
+
+The page now also says that:
+
+- Better Stack stores the IP address with each error report;
+- the reports include the app colour, the volume, the number of favourites and added stations, whether sync is on,
+  and the memory and screen size of the device;
+- from RoRadio 2.7.1 the watch no longer names stations you added;
+- while you are signed in, RoRadio can share the image address it found for a song or an artist.
+
+It no longer mentions the Xbox dimming preference, a setting that RoRadio does not have. The paragraph on deleting
+cloud data has its own link: `privacy.html#delete-cloud-data`.
+
+The two Linux screenshots in `screenshots/` show the current look.

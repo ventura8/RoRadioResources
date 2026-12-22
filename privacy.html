@@ -76,7 +76,8 @@
           installations run without a crash</td>
       </tr>
       <tr>
-        <td>App version, processor type, operating system and its version, device type and model</td>
+        <td>App version, processor type, operating system and its version, device type and model,
+          memory and screen size</td>
         <td>To know which release and which systems a fault affects</td>
       </tr>
       <tr>
@@ -90,7 +91,8 @@
       </tr>
       <tr>
         <td>Pages opened, use of favourites, search, language, playback controls, timer, buffer and rewind settings,
-          and which kind of car or media app connected</td>
+          app colour, volume, how many favourites and added stations you have, whether sync is on, and which kind of
+          car or media app connected</td>
         <td>To decide what to improve and what to retire</td>
       </tr>
       <tr>
@@ -106,7 +108,8 @@
   </table>
   <p>The installation identifier can single out a device, so we treat it as personal data. The lawful basis is
     our legitimate interest in a working, secure app. Like any service receiving a connection, the
-    company that receives a report sees your IP address.</p>
+    company that receives a report sees your IP address. Better Stack stores that address with each error report
+    for as long as it keeps the report. RoRadio does not use it to find out who or where you are.</p>
   <p class="note"><strong>To stop new reports</strong>, turn off Settings &rsaquo; <em>Send anonymous
       diagnostics</em> on Windows, Xbox, Linux, Android phones, tablets and TV. Android Auto uses the phone's
     setting. The separate apps for Wear OS and cars with Android Automotive OS have no diagnostics switch.
@@ -122,9 +125,9 @@
   <p>Even with that option off, some reports about slow or failed song information can include the stream
     address, and media control errors on Windows and Xbox can include the station name. Turn off diagnostics
     before playing private streams to avoid these reports.</p>
-  <p>On Wear OS, playback reports can include the identifier and name even for your own stations. Where an error
-    message contains a stream address, RoRadio removes credentials and the part after the question mark before
-    sending it.</p>
+  <p>On Wear OS, playback reports from RoRadio 2.7.0 can include the identifier and name even for your own stations.
+    From 2.7.1 they only say that the station is one of yours. Where an error message contains a stream address,
+    RoRadio removes credentials and the part after the question mark before sending it.</p>
 
   <h2>Station and song backup files</h2>
   <p>Both Windows apps, Linux, Android phones and tablets offer <em>Import stations and songs</em> and
@@ -163,8 +166,9 @@
     uses your IP address to limit requests.</p>
   <p>RoRadio keeps copies of results on your device and on its service to avoid repeated requests.
     The service can ask Apple, Deezer, Wikipedia, Wikidata and Google Programmable Search for results.
-    Your device downloads images from their hosts. Opening an article gives its address to your browser.
-    On Wear OS you can open it on the paired phone.</p>
+    While you are signed in, RoRadio can also send the image address it found for a song or an artist to the service,
+    which shares it with other listeners without saying who sent it. Your device downloads images from their hosts.
+    Opening an article gives its address to your browser. On Wear OS you can open it on the paired phone.</p>
 
   <h2>Recent and saved songs</h2>
   <p>Song history starts on in every app that offers it. RoRadio keeps up to 200 recent plays and 500 songs
@@ -219,7 +223,7 @@
     <em>Keep for rewinding</em> to <em>Off</em>, or close the app. On start-up, RoRadio also removes any
     leftover temporary rewind folder left by a previous crash.</p>
 
-  <h2>Cloud sync (off until you sign in)</h2>
+  <h2 id="cloud-sync">Cloud sync (off until you sign in)</h2>
   <p>Windows desktop, Linux and Android support <strong>Microsoft</strong> and <strong>Google</strong> sign-in.
     Xbox and the older Windows app use Microsoft. Android Auto uses your phone's account. In a car with Android
     Automotive OS, sign in by QR code while parked. Wear OS can use your paired phone's Microsoft or Google
@@ -234,8 +238,8 @@
     hash of your account identifier. The sync record leaves out your account name, e-mail and sign-in tokens.
     Google and Microsoft records are separate. RoRadio can keep your name and picture on the device to show in
     Settings.</p>
-  <p>Turn off sync or sign out to stop cloud updates; signing out leaves your synced library and saved songs in
-    your account. To delete everything stored in Atlas for your account (settings, favourites, personal stations
+  <p id="delete-cloud-data">Turn off sync or sign out to stop cloud updates; signing out leaves your synced
+    library and saved songs in your account. To delete everything stored in Atlas for your account (settings, favourites, personal stations
     and saved songs), choose Settings &rsaquo; <em>Delete cloud data</em> while signed in (your local recent song
     history stays on your device), or write to the contact address below.</p>
 
@@ -301,8 +305,7 @@
   <h2>Storage on your device</h2>
   <p>RoRadio keeps your library, last station and settings in app storage. Older Windows systems may also
     keep some of this data in your roaming profile. The Windows desktop app saves the mini player's size,
-    position and pin setting locally. Xbox remembers your dimming preference. On Xbox and older Windows,
-    the quick list of up to five recent stations and the sleep timer last only for the current session.</p>
+    position and pin setting locally. On Xbox and older Windows, the quick list of up to five recent stations and the sleep timer last only for the current session.</p>
   <p>On Android phones, tablets, TV and cars that support app languages, RoRadio and Android Settings share
     your language choice. The Windows desktop app can check for updates with the Microsoft Store and report
     the outcome in diagnostics.</p>
