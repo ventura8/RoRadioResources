@@ -198,6 +198,8 @@ if ($due) {
         }
         if ($restored) {
             $text = $restored
+            # Taken from now on: two retired entries with one address must not both come back (CodeRabbit, #44).
+            $urls += $url
             $restoredNow.Add([pscustomobject]@{ Guid = $entry.GUID; Title = $entry.Title; Url = $url; Retired = $entry.Retired; Category = $entry.Category })
             $null = $retired.Remove($entry)
             continue

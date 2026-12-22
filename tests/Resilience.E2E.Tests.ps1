@@ -19,6 +19,8 @@ BeforeAll {
         @{ path = '/stream/alive'; type = 'audio/mpeg'; audio = 8192 }
         @{ path = '/stream/back'; type = 'audio/mpeg'; audio = 8192 }
         @{ path = '/stream/hand'; type = 'audio/mpeg'; audio = 8192 }
+        @{ path = '/stream/follow'; type = 'audio/mpeg'; audio = 8192 }
+        @{ path = '/stream/homeless'; type = 'audio/mpeg'; audio = 8192 }
         @{ path = '/stream/elsewhere'; type = 'audio/mpeg'; audio = 8192 }
         @{ path = '/stream/moved-new'; type = 'audio/mpeg'; audio = 8192 }
         @{ path = '/stream/flaky-source'; type = 'audio/mpeg'; audio = 8192 }
@@ -208,11 +210,13 @@ Describe 'Rechecking and restoring retired stations' {
             [ordered]@{ GUID = 'still-guid'; Title = 'Radio Still'; Url = "$dead/still"; Category = 'Test'; Retired = '2026-10-01'; Checks = 1; NextCheck = '2026-12-10' }
             [ordered]@{ GUID = 'first-guid'; Title = 'Radio First'; Url = "$dead/first"; Category = 'Test'; Retired = '2026-11-16'; Checks = 0; NextCheck = '2026-12-16' }
             [ordered]@{ GUID = 'later-guid'; Title = 'Radio Later'; Url = "$dead/later"; Category = 'Test'; Retired = '2026-12-01'; Checks = 0; NextCheck = '2026-12-31' }
-            [ordered]@{ GUID = 'homeless-guid'; Title = 'Radio Homeless'; Url = "$base/stream/back?homeless"; Category = 'Gone category'; NextCheck = '2026-12-01'; Checks = 0 }
+            [ordered]@{ GUID = 'homeless-guid'; Title = 'Radio Homeless'; Url = "$base/stream/homeless"; Category = 'Gone category'; NextCheck = '2026-12-01'; Checks = 0 }
             [ordered]@{ GUID = 'clash-guid'; Title = 'Radio Clash'; Url = "$base/stream/elsewhere"; Category = 'Test'; NextCheck = '2026-12-01'; Checks = 0 }
             [ordered]@{ GUID = 'once-guid'; Title = 'Radio Once'; Url = "$base/stream/once"; Category = 'Test'; NextCheck = '2026-12-01'; Checks = 0 }
             # Its neighbor moved to another category since: it goes first in its own (Test), not after the neighbor.
-            [ordered]@{ GUID = 'follow-guid'; Title = 'Radio Follow'; Url = "$base/stream/back?follow"; Category = 'Test'; After = $stationIds['Radio Away']; NextCheck = '2026-12-01'; Checks = 0 }
+            [ordered]@{ GUID = 'follow-guid'; Title = 'Radio Follow'; Url = "$base/stream/follow"; Category = 'Test'; After = $stationIds['Radio Away']; NextCheck = '2026-12-01'; Checks = 0 }
+            # The same address as Radio Hand, which is restored first in this run.
+            [ordered]@{ GUID = 'twin-guid'; Title = 'Radio Twin'; Url = "$base/stream/hand"; Category = 'Test'; NextCheck = '2026-12-01'; Checks = 0 }
         ) + @(1..6 | ForEach-Object { [ordered]@{ GUID = "dead-$_"; Title = "Radio Dead $_"; Url = "$dead/dead-$_"; Category = 'Test'; NextCheck = '2026-12-01'; Checks = 0 } })
         $script:retiredPath = Join-Path $work 'recheck-retired.json'
         Set-Content -Path $retiredPath -Value (ConvertTo-Json -InputObject $retired -Depth 4)
@@ -258,6 +262,8 @@ Describe 'Rechecking and restoring retired stations' {
     It 'keeps a station retired when its category is gone or another station has its url, and says why' {
         @($left.Title) | Should -Contain 'Radio Homeless'
         @($left.Title) | Should -Contain 'Radio Clash'
+        @($left.Title) | Should -Contain 'Radio Twin' -Because 'Radio Hand took the same address earlier in this run'
+        $after['Radio Twin'] | Should -BeNullOrEmpty
         $report = Get-Content (Join-Path $work 'recheck.md') -Raw
         $report | Should -Match '## Restored'
         $report | Should -Match '\| Radio Clash \| 1 \| 2027-02-14 \| .* another station has it'
@@ -273,6 +279,12 @@ Describe 'Libraries: catalogue edits, retries, Sentry, metrics' {
         Get-StationBlock $text 'nope' | Should -BeNullOrEmpty
         Add-StationBlock $text '{"GUID": "c"}' 'nope' 'Missing' | Should -BeNullOrEmpty
         Add-StationBlock "[{`"Name`": `"T`",`r`n `"List`": [`r`n  {`"GUID`": `"a`", `"Url`": `"u`"}]}]" '{"GUID": "c"}' 'a' 'T' | Should -Match "`"u`"},`r`n  \{`"GUID`": `"c`"\}"
+    }
+
+    It 'puts a station into an empty category without a comma, which would be no JSON' {
+        Add-StationBlock '[{"Name": "T", "List": []}]' '{"GUID": "c", "Url": "u"}' '' 'T' | Should -BeExactly '[{"Name": "T", "List": [{"GUID": "c", "Url": "u"}]}]'
+        $spread = Add-StationBlock "[{`"Name`": `"T`", `"List`": [`n  ]}]" '{"GUID": "c", "Url": "u"}' '' 'T'
+        @(Read-StationList $spread).Guid | Should -Be 'c'
     }
 
     It 'refuses a list that is not a station list' {
