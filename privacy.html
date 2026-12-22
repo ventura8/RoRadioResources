@@ -27,7 +27,7 @@
 
 <body>
   <h1>RoRadio privacy policy</h1>
-  <p class="updated">Last updated 22 December 2026. Applies to RoRadio for Windows desktop, the older Windows 10
+  <p class="updated">Last updated 23 December 2026. Applies to RoRadio for Windows desktop, the older Windows 10
     app and Xbox in the Microsoft Store, RoRadio for Android phones, tablets, TV, Android Auto, cars with
     Android Automotive OS and Wear OS watches on Google Play, and RoRadio for Linux. The sections below apply
     when your app offers the feature.</p>
@@ -163,9 +163,11 @@
   <p>In every app, RoRadio can ask its service what is playing on a supported station. It can send the artist,
     title and, where used, language to look up artwork, album, year and Wikipedia information. This works
     without signing in and with song history off. These requests carry no diagnostics identifier. The service
-    uses your IP address to limit requests.</p>
+    uses your IP address to limit requests. It runs on the servers of <strong>Cloudflare</strong> (Cloudflare, Inc.,
+    a company in the United States), which processes the requests on RoRadio's behalf and sees your IP address.</p>
   <p>RoRadio keeps copies of results on your device and on its service to avoid repeated requests.
-    The service can ask Apple, Deezer, Wikipedia, Wikidata and Google Programmable Search for results.
+    The service can ask Apple, Deezer, Wikipedia, Wikidata and, until 31 December 2026, Google Programmable Search
+    for results.
     While you are signed in, RoRadio can also send the image address it found for a song or an artist to the service,
     which shares it with other listeners without saying who sent it. Your device downloads images from their hosts.
     Opening an article gives its address to your browser. On Wear OS you can open it on the paired phone.</p>
@@ -233,8 +235,9 @@
     addresses, list order, last station, settings such as language and colour, and up to 500 saved songs (song
     identifier, title, artist, station name and identifier, save time and optional artwork hash, plus up to 2,000
     removed song identifiers; no cover images, artwork links, station addresses or recent songs) to its sync
-    service over HTTPS. The service checks an identity token from your sign-in provider. This can include your
-    name or e-mail address. It stores the library, settings and saved songs in MongoDB Atlas under a one-way
+    service over HTTPS. The service runs at Cloudflare, like the song lookup above, so Cloudflare handles this data
+    on its way and sees your IP address. The service checks an identity token from your sign-in provider. This can
+    include your name or e-mail address. It stores the library, settings and saved songs in MongoDB Atlas under a one-way
     hash of your account identifier. The sync record leaves out your account name, e-mail and sign-in tokens.
     Google and Microsoft records are separate. RoRadio can keep your name and picture on the device to show in
     Settings.</p>
@@ -355,7 +358,9 @@
     collected will be announced in the release notes of the version that introduces it.</p>
 
   <h2>Contact</h2>
-  <p>RoRadio is published by <strong>77bits</strong>. For privacy enquiries, write to <a
+  <p>RoRadio is published by <strong>77bits</strong>, which decides how and why the data on this page is used (the
+    controller). Better Stack, Sentry, Cloudflare and MongoDB process data on its behalf. They are companies in the
+    United States, so data can be handled outside the European Economic Area. For privacy enquiries, write to <a
       href="mailto:alexandrescu.sergiu@gmail.com">alexandrescu.sergiu@gmail.com</a>.</p>
 </body>
 
