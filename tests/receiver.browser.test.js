@@ -360,7 +360,10 @@ async function launch() {
     };
     const close = async () => {
         // Browser.close ends every Chrome process; a kill of the first one alone left its children running.
+        // It answers before they have ended, so they get the time to: a kill right after it left children that held
+        // the profile folder on a busy machine, and removing it failed (EPERM, 2026-12-23).
         await within(send('Browser.close'), 5000, 'Browser.close').catch(() => undefined);
+        await within(exited, 10000, 'Chrome to exit').catch(() => undefined);
         await stop();
     };
     return { send, listeners, close };
@@ -386,8 +389,12 @@ async function open(withPage = page) {
     }
 
     const close = async () => {
-        await browser.close();
-        await closeServer();
+        try {
+            await browser.close();
+        } finally {
+            // Also when Chrome's part fails: an open server kept the whole test run waiting for ever.
+            await closeServer();
+        }
     };
     const errors = [];
     const ownUrl = `http://127.0.0.1:${server.address().port}/receiver/`;

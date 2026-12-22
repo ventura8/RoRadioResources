@@ -32,8 +32,10 @@ The two fixes for retired stations (the comma in an empty category, two stations
 - A probe for which `curl` printed nothing at all counts as no answer and is tried again. Before, it stopped the whole
   refresh with an error.
 
-## Lint tools
+## Lint and test tools
 
+- The receiver's browser test lets Chrome end by itself before it removes Chrome's profile folder, and always closes its
+  own web server. On a busy Windows machine the folder was still in use: the test failed, and the run never ended.
 - `html-validate` 11.27.0 → 11.29.0, `eslint` 10.16.0 → 10.17.0 and `ruff` 0.17.6 → 0.17.7 (pull requests 93, 94
   and 95).
 - `domutils`, under `postcss-html`, moves to 4.1.2 and its `htmlparser2` to 12.0.0, for six advisories published on
