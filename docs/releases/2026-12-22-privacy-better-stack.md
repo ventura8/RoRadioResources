@@ -8,7 +8,7 @@ Earlier versions still send theirs to Sentry. The switch that turns the reports 
 
 The page now also says that:
 
-- Better Stack stores the IP address with each error report;
+- the reports carry an empty address, so Better Stack keeps no IP address with them;
 - the reports include the app colour, the volume, the number of favourites and added stations, whether sync is on,
   and the memory and screen size of the device;
 - from RoRadio 2.7.1 the watch no longer names stations you added;
