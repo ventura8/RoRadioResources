@@ -8,6 +8,21 @@
 /** The leaves an on-device test measures on the device's own screenshot. */
 const LEAVES = ['cover', 'stationName', 'title', 'artist', 'release', 'yearLine', 'captionText'];
 
+/** False when the element or anything around it is fully see-through: opacity is not inherited, its effect is. */
+function isDrawn(element) {
+    if (getComputedStyle(element).visibility === 'hidden') {
+        return false;
+    }
+
+    for (let part = element; part; part = part.parentElement) {
+        if (getComputedStyle(part).opacity === '0') {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 /**
  * Each visible leaf's box (CSS px, [left, top, right, bottom]), its text colour and its words, the device pixel ratio
  * and the viewport. A leaf hidden by visibility or a zero opacity keeps its box but is not drawn: it is left out, so
@@ -19,8 +34,7 @@ function layoutNow() {
     for (const id of [...LEAVES, 'station']) {
         const element = id === 'station' ? byId(id).querySelector('img') : byId(id);
         const box = element.getBoundingClientRect();
-        const style = getComputedStyle(element);
-        if (box.width > 0 && box.height > 0 && style.visibility !== 'hidden' && style.opacity !== '0') {
+        if (box.width > 0 && box.height > 0 && isDrawn(element)) {
             rects[id] = {
                 box: [box.left, box.top, box.right, box.bottom],
                 color: getComputedStyle(byId(id)).color,

@@ -258,12 +258,13 @@ Test-Step 'theme off' {
     $null -eq $script:layout.theme -and $script:layout.cover -and $script:layout.logo -and $script:layout.title -eq 'Test song'
 }
 Test-Step 'theme keeps the texts' {
-    # Each drawn text with its words: a year that leaves the album's line keeps the box names alike (Greptile, #49).
+    # Each drawn text with its words, and every one of the song's: hidden both times, a text would leave the two alike
+    # (CodeRabbit, #49). A year that leaves the album's line keeps the box names alike (Greptile, #49).
     $texts = { param($Shown) @($Shown.rects.PSObject.Properties | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value.text)" }) -join '; ' }
     $on = & $texts $script:themedLayout
     $off = & $texts $script:layout
     Write-Information "    theme on: $on`n    theme off: $off" -InformationAction Continue
-    $on -eq $off -and $off -match 'Test album' -and $off -match '2025'
+    $on -eq $off -and -not (@($song.title, $song.artist, $song.album, $song.year) | Where-Object { $off -notmatch $_ })
 }
 # The screen as the page reports it, on each theme step's screenshot.
 Test-Step 'layout on the screenshot' { Test-Layout $script:layout (Join-Path $OutDir 'theme-off.png') }

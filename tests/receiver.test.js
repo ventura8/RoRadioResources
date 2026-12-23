@@ -650,6 +650,11 @@ test('test mode ({"rects": true}): the drawn boxes, their colours, the pixel rat
     did.within((more) => more([{ type: 'LOAD', request: { media: { metadata: { title: 'Song' }, customData: data } } }]));
     assert.equal(did.shown.rects.cover.text, '');
 
+    // So does a text inside a see-through part of the page (CodeRabbit's second look, #49).
+    did.elements.title.parentElement = { style: { opacity: '0' } };
+    did.within((more) => more([{ type: 'LOAD', request: { media: { metadata: { title: 'Song' }, customData: data } } }]));
+    assert.deepEqual(Object.keys(did.shown.rects).sort(), ['cover', 'station']);
+
     // Without the flag (every app): no rects.
     assert.equal(run([load('')]).shown.rects, undefined);
 });

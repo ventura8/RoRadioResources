@@ -10,6 +10,8 @@ still true:
   pushes a new commit instead of after it (#44, #38).
 - The station list is replaced in one step, so a cancelled run cannot leave it missing (#44).
 - The Cast receiver reads its item data also when white space comes before the JSON (#33).
+- The receiver's layout report leaves out a text inside a see-through part of the page, and the device test asks for
+  the song's title and artist too, not only its album and year (#49).
 - The receiver's device test measures see-through text in the colour it is drawn in (#39), the caption graph script
   reads constants held as integers (#8), and the test runner gives back the caller's Python setting (#38).
 - One unclear sentence in the note of 31 October is reworded (#23).
