@@ -57,6 +57,7 @@ kolozsvari
 Kolozsvári
 LANCZOS
 LASTEXITCODE
+licence
 listenurl
 liveradious
 logcat
