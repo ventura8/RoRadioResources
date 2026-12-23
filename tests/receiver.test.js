@@ -402,6 +402,13 @@ test('a caption that starts with a brace but is not JSON stays the caption', () 
     assert.equal(did.supported, BASE);
 });
 
+test('JSON after white space is read as JSON, and a caption keeps its own', () => {
+    const did = run([load(` \n${appData('News', false, true)}`)]);
+    assert.equal(did.caption, 'News');
+    assert.equal(did.supported, BASE | QUEUE_NEXT);
+    assert.equal(run([load(' {not json')]).caption, ' {not json');
+});
+
 test('JSON declares exactly the steps the station has', () => {
     const cases = [
         [false, false, BASE],
@@ -642,6 +649,11 @@ test('test mode ({"rects": true}): the drawn boxes, their colours, the pixel rat
     did.elements.cover.style.opacity = '1';
     did.within((more) => more([{ type: 'LOAD', request: { media: { metadata: { title: 'Song' }, customData: data } } }]));
     assert.equal(did.shown.rects.cover.text, '');
+
+    // So does a text inside a see-through part of the page (CodeRabbit's second look, #49).
+    did.elements.title.parentElement = { style: { opacity: '0' } };
+    did.within((more) => more([{ type: 'LOAD', request: { media: { metadata: { title: 'Song' }, customData: data } } }]));
+    assert.deepEqual(Object.keys(did.shown.rects).sort(), ['cover', 'station']);
 
     // Without the flag (every app): no rects.
     assert.equal(run([load('')]).shown.rects, undefined);

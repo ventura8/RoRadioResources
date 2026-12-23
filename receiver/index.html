@@ -292,40 +292,177 @@
             display: none;
         }
 
-        /* Before a station is cast, and between plays. */
+        /*
+         * Before a station is cast, and between plays: light in the icon's own colours (its orange, blue and yellow) over
+         * near black. All of it moves, slowly: a picture that stands for hours burns into an OLED screen. Only transform
+         * and opacity are animated, which the oldest Chromecast draws without repainting.
+         */
         #idle {
             position: fixed;
             inset: 0;
+            overflow: hidden;
+            isolation: isolate;
             display: grid;
             place-content: center;
             justify-items: center;
             text-align: center;
             row-gap: 2.4vmin;
-            background: radial-gradient(circle at 50% 42%, rgb(255 106 61 / 18%), transparent 55%), #08090c;
+            background: radial-gradient(circle at 50% var(--glow-y, 42%), rgb(255 106 61 / 16%), transparent 50%), #08090c;
         }
 
-        /* The app's own icon on a soft tile (1920 x 1080: 216 px; 2560 x 1600: 320 px). */
+        #idle::before,
+        #idle::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 130vmax;
+            height: 130vmax;
+            border-radius: 50%;
+        }
+
+        #idle::before {
+            top: -75vmax;
+            left: -55vmax;
+            background: radial-gradient(closest-side, rgb(38 96 255 / 22%), transparent);
+        }
+
+        #idle::after {
+            right: -60vmax;
+            bottom: -85vmax;
+            background: radial-gradient(closest-side, rgb(255 190 40 / 15%), transparent);
+        }
+
+        /* The app's icon is the page's heading: no wordmark beside it (owner, 2026-11-14), its alt text names it. */
+        #idle h1 {
+            position: relative;
+            isolation: isolate;
+            margin: 0 0 1.6vmin;
+            line-height: 0;
+        }
+
+        #idle p {
+            margin: 0;
+        }
+
+        /* On a soft tile, never larger than its picture (256 px and the padding). */
         #appIcon {
-            width: clamp(120px, 20vmin, 320px);
-            height: clamp(120px, 20vmin, 320px);
+            display: block;
+            width: clamp(120px, 22vmin, 336px);
+            height: clamp(120px, 22vmin, 336px);
             padding: clamp(16px, 2.6vmin, 40px);
-            box-sizing: border-box;
             border-radius: 22%;
-            background: rgb(255 255 255 / 8%);
-            box-shadow: 0 2vmin 6vmin rgb(0 0 0 / 50%);
+            background: linear-gradient(160deg, rgb(255 255 255 / 15%), rgb(255 255 255 / 5%));
+            box-shadow: 0 2vmin 6vmin rgb(0 0 0 / 50%), inset 0 0 0 1px rgb(255 255 255 / 10%);
             object-fit: contain;
+        }
+
+        /*
+         * Radio waves around the icon: only their upper arc, so no line runs through the text, and from 1.34 times its
+         * tile outwards, past the tile's corners: none shows under the icon (owner, 2026-12-24).
+         */
+        #idle h1::before,
+        #idle h1::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            border: 0.3vmin solid rgb(255 255 255 / 70%);
+            border-radius: 50%;
+            opacity: 0.16;
+            transform: scale(1.7);
+            mask-image: linear-gradient(#000 15%, transparent 50%);
+        }
+
+        #idle h1::after {
+            opacity: 0.08;
+            transform: scale(2.3);
+        }
+
+        #status {
+            font-size: clamp(30px, 5.4vmin, 86px);
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        #hint {
+            max-width: 76vw;
+
+            /* 28 px at 1080p and in proportion above it: read from the sofa. */
+            font-size: max(2.6vmin, 18px);
+            line-height: 1.35;
+            color: rgb(255 255 255 / 72%);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            #idle::before {
+                animation: drift 90s ease-in-out infinite alternate;
+            }
+
+            #idle::after {
+                animation: drift 120s ease-in-out infinite alternate-reverse;
+            }
+
+            #idle h1::before,
+            #idle h1::after {
+                animation: wave 9s linear infinite;
+            }
+
+            #idle h1::after {
+                animation-delay: -4.5s;
+            }
+
+            /* The icon and the text wander a little too, for the same screens: 1 % of the height in three minutes. */
+            #idle > * {
+                animation: wander 180s ease-in-out infinite alternate;
+            }
+        }
+
+        @keyframes drift {
+            from {
+                transform: translate(-6vmax, -3vmax);
+            }
+
+            to {
+                transform: translate(14vmax, 8vmax);
+            }
+        }
+
+        @keyframes wave {
+            0% {
+                opacity: 0;
+                transform: scale(1.34);
+            }
+
+            20% {
+                opacity: 0.3;
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(2.6);
+            }
+        }
+
+        @keyframes wander {
+            from {
+                transform: translate(-1vmin, -1vmin);
+            }
+
+            to {
+                transform: translate(1vmin, 1vmin);
+            }
         }
 
         /* The last station's stream failed: the status says so, in the accent colour. */
         body.failed #status {
             max-width: 70vw;
+            font-size: clamp(26px, 4vmin, 64px);
             color: var(--accent);
         }
 
-        #idle #hint {
-            /* 24 px at 1080p and in proportion above it (10-foot UI): 2.4 % of the height. */
-            font-size: max(2.4vh, 16px);
-            color: rgb(255 255 255 / 60%);
+        /* The status says what to do then. */
+        body.failed #hint {
+            display: none;
         }
 
         /*
@@ -336,6 +473,7 @@
          */
         body.touch {
             --system-bar: 30vh;
+            --glow-y: 29.4%;
             --cover: min(64vh, 48vw);
         }
 
@@ -343,9 +481,16 @@
             --cover: min(44vh, 48vw);
         }
 
-        body.touch main,
-        body.touch #idle {
+        body.touch main {
             bottom: var(--system-bar);
+        }
+
+        /*
+         * The bar leaves with the station: the idle screen goes down to the edge, or the last cover showed below it
+         * (Pixel Tablet, 2026-12-24). Only its content keeps above the bar's place.
+         */
+        body.touch #idle {
+            padding-bottom: var(--system-bar);
         }
 
         /* Less height above the bar: the logo and the song's text a size smaller, so a long song still fits. */
@@ -365,18 +510,6 @@
         body.touch #release,
         body.touch #yearLine {
             font-size: clamp(24px, 4vmin, 64px);
-        }
-
-        /* The app's icon is the page's heading: no wordmark beside it (owner, 2026-11-14), its alt text names it. */
-        #idle h1 {
-            margin: 0;
-            line-height: 0;
-        }
-
-        #idle p {
-            margin: 0;
-            font-size: clamp(24px, 3.4vmin, 44px);
-            color: var(--muted);
         }
 
         body.playing #idle,
@@ -437,7 +570,7 @@
     <section id="idle" aria-label="RoRadio">
         <h1><img id="appIcon" src="icon.png" alt="RoRadio"></h1>
         <p id="status">Ready to play</p>
-        <p id="hint">Romanian radio, live</p>
+        <p id="hint">Pick a station in RoRadio on your phone, tablet or computer</p>
     </section>
     <main>
         <img id="cover" alt="">

@@ -27,7 +27,7 @@
 
 <body>
   <h1>RoRadio privacy policy</h1>
-  <p class="updated">Last updated 20 December 2026. Applies to RoRadio for Windows desktop, the older Windows 10
+  <p class="updated">Last updated 24 December 2026. Applies to RoRadio for Windows desktop, the older Windows 10
     app and Xbox in the Microsoft Store, RoRadio for Android phones, tablets, TV, Android Auto, cars with
     Android Automotive OS and Wear OS watches on Google Play, and RoRadio for Linux. The sections below apply
     when your app offers the feature.</p>
@@ -56,8 +56,11 @@
   </ul>
 
   <h2>Diagnostics (on by default)</h2>
-  <p>To find crashes and stations that stopped working, RoRadio sends technical reports to
-    <strong>Sentry</strong> (Functional Software, Inc., trading as Sentry), which processes them on RoRadio's behalf.
+  <p>To find crashes and stations that stopped working, RoRadio sends technical reports to a
+    company that processes them on RoRadio's behalf. From RoRadio 2.7.1, and from 1.8.1 on Xbox and in the older
+    Windows app, this is <strong>Better Stack</strong> (Better Stack, Inc., a company in the United States), which
+    keeps RoRadio's reports in its European data region. Earlier versions still in use send theirs to
+    <strong>Sentry</strong> (Functional Software, Inc., trading as Sentry). The diagnostics setting covers both.
     Transmission is over HTTPS. Reports can include the following.</p>
   <table>
     <thead>
@@ -73,7 +76,8 @@
           installations run without a crash</td>
       </tr>
       <tr>
-        <td>App version, processor type, operating system and its version, device type and model</td>
+        <td>App version, processor type, operating system and its version, device type and model,
+          memory and screen size</td>
         <td>To know which release and which systems a fault affects</td>
       </tr>
       <tr>
@@ -87,7 +91,8 @@
       </tr>
       <tr>
         <td>Pages opened, use of favourites, search, language, playback controls, timer, buffer and rewind settings,
-          and which kind of car or media app connected</td>
+          app colour, volume, how many favourites and added stations you have, whether sync is on, and which kind of
+          car or media app connected</td>
         <td>To decide what to improve and what to retire</td>
       </tr>
       <tr>
@@ -102,8 +107,9 @@
     </tbody>
   </table>
   <p>The installation identifier can single out a device, so we treat it as personal data. The lawful basis is
-    our legitimate interest in a working, secure app. Like any service receiving a connection, Sentry sees
-    your IP address.</p>
+    our legitimate interest in a working, secure app. Like any service receiving a connection, the
+    company that receives a report sees your IP address. The reports of these versions carry an empty address, so
+    Better Stack keeps none with them. RoRadio does not use your address to find out who or where you are.</p>
   <p class="note"><strong>To stop new reports</strong>, turn off Settings &rsaquo; <em>Send anonymous
       diagnostics</em> on Windows, Xbox, Linux, Android phones, tablets and TV. Android Auto uses the phone's
     setting. The separate apps for Wear OS and cars with Android Automotive OS have no diagnostics switch.
@@ -119,9 +125,9 @@
   <p>Even with that option off, some reports about slow or failed song information can include the stream
     address, and media control errors on Windows and Xbox can include the station name. Turn off diagnostics
     before playing private streams to avoid these reports.</p>
-  <p>On Wear OS, playback reports can include the identifier and name even for your own stations. Where an error
-    message contains a stream address, RoRadio removes credentials and the part after the question mark before
-    sending it.</p>
+  <p>On Wear OS, playback reports from RoRadio 2.7.0 can include the identifier and name even for your own stations.
+    From 2.7.1 they only say that the station is one of yours. Where an error message contains a stream address,
+    RoRadio removes credentials and the part after the question mark before sending it.</p>
 
   <h2>Station and song backup files</h2>
   <p>Both Windows apps, Linux, Android phones and tablets offer <em>Import stations and songs</em> and
@@ -157,11 +163,14 @@
   <p>In every app, RoRadio can ask its service what is playing on a supported station. It can send the artist,
     title and, where used, language to look up artwork, album, year and Wikipedia information. This works
     without signing in and with song history off. These requests carry no diagnostics identifier. The service
-    uses your IP address to limit requests.</p>
+    uses your IP address to limit requests. It runs on the servers of <strong>Cloudflare</strong> (Cloudflare, Inc.,
+    a company in the United States), which processes the requests on RoRadio's behalf and sees your IP address.</p>
   <p>RoRadio keeps copies of results on your device and on its service to avoid repeated requests.
-    The service can ask Apple, Deezer, Wikipedia, Wikidata and Google Programmable Search for results.
-    Your device downloads images from their hosts. Opening an article gives its address to your browser.
-    On Wear OS you can open it on the paired phone.</p>
+    The service can ask Apple, Deezer, Wikipedia, Wikidata and, until 31 December 2026, Google Programmable Search
+    for results.
+    While you are signed in, RoRadio can also send the image address it found for a song or an artist to the service,
+    which shares it with other listeners without saying who sent it. Your device downloads images from their hosts.
+    Opening an article gives its address to your browser. On Wear OS you can open it on the paired phone.</p>
 
   <h2>Recent and saved songs</h2>
   <p>Song history starts on in every app that offers it. RoRadio keeps up to 200 recent plays and 500 songs
@@ -216,7 +225,7 @@
     <em>Keep for rewinding</em> to <em>Off</em>, or close the app. On start-up, RoRadio also removes any
     leftover temporary rewind folder left by a previous crash.</p>
 
-  <h2>Cloud sync (off until you sign in)</h2>
+  <h2 id="cloud-sync">Cloud sync (off until you sign in)</h2>
   <p>Windows desktop, Linux and Android support <strong>Microsoft</strong> and <strong>Google</strong> sign-in.
     Xbox and the older Windows app use Microsoft. Android Auto uses your phone's account. In a car with Android
     Automotive OS, sign in by QR code while parked. Wear OS can use your paired phone's Microsoft or Google
@@ -226,15 +235,30 @@
     addresses, list order, last station, settings such as language and colour, and up to 500 saved songs (song
     identifier, title, artist, station name and identifier, save time and optional artwork hash, plus up to 2,000
     removed song identifiers; no cover images, artwork links, station addresses or recent songs) to its sync
-    service over HTTPS. The service checks an identity token from your sign-in provider. This can include your
-    name or e-mail address. It stores the library, settings and saved songs in MongoDB Atlas under a one-way
+    service over HTTPS. The service runs at Cloudflare, like the song lookup above, so Cloudflare handles this data
+    on its way and sees your IP address. The service checks an identity token from your sign-in provider. This can
+    include your name or e-mail address. It stores the library, settings and saved songs in MongoDB Atlas under a one-way
     hash of your account identifier. The sync record leaves out your account name, e-mail and sign-in tokens.
     Google and Microsoft records are separate. RoRadio can keep your name and picture on the device to show in
     Settings.</p>
   <p>Turn off sync or sign out to stop cloud updates; signing out leaves your synced library and saved songs in
-    your account. To delete everything stored in Atlas for your account (settings, favourites, personal stations
-    and saved songs), choose Settings &rsaquo; <em>Delete cloud data</em> while signed in (your local recent song
-    history stays on your device), or write to the contact address below.</p>
+    your account.</p>
+
+  <h2 id="delete-cloud-data">Delete your RoRadio account and its data</h2>
+  <p>RoRadio, published by 77bits, has no account of its own. Signing in with Microsoft or Google creates the synced
+    library described above, and you can delete it in two ways:</p>
+  <ul>
+    <li><strong>In the app:</strong> while signed in, choose Settings &rsaquo; <em>Delete cloud data</em> and
+      confirm.</li>
+    <li><strong>Without the app:</strong> write to <a
+        href="mailto:alexandrescu.sergiu@gmail.com">alexandrescu.sergiu@gmail.com</a> and ask us to delete your RoRadio
+      data. Say whether you signed in with Microsoft or Google. We may need you to show that the account is yours,
+      because the library is stored under a hash and not under your name or e-mail address.</li>
+  </ul>
+  <p>Both delete the settings, favourites, personal stations and saved songs stored in Atlas for that account. Songs,
+    stations and recent plays on your devices stay there until you remove them or uninstall RoRadio. Diagnostics are not
+    linked to your account and expire as described under <a href="#retention">Retention and your rights</a>. Your
+    Microsoft or Google account itself is not changed.</p>
 
   <h2>Paired phones and Wear OS watches</h2>
   <p>Even without cloud sign-in, RoRadio on your Android phone and paired watch can exchange favourites,
@@ -298,8 +322,7 @@
   <h2>Storage on your device</h2>
   <p>RoRadio keeps your library, last station and settings in app storage. Older Windows systems may also
     keep some of this data in your roaming profile. The Windows desktop app saves the mini player's size,
-    position and pin setting locally. Xbox remembers your dimming preference. On Xbox and older Windows,
-    the quick list of up to five recent stations and the sleep timer last only for the current session.</p>
+    position and pin setting locally. On Xbox and older Windows, the quick list of up to five recent stations and the sleep timer last only for the current session.</p>
   <p>On Android phones, tablets, TV and cars that support app languages, RoRadio and Android Settings share
     your language choice. The Windows desktop app can check for updates with the Microsoft Store and report
     the outcome in diagnostics.</p>
@@ -320,10 +343,11 @@
   <h2>Children</h2>
   <p>RoRadio is a general-audience app and does not knowingly collect data from children.</p>
 
-  <h2>Retention and your rights</h2>
-  <p>Diagnostics are kept for as long as Sentry's plan retains them (a matter of weeks to months) and then deleted
-    automatically. Turning off diagnostics where available stops new reports on that device. Existing reports
-    expire on the same schedule. Cloud sync data stays in MongoDB Atlas until you delete it via Settings &rsaquo;
+  <h2 id="retention">Retention and your rights</h2>
+  <p>Better Stack keeps diagnostics for 90 days. Sentry keeps those of earlier versions for as long as its plan
+    retains them (a matter of weeks to months). Both then delete them automatically. Turning off diagnostics where
+    available stops new reports on that device. Existing reports expire on the same schedule. Cloud sync data
+    stays in MongoDB Atlas until you delete it via Settings &rsaquo;
     <em>Delete cloud data</em> or ask us to delete it. You may object or ask for access, deletion or restriction
     by writing to the contact address below. We cannot always tell your reports from other people's. With the
     app version and roughly when you used it, we will look. Where we cannot isolate your reports we can delete
@@ -334,7 +358,9 @@
     collected will be announced in the release notes of the version that introduces it.</p>
 
   <h2>Contact</h2>
-  <p>RoRadio is published by <strong>77bits</strong>. For privacy enquiries, write to <a
+  <p>RoRadio is published by <strong>77bits</strong>, which decides how and why the data on this page is used (the
+    controller). Better Stack, Sentry, Cloudflare and MongoDB process data on its behalf. They are companies in the
+    United States, so data can be handled outside the European Economic Area. For privacy enquiries, write to <a
       href="mailto:alexandrescu.sergiu@gmail.com">alexandrescu.sergiu@gmail.com</a>.</p>
 </body>
 

@@ -41,7 +41,9 @@ function Add-StationBlock([string]$Text, [string]$Block, [string]$AfterGuid, [st
     if (-not $list.Success) { return $null }
     $space = $list.Groups['space'].Value
     $end = $list.Index + $list.Length
-    $Text.Substring(0, $end) + $Block + ",$space" + $Text.Substring($end)
+    # The comma joins it to the station that follows; an empty category has none (CodeRabbit, #44).
+    $joint = (",$space", $space)[[int]$Text.Substring($end).StartsWith(']')]
+    $Text.Substring(0, $end) + $Block + $joint + $Text.Substring($end)
 }
 
 # Throws unless $Text is the list of $Before (Read-StationList's stations) with only the urls of $Fixed

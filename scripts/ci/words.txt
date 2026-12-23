@@ -1,6 +1,7 @@
 aacp
 rrggbb
 wordmark
+domutils
 Alexandrescu
 keepdims
 rint
@@ -56,6 +57,7 @@ kolozsvari
 Kolozsvári
 LANCZOS
 LASTEXITCODE
+licence
 listenurl
 liveradious
 logcat

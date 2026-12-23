@@ -113,7 +113,8 @@ function appData(customData) {
         return none;
     }
 
-    if (customData.startsWith('{')) {
+    // JSON may start with white space; the caption of an older app stays as it was sent (CodeRabbit, #33).
+    if (customData.trimStart().startsWith('{')) {
         try {
             const data = JSON.parse(customData);
             return {

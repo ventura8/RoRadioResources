@@ -31,5 +31,6 @@ function Invoke-WithRetry([scriptblock]$Action, [int]$Attempts = 3, [double]$Bas
 function Write-FileAtomic([string]$Path, [string]$Text, [bool]$Bom = $false) {
     $temporary = "$Path.$PID.tmp"
     [IO.File]::WriteAllText($temporary, $Text, [Text.UTF8Encoding]::new($Bom))
-    Move-Item -LiteralPath $temporary -Destination $Path -Force -WhatIf:$false
+    # One call that replaces the file: Move-Item -Force may delete the old one first (CodeRabbit, #44).
+    [IO.File]::Move($temporary, $Path, $true)
 }

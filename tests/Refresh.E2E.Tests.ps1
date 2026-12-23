@@ -508,7 +508,7 @@ Describe 'Publishing the refresh (Publish-Refresh.ps1: the release note, the pul
     }
 
     AfterEach {
-        foreach ($name in 'FAKE_GH_LOG', 'FAKE_GH_PR_STATE', 'FAKE_GH_ISSUES', 'FAKE_GH_API_EXIT', 'FAKE_GH_FAIL', 'FAKE_GH_CHECKS', 'FAKE_GH_AUTH_EXIT', 'FAKE_GH_FLAKY') { Set-Item "env:$name" $null }
+        foreach ($name in 'FAKE_GH_LOG', 'FAKE_GH_PR_STATE', 'FAKE_GH_ISSUES', 'FAKE_GH_API_EXIT', 'FAKE_GH_FAIL', 'FAKE_GH_CHECKS', 'FAKE_GH_AUTH_EXIT', 'FAKE_GH_FLAKY', 'FAKE_GH_AUTO_MERGE', 'FAKE_GH_NO_CHECKS') { Set-Item "env:$name" $null }
     }
 
     It 'commits the list, the logos and the note, pushes, opens the pull request, merges it and asks Pages to rebuild' {
@@ -546,12 +546,33 @@ Describe 'Publishing the refresh (Publish-Refresh.ps1: the release note, the pul
         $checkout = Initialize-Checkout 'large'
         $env:FAKE_GH_ISSUES = '[{"number": 41, "title": "Stations the weekly refresh could not fix"}, {"number": 3, "title": "Other"}]'
         $env:FAKE_GH_PR_STATE = 'OPEN'
+        $env:FAKE_GH_AUTO_MERGE = 'true'
         $log = Invoke-Publish $checkout @{ UrlCount = 16; LogoCount = 0; Merge = $true }
         $log | Should -Contain ('issue edit 41 --body-file ' + (Join-Path $checkout.Temp 'refresh-issue.md') + $repo)
         ($log | Where-Object { $_ -like 'pr edit automation/station-refresh *' }) | Should -Not -BeNullOrEmpty
         $log | Should -Contain "pr merge automation/station-refresh --disable-auto$repo" -Because 'an earlier run may have turned auto-merge on'
         ($log | Where-Object { $_ -like 'pr comment automation/station-refresh --body 16 urls and 0 logos changed*' }) | Should -Not -BeNullOrEmpty
         $log | Should -Not -Contain "pr merge automation/station-refresh --squash --delete-branch$repo"
+    }
+
+    It 'pushes nothing when auto-merge cannot be turned off first: the pull request could merge by itself' {
+        $checkout = Initialize-Checkout 'auto-stuck'
+        $env:FAKE_GH_PR_STATE = 'OPEN'
+        $env:FAKE_GH_AUTO_MERGE = 'true'
+        $env:FAKE_GH_FAIL = 'pr merge'
+        { Invoke-Publish $checkout @{ UrlCount = 16; LogoCount = 0; Merge = $true } 3>$null } | Should -Throw '*fake-gh.ps1 pr merge failed*'
+        git --git-dir $checkout.Remote branch --list automation/station-refresh | Should -BeNullOrEmpty -Because 'the push comes after it'
+    }
+
+    It 'goes on when the open pull request has no checks (a push with the workflow''s token starts no CI), and stops on any other error' {
+        $checkout = Initialize-Checkout 'no-checks'
+        $env:FAKE_GH_PR_STATE = 'OPEN'
+        $env:FAKE_GH_NO_CHECKS = "no checks reported on the 'automation/station-refresh' branch"
+        $log = Invoke-Publish $checkout @{ UrlCount = 1; LogoCount = 0 }
+        ($log | Where-Object { $_ -like 'pr edit automation/station-refresh *' }) | Should -Not -BeNullOrEmpty
+        $log | Should -Not -Contain "pr merge automation/station-refresh --disable-auto$repo" -Because 'auto-merge was off'
+        $env:FAKE_GH_NO_CHECKS = 'HTTP 502'
+        { Invoke-Publish $checkout @{ UrlCount = 1; LogoCount = 0 } 3>$null } | Should -Throw 'gh pr checks failed (exit 1).'
     }
 
     It 'turns on auto-merge instead of merging, so that master''s required checks decide' {

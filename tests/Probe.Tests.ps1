@@ -83,6 +83,18 @@ Describe 'Stream verdicts' {
         (Get-Verdict "$base/silent").Verdict | Should -Be 'dead'
     }
 
+    It 'survives a curl that prints nothing at all (seen on a busy machine): dead, to be tried again' {
+        function Invoke-SilentCurl { }
+        $curl = $script:Curl
+        $script:Curl = 'Invoke-SilentCurl'
+        try {
+            (Get-Verdict "$base/audio").Verdict | Should -Be 'dead'
+        } finally {
+            $script:Curl = $curl
+        }
+        (Get-Verdict "$base/audio").Verdict | Should -Be 'alive'
+    }
+
     It 'never requests a private address: it counts as dead' {
         (Get-Verdict 'http://10.0.0.1/stream').Verdict | Should -Be 'dead'
     }
