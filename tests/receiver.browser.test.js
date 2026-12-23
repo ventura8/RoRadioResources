@@ -580,6 +580,21 @@ test('the receiver page in Chrome with the real Cast framework', { timeout: 3000
         assert.equal(icon.shown, true);
     });
 
+    await t.test('the idle screen\'s radio waves stay outside the icon\'s tile, at every moment', async () => {
+        // The tile's corners reach 0.62 of its width from its middle: a wave (a circle as wide as the tile) clears them
+        // from 1.24 times its size, plus its own line.
+        const smallest = await evaluate(`(() => {
+            const heading = document.querySelector('#idle h1');
+            const scale = (transform) => Number(/scale\\(([\\d.]+)\\)/.exec(transform)[1]);
+            const moving = heading.getAnimations({ subtree: true }).filter((a) => a.animationName === 'wave');
+            const still = ['::before', '::after'].map((part) => new DOMMatrix(getComputedStyle(heading, part).transform).a);
+            const steps = moving.flatMap((a) => a.effect.getKeyframes()).map((k) => k.transform).filter((v) => v && v !== 'none');
+            return { waves: moving.length, scale: Math.min(...still, ...steps.map(scale)) };
+        })()`);
+        assert.equal(smallest.waves, 2);
+        assert.ok(smallest.scale >= 1.3, `a wave starts at ${smallest.scale} times the tile`);
+    });
+
     await t.test('live radio: starts without SEEK, keeps pause and the volume, and no step declares SEEK', async () => {
         const C = await evaluate('(({ SEEK, PAUSE, STREAM_VOLUME, STREAM_MUTE, QUEUE_NEXT, QUEUE_PREV }) => ({ SEEK, PAUSE, STREAM_VOLUME, STREAM_MUTE, QUEUE_NEXT, QUEUE_PREV }))(cast.framework.messages.Command)');
         const record = await evaluate('window.probe');
@@ -630,6 +645,30 @@ test('the receiver page in Chrome with the real Cast framework', { timeout: 3000
         }
 
         assert.equal(await evaluate('document.querySelectorAll("button").length'), 0);
+        await evaluate('document.body.classList.remove("touch")');
+    });
+
+    await t.test('on a touch display the idle screen covers the last cover to the bottom edge, its text above the bar', async () => {
+        const m = media(origin, { title: 'Song', artist: 'Artist', cover: 'cover', logo: 'logo', customData: '' });
+        await evaluate('document.body.classList.add("touch")');
+        await evaluate(intercept('LOAD', loadRequest(m)));
+        await settle(session, (s) => s.backdrop !== '', 'the backdrop');
+        await evaluate('window.events[cast.framework.events.EventType.MEDIA_FINISHED]({})');
+        // The media bar leaves with the station: a strip of the last cover stayed under the idle screen (2026-12-24).
+        const idle = await evaluate(`(() => {
+            const element = document.getElementById('idle');
+            const r = element.getBoundingClientRect();
+            return {
+                box: [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round),
+                colour: getComputedStyle(element).backgroundColor,
+                onTop: [0.5, 0.75, 0.99].map((y) => document.elementFromPoint(innerWidth * 0.1, innerHeight * y).id),
+                text: document.getElementById('hint').getBoundingClientRect().bottom / innerHeight,
+            };
+        })()`);
+        assert.deepEqual(idle.box, [0, 0, 0, 0]);
+        assert.match(idle.colour, /^rgb\(/, 'opaque');
+        assert.deepEqual(idle.onTop, ['idle', 'idle', 'idle']);
+        assert.ok(idle.text <= 0.72, `the text ends at ${(idle.text * 100).toFixed(1)} % of the height`);
         await evaluate('document.body.classList.remove("touch")');
     });
 
