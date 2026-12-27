@@ -3,8 +3,8 @@
 # Sentry: every failure and unhandled exception is sent to the project roradioresources-updater (organization 77bits)
 # as an event through the envelope API, with the run, the stage, the station and the source as tags and the run's
 # steps as breadcrumbs. The DSN comes from the SENTRY_DSN secret; without one nothing is sent. No secret ever leaves:
-# tokens in the text (a push url's x-access-token, the values of GH_TOKEN, REFRESH_TOKEN, SENTRY_DSN) are replaced
-# before the event is built.
+# tokens in the text (a push url's x-access-token, the values of GH_TOKEN, REFRESH_TOKEN, FALLBACK_TOKEN, SENTRY_DSN)
+# are replaced before the event is built.
 #
 # Metrics: one JSON line per run (metrics/runs.jsonl on the refresh-data branch): stations probed, failing, fixed,
 # unresolved, retired and restored; per source the queries, hits, candidates and milliseconds; each stage's seconds;
@@ -16,10 +16,11 @@ $script:SentryTags = @{}
 # The strong sources in their default order; Get-SourceRanking reorders them by how often each found the fix.
 $script:DefaultSourceOrder = @('myradioonline', 'radio-browser', 'same-server')
 
-# Text with every secret this run knows replaced.
+# Text with every secret this run knows replaced. REFRESH_TOKEN also keeps the token Invoke-Refresh.ps1 gave up for
+# FALLBACK_TOKEN: a later error can still quote it.
 function Protect-Text([string]$Text) {
     $clean = $Text -replace 'x-access-token:[^@\s]+@', 'x-access-token:[redacted]@'
-    foreach ($secret in @($env:GH_TOKEN, $env:REFRESH_TOKEN, $env:SENTRY_DSN) | Where-Object { $_ -and $_.Length -ge 8 }) {
+    foreach ($secret in @($env:GH_TOKEN, $env:REFRESH_TOKEN, $env:FALLBACK_TOKEN, $env:SENTRY_DSN) | Where-Object { $_ -and $_.Length -ge 8 }) {
         $clean = $clean.Replace($secret, '[redacted]')
     }
     $clean

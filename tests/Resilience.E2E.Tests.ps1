@@ -359,6 +359,15 @@ Describe 'Libraries: catalogue edits, retries, Sentry, metrics' {
         }
     }
 
+    It 'keeps the workflow''s own token out too' {
+        $env:FALLBACK_TOKEN = 'fallback-of-the-test'
+        try {
+            Protect-Text 'gh said fallback-of-the-test' | Should -Be 'gh said [redacted]'
+        } finally {
+            $env:FALLBACK_TOKEN = $null
+        }
+    }
+
     It 'sends an event with tags, breadcrumbs and the exception to Sentry, and nothing without a DSN' {
         Remove-Item $sentryLog -ErrorAction SilentlyContinue
         for ($i = 0; $i -lt 105; $i++) { Add-Breadcrumb 'test' "step $i" }
@@ -443,7 +452,7 @@ Describe 'The whole run (Invoke-Refresh.ps1) and its data branch' {
     }
 
     AfterEach {
-        foreach ($name in 'FAKE_GH_LOG', 'FAKE_GH_PR_STATE', 'FAKE_GH_RUNS', 'FAKE_GH_AUTH_EXIT', 'FAKE_GH_BAD_TOKEN', 'FALLBACK_TOKEN', 'SENTRY_DSN', 'GH_TOKEN') { Set-Item "env:$name" $null }
+        foreach ($name in 'FAKE_GH_LOG', 'FAKE_GH_PR_STATE', 'FAKE_GH_RUNS', 'FAKE_GH_AUTH_EXIT', 'FAKE_GH_BAD_TOKEN', 'FALLBACK_TOKEN', 'REFRESH_TOKEN', 'SENTRY_DSN', 'GH_TOKEN') { Set-Item "env:$name" $null }
     }
 
     It 'runs from start to end: fixes through a source that failed once, publishes, and saves its data on the refresh-data branch' {
@@ -492,6 +501,7 @@ Describe 'The whole run (Invoke-Refresh.ps1) and its data branch' {
         $env:SENTRY_DSN = $dsn
         Invoke-Run 'fallback'
         $env:GH_TOKEN | Should -Be 'workflow-token-value'
+        Protect-Text 'later: expired-refresh-token, workflow-token-value' | Should -Be 'later: [redacted], [redacted]' -Because 'an error after the switch can quote either token'
         $sent = Get-Content $sentryLog -Raw
         $sent | Should -Match 'fell back to GITHUB_TOKEN'
         $sent | Should -Not -Match 'expired-refresh-token' -Because 'no secret leaves'

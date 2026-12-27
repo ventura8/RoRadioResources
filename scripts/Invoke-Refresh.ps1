@@ -229,6 +229,8 @@ function Invoke-PublishStage {
             }
             # REFRESH_TOKEN expired: the workflow's own token still publishes, but its pull request starts no CI, so
             # an auto-merge waits for a human. Sentry and the warning say so.
+            # The old token stays known to Protect-Text, which removes it from every later report.
+            $env:REFRESH_TOKEN = $env:GH_TOKEN
             $env:GH_TOKEN = $env:FALLBACK_TOKEN
             $null = Send-SentryEvent -Level 'warning' -Message 'REFRESH_TOKEN cannot read the repository (expired?): the refresh fell back to GITHUB_TOKEN, and its pull request starts no CI.' -Tags @{ stage = 'token' }
             Write-Warning 'REFRESH_TOKEN cannot read the repository: using the workflow token; set REFRESH_TOKEN again.'
