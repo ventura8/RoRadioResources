@@ -119,7 +119,9 @@ function Get-StreamVerdict([object]$Station, [int]$TimeoutSeconds) {
         $checked = $base
     }
 
-    $isAudio = $reached -and ($probe.ContentType -match '^(audio/|application/(octet-stream|ogg|x-mpegurl|vnd\.apple\.mpegurl))|mpegurl|aac|mpeg' -or
+    # video/mp2t is the usual type of an HLS segment, also when it carries sound only: without it a playing station
+    # was called no-audio.
+    $isAudio = $reached -and ($probe.ContentType -match '^(audio/|application/(octet-stream|ogg|x-mpegurl|vnd\.apple\.mpegurl))|mpegurl|aac|mpeg|mp2t' -or
                ($probe.ContentType -eq '' -and $probe.Bytes -gt 0))
     $verdict = 'alive'
     if (-not $isAudio) { $verdict = 'no-audio' }
