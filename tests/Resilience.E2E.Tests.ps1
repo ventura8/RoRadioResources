@@ -359,6 +359,15 @@ Describe 'Libraries: catalogue edits, retries, Sentry, metrics' {
         }
     }
 
+    It 'keeps the workflow''s own token out too' {
+        $env:FALLBACK_TOKEN = 'fallback-of-the-test'
+        try {
+            Protect-Text 'gh said fallback-of-the-test' | Should -Be 'gh said [redacted]'
+        } finally {
+            $env:FALLBACK_TOKEN = $null
+        }
+    }
+
     It 'sends an event with tags, breadcrumbs and the exception to Sentry, and nothing without a DSN' {
         Remove-Item $sentryLog -ErrorAction SilentlyContinue
         for ($i = 0; $i -lt 105; $i++) { Add-Breadcrumb 'test' "step $i" }
@@ -443,7 +452,7 @@ Describe 'The whole run (Invoke-Refresh.ps1) and its data branch' {
     }
 
     AfterEach {
-        foreach ($name in 'FAKE_GH_LOG', 'FAKE_GH_PR_STATE', 'FAKE_GH_RUNS', 'FAKE_GH_AUTH_EXIT', 'FAKE_GH_BAD_TOKEN', 'FALLBACK_TOKEN', 'SENTRY_DSN', 'GH_TOKEN') { Set-Item "env:$name" $null }
+        foreach ($name in 'FAKE_GH_LOG', 'FAKE_GH_PR_STATE', 'FAKE_GH_RUNS', 'FAKE_GH_AUTH_EXIT', 'FAKE_GH_BAD_TOKEN', 'FALLBACK_TOKEN', 'REFRESH_TOKEN', 'SENTRY_DSN', 'GH_TOKEN') { Set-Item "env:$name" $null }
     }
 
     It 'runs from start to end: fixes through a source that failed once, publishes, and saves its data on the refresh-data branch' {
@@ -484,6 +493,25 @@ Describe 'The whole run (Invoke-Refresh.ps1) and its data branch' {
         Test-Path (Join-Path $work 'dry/gh.log') | Should -BeFalse -Because 'a dry run publishes nothing'
     }
 
+    It 'names every station it could not fix in the run''s log, as a warning that cannot start another command' {
+        # Regression: the run of 2026-12-21 was green with eight unresolved stations, and its log named none of them.
+        $list = Join-Path $work 'outcome.json'
+        $null = Write-CategoryList $list ([ordered]@{
+            Test = @(@{ Title = 'Radio Alive'; Url = "$base/stream/alive" }, @{ Title = "Radio 100%`n::error::Lost"; Url = "$dead/lost" })
+        })
+        $folder = Join-Path $work 'outcome'
+        New-Item -ItemType Directory -Path $folder | Out-Null
+        $all = $runArguments.Clone()
+        $all.WorkFolder = $folder
+        $all.DryRun = $true
+        $all.SearchArguments = $search + @{ Catalog = $list }
+        $all.LifecycleArguments = @{ Catalog = $list; RetiredPath = (Join-Path $folder 'RetiredStations.json'); MassFailureRatio = 1 }
+        $log = @(& (Join-Path $scripts 'Invoke-Refresh.ps1') @all 6>&1 3>$null | ForEach-Object { "$_" })
+        $log | Should -Contain 'Probed 2; failing 1; fixed 0; needs review 0; unresolved 1.'
+        $log | Should -Contain "::warning title=Station not fixed::Radio 100%25%0A::error::Lost: unresolved, dead, $dead/lost"
+        @($log | Where-Object { $_ -like '::warning*Radio Alive*' }) | Should -BeNullOrEmpty
+    }
+
     It 'falls back to the workflow token when REFRESH_TOKEN has expired, and tells Sentry' {
         Remove-Item $sentryLog -ErrorAction SilentlyContinue
         $env:GH_TOKEN = 'expired-refresh-token'
@@ -492,6 +520,7 @@ Describe 'The whole run (Invoke-Refresh.ps1) and its data branch' {
         $env:SENTRY_DSN = $dsn
         Invoke-Run 'fallback'
         $env:GH_TOKEN | Should -Be 'workflow-token-value'
+        Protect-Text 'later: expired-refresh-token, workflow-token-value' | Should -Be 'later: [redacted], [redacted]' -Because 'an error after the switch can quote either token'
         $sent = Get-Content $sentryLog -Raw
         $sent | Should -Match 'fell back to GITHUB_TOKEN'
         $sent | Should -Not -Match 'expired-refresh-token' -Because 'no secret leaves'
@@ -617,5 +646,14 @@ Describe 'The weekly workflow installs what its test stage needs' {
             $ci | Should -Match ([regex]::Escape($install)) -Because 'CI is the reference for the test stage'
             $refresh | Should -Match ([regex]::Escape($install)) -Because 'the refresh runs the same tests'
         }
+    }
+
+    It 'shows the report also when the search part failed after writing it' {
+        # Regression: the report was added to the summary by the search step's last line, which a failed test skipped.
+        $refresh = Get-Content -Raw (Join-Path (Split-Path $PSScriptRoot -Parent) '.github/workflows/refresh-stations.yml')
+        $step = [regex]::Match($refresh, '(?s)- name: Show the report in the run''s summary.*?(?=\n      - name:)').Value
+        $step | Should -Match 'if: always\(\) && steps\.due\.outputs\.due == ''true'''
+        $step | Should -Match 'urls\.md'
+        $step | Should -Match 'GITHUB_STEP_SUMMARY'
     }
 }

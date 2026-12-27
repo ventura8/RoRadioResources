@@ -186,6 +186,7 @@ function Invoke-SearchStage {
     foreach ($item in $script:lifecycle.Failing) { $metrics.FailingDays[$item.Title] = $item.Days }
 
     $metrics.Rechecked = $script:lifecycle.Rechecked.Count
+    Write-SearchOutcome $found @(Get-Content $urlResults -Raw -Encoding utf8 | ConvertFrom-Json)
 
     if ($DryRun) {
         Write-Information (Get-Content $urlReport -Raw -Encoding utf8) -InformationAction Continue
@@ -193,6 +194,18 @@ function Invoke-SearchStage {
     }
     Measure-Stage 'tests' { & $TestScript -Python $Python }
     Save-RunFile
+}
+
+# What the search found, in the run's own log. A run with stations it could not fix is green on purpose (they are
+# work for a human, not a failure), and until 2026-12-27 its log did not mention them: each one is now a warning on
+# the run's page. The titles and urls are data: %, CR and LF are escaped, so none can start a workflow command.
+function Write-SearchOutcome([object]$Found, [object[]]$Results) {
+    Write-Information "Probed $($Found.Probed); failing $($Found.Failing); fixed $($Found.Fixed); needs review $($Found.Suggested); unresolved $($Found.Unresolved)." -InformationAction Continue
+    foreach ($station in @($Results | Where-Object { $_ -and -not $_.NewUrl })) {
+        $state = ('unresolved', 'needs review')[[int][bool]$station.Suggested]
+        $text = "$($station.Title): $state, $($station.OldVerdict), $($station.OldUrl)"
+        Write-Information "::warning title=Station not fixed::$($text.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A'))" -InformationAction Continue
+    }
 }
 
 # The search part's record for the publish part (another process, and on GitHub another step): its numbers, its
@@ -229,6 +242,8 @@ function Invoke-PublishStage {
             }
             # REFRESH_TOKEN expired: the workflow's own token still publishes, but its pull request starts no CI, so
             # an auto-merge waits for a human. Sentry and the warning say so.
+            # The old token stays known to Protect-Text, which removes it from every later report.
+            $env:REFRESH_TOKEN = $env:GH_TOKEN
             $env:GH_TOKEN = $env:FALLBACK_TOKEN
             $null = Send-SentryEvent -Level 'warning' -Message 'REFRESH_TOKEN cannot read the repository (expired?): the refresh fell back to GITHUB_TOKEN, and its pull request starts no CI.' -Tags @{ stage = 'token' }
             Write-Warning 'REFRESH_TOKEN cannot read the repository: using the workflow token; set REFRESH_TOKEN again.'

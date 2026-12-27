@@ -98,7 +98,16 @@ jobs:
         run: |
           ./scripts/Invoke-Refresh.ps1 -Stage Search -ReplaceOnlyDead -Logos:($env:LOGOS -eq 'true') `
             -DryRun:($env:DRY_RUN -eq 'true') -Python python -RunUrl $env:RUN_URL
-          Get-Content "$env:RUNNER_TEMP/urls.md" | Add-Content $env:GITHUB_STEP_SUMMARY
+
+      - name: Show the report in the run's summary
+        # Also when the search part failed after the report was written (its tests, for one): the stations it could
+        # not fix are then not published anywhere else.
+        if: always() && steps.due.outputs.due == 'true'
+        shell: pwsh
+        run: |
+          $report = "$env:RUNNER_TEMP/urls.md"
+          if (Test-Path $report) { Get-Content $report | Add-Content $env:GITHUB_STEP_SUMMARY }
+          else { 'The search stopped before it wrote its report.' | Add-Content $env:GITHUB_STEP_SUMMARY }
 
       - name: Publish (the note, the pull request, the issue, the data)
         # Also after a failed or cancelled search: then it publishes nothing and only saves the run's record (a

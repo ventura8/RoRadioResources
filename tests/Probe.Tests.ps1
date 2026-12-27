@@ -26,6 +26,8 @@ BeforeAll {
         @{ path = '/hls/master.m3u8'; type = $hls; body = (Join-Line "`n" '#EXTM3U' '#EXT-X-STREAM-INF:BANDWIDTH=64000' 'variant.m3u8' '') }
         @{ path = '/hls/variant.m3u8'; type = $hls; body = (Join-Line "`n" '#EXTM3U' '#EXTINF:10,' 'segment.aac' '') }
         @{ path = '/hls/segment.aac'; type = 'audio/aac'; audio = 4096 }
+        @{ path = '/hls/transport.m3u8'; type = $hls; body = (Join-Line "`n" '#EXTM3U' '#EXTINF:10,' 'segment.ts' '') }
+        @{ path = '/hls/segment.ts'; type = 'video/mp2t'; audio = 4096 }
         @{ path = '/hls/empty.m3u8'; type = $hls; body = (Join-Line "`n" '#EXTM3U' '') }
         @{ path = '/hls/deep.m3u8'; type = $hls; body = (Join-Line "`n" '#EXTM3U' 'deeper.m3u8' '') }
         @{ path = '/hls/deeper.m3u8'; type = $hls; body = (Join-Line "`n" '#EXTM3U' 'deepest.m3u8' '') }
@@ -116,6 +118,12 @@ Describe 'Stream verdicts' {
         $verdict = Get-Verdict "$base/hls/master.m3u8"
         $verdict.Verdict | Should -Be 'alive'
         $verdict.Checked | Should -Be "$base/hls/segment.aac"
+    }
+
+    It 'calls an HLS station alive when its segments are MPEG transport streams (video/mp2t)' {
+        $verdict = Get-Verdict "$base/hls/transport.m3u8"
+        $verdict.Verdict | Should -Be 'alive'
+        $verdict.ContentType | Should -Be 'video/mp2t'
     }
 
     It 'recognizes a playlist by its content type, without the .m3u8 name' {

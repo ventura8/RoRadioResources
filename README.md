@@ -223,6 +223,7 @@ contacts untrusted broadcaster servers.
 | The station list is corrupt or cut short | The run stops before probing, and nothing is written. |
 | The runner's network is blocked (over half the stations fail) | Nothing is searched or written. With over 10% failing, nothing is retired. |
 | `REFRESH_TOKEN` is missing or expired | The run falls back to the workflow token. Sentry and the summary say so. Without any working token it stops with that reason. |
+| Stations stay broken | The run stays green: they need a human. Its log and its page name each one in a warning, and the report is in the summary even when a later step fails. |
 | A probe or a step hangs | Each probe has its own timeout, each step and the job have one too. |
 | A run fails | A daily retry (Tuesday to Saturday) runs the refresh again until one succeeds. "Succeeded" is read from the recorded runs, so a skipped retry does not count. Run workflow reruns it by hand. A failed run is recorded too: its stage, its reason, its times. |
 
