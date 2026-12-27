@@ -186,6 +186,7 @@ function Invoke-SearchStage {
     foreach ($item in $script:lifecycle.Failing) { $metrics.FailingDays[$item.Title] = $item.Days }
 
     $metrics.Rechecked = $script:lifecycle.Rechecked.Count
+    Write-SearchOutcome $found @(Get-Content $urlResults -Raw -Encoding utf8 | ConvertFrom-Json)
 
     if ($DryRun) {
         Write-Information (Get-Content $urlReport -Raw -Encoding utf8) -InformationAction Continue
@@ -193,6 +194,18 @@ function Invoke-SearchStage {
     }
     Measure-Stage 'tests' { & $TestScript -Python $Python }
     Save-RunFile
+}
+
+# What the search found, in the run's own log. A run with stations it could not fix is green on purpose (they are
+# work for a human, not a failure), and until 2026-12-27 its log did not mention them: each one is now a warning on
+# the run's page. The titles and urls are data: %, CR and LF are escaped, so none can start a workflow command.
+function Write-SearchOutcome([object]$Found, [object[]]$Results) {
+    Write-Information "Probed $($Found.Probed); failing $($Found.Failing); fixed $($Found.Fixed); needs review $($Found.Suggested); unresolved $($Found.Unresolved)." -InformationAction Continue
+    foreach ($station in @($Results | Where-Object { $_ -and -not $_.NewUrl })) {
+        $state = ('unresolved', 'needs review')[[int][bool]$station.Suggested]
+        $text = "$($station.Title): $state, $($station.OldVerdict), $($station.OldUrl)"
+        Write-Information "::warning title=Station not fixed::$($text.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A'))" -InformationAction Continue
+    }
 }
 
 # The search part's record for the publish part (another process, and on GitHub another step): its numbers, its
