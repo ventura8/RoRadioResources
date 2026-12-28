@@ -208,8 +208,12 @@ function step(name, request) {
     report({ step: name, stepId: lastStepId, via: key });
 }
 
+/** The loading and paused signs, and the dimming of a screen that stands still (receiver/play-state.js). */
+const { follow, setState, wake } = window.playState;
+
 /** The idle screen's status line: ready, or why the last station stopped. */
 function showStatus(failed) {
+    setState('idle');
     document.body.classList.remove('playing');
     document.body.classList.toggle('failed', failed);
     byId('status').textContent = failed
@@ -365,6 +369,9 @@ player.setMessageInterceptor(MessageType.LOAD, (request) => {
     if (request.media) {
         asLive(request.media);
         show(request.media);
+        setState('loading');
+        // Also from one station straight to the next, which is loading after loading or after playing.
+        wake();
     }
 
     return request;
@@ -414,6 +421,10 @@ player.setMessageInterceptor(MessageType.QUEUE_UPDATE, (request) => {
 
 const { EventType } = cast.framework.events;
 
+for (const type of [EventType.PLAYER_LOAD_COMPLETE, EventType.BUFFERING, EventType.PLAYING, EventType.PAUSE]) {
+    player.addEventListener(type, () => follow(player.getPlayerState()));
+}
+
 // The station ended: the idle screen again, saying why when its stream failed.
 player.addEventListener(EventType.MEDIA_FINISHED, (event) => showStatus(Boolean(event) && event.endedReason === 'ERROR'));
 player.addEventListener(EventType.ERROR, (event) => {
@@ -460,14 +471,25 @@ context.addEventListener(cast.framework.system.EventType.READY, markTouch);
 markTouch();
 // The touch layout and the screen's size change the room a text has: fitted again.
 window.addEventListener('resize', fitSong);
+// A touch on a dimmed display brightens it.
+window.addEventListener('pointerdown', wake);
 
 // The page's own media element: with Google's cast-media-player a touch display drew its default audio UI (the
 // station's name twice, no logo) over this page (Pixel Tablet, 2026-11-14).
 player.setMediaElement(byId('media'));
 
 const options = new cast.framework.CastReceiverOptions();
-// A radio station plays until it is stopped; the receiver stays while it is idle between two stations.
+/*
+ * How long a silent sender (a phone asleep) keeps its connection, an hour: not how long the receiver stays idle.
+ * A shorter time would cut the phone off from a station that plays on.
+ */
 options.maxInactivity = 3600;
+/*
+ * The framework's own idle timeout ends the receiver: 5 minutes with no station (or one that failed or never started),
+ * 20 minutes paused, never while a station plays or buffers again. Said here so that nobody turns it off unseen;
+ * tests/receiver.browser.test.js holds the real framework to it.
+ */
+options.disableIdleTimeout = false;
 // Live radio from the start: no SEEK before the first station's steps are declared.
 options.supportedCommands = baseCommands;
 // This page is the touch UI (Cast's smart display guide): no default controls or opaque scrim over it.

@@ -93,6 +93,11 @@ function probe() {
             record.commands.push(commands);
             return setSupported(commands, broadcast);
         };
+        // With castDevice the framework plays a real stream: nothing below is replaced.
+        if (window.device) {
+            return context;
+        }
+
         // No stream off a device: a tap's pause / play is recorded instead.
         record.playback = [];
         player.pause = () => record.playback.push('pause');
@@ -119,6 +124,78 @@ function probe() {
     };
 }
 
+/**
+ * Runs in the page before the probe, for the tests that need a device: the platform the framework connects to
+ * (ws://localhost:8008) answers as a Chromecast's does, so the real player loads and plays a real stream, and every
+ * timer of a minute or more is held until the test runs it. window.device sends the framework a sender's messages.
+ */
+function castDevice() {
+    const MINUTE = 60000;
+    const device = { closed: false, statuses: [], timers: new Map() };
+    window.device = device;
+    window.close = () => {
+        device.closed = true;
+    };
+    const { setTimeout: later, clearTimeout: cancel } = window;
+    let lastTimer = 0;
+    window.setTimeout = (work, ms, ...rest) => {
+        if (!(ms >= MINUTE)) {
+            return later.call(window, work, ms, ...rest);
+        }
+
+        lastTimer += 1;
+        const id = `held ${lastTimer}`;
+        device.timers.set(id, { minutes: ms / MINUTE, work });
+        return id;
+    };
+    window.clearTimeout = (id) => (device.timers.delete(id) ? undefined : cancel.call(window, id));
+    // Every held timer due by `minutes` runs, as if that long had passed.
+    device.pass = (minutes) => {
+        for (const [id, timer] of [...device.timers].filter(([, { minutes: due }]) => due <= minutes)) {
+            device.timers.delete(id);
+            timer.work();
+        }
+    };
+    const MEDIA = 'urn:x-cast:com.google.cast.media';
+    const SYSTEM = 'urn:x-cast:com.google.cast.system';
+    let deliver = null;
+    let lastRequest = 0;
+    const message = (namespace, senderId, data) => deliver({ data: JSON.stringify({ namespace, senderId, data: JSON.stringify(data) }) });
+    device.send = (data) => {
+        lastRequest += 1;
+        const { mediaSessionId } = device.statuses.at(-1) || {};
+        message(MEDIA, 'sender-1', { requestId: lastRequest, sessionId: 'session-1', mediaSessionId, ...data });
+    };
+    window.WebSocket = class {
+        constructor() {
+            later(() => {
+                deliver = (event) => this.onmessage(event);
+                this.onopen({});
+            }, 0);
+        }
+
+        send(text) {
+            const { namespace, data } = JSON.parse(text);
+            const sent = JSON.parse(data);
+            if (namespace === SYSTEM && sent.type === 'ready') {
+                later(() => {
+                    message(SYSTEM, 'SystemSender', {
+                        type: 'ready', applicationId: 'F38F9694', applicationName: 'RoRadio', sessionId: 'session-1',
+                        launchingSenderId: 'sender-1', deviceCapabilities: {}, version: '1',
+                    });
+                    message(SYSTEM, 'SystemSender', { type: 'senderconnected', senderId: 'sender-1', userAgent: 'test' });
+                }, 0);
+            } else if (namespace === MEDIA && sent.type === 'MEDIA_STATUS') {
+                device.statuses.push(...sent.status);
+            }
+        }
+
+        close() {
+            this.onclose({});
+        }
+    };
+}
+
 /** Waits `ms`: separate presses are a moment apart (the page takes a press repeated within 600 ms as the same). */
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -129,6 +206,7 @@ const ownFiles = {
     '/receiver/theme.js': 'text/javascript; charset=utf-8',
     '/receiver/layout-report.js': 'text/javascript; charset=utf-8',
     '/receiver/fit.js': 'text/javascript; charset=utf-8',
+    '/receiver/play-state.js': 'text/javascript; charset=utf-8',
     '/receiver/icon.png': 'image/png',
 };
 
@@ -151,8 +229,50 @@ const OUTLINE_LOGO = (() => {
     return { mark, png: encode(size, size, rgba) };
 })();
 
+/**
+ * A station's stream for the real player: ten minutes of quiet 96 kHz, 8-bit sound by its header (Chrome starts to play
+ * only with some 100 KB in hand). /stream/start sends its first `HELD_AFTER` seconds and then nothing until /stream/go
+ * is asked for: the player runs dry and buffers.
+ */
+const SAMPLE_RATE = 96000;
+const HELD_AFTER = 4;
+const wavHeader = (seconds) => {
+    const header = Buffer.alloc(44);
+    header.write('RIFF', 0);
+    header.writeUInt32LE(36 + seconds * SAMPLE_RATE, 4);
+    header.write('WAVE', 8);
+    header.write('fmt ', 12);
+    header.writeUInt32LE(16, 16);
+    header.writeUInt16LE(1, 20);
+    header.writeUInt16LE(1, 22);
+    header.writeUInt32LE(SAMPLE_RATE, 24);
+    header.writeUInt32LE(SAMPLE_RATE, 28);
+    header.writeUInt16LE(1, 32);
+    header.writeUInt16LE(8, 34);
+    header.write('data', 36);
+    header.writeUInt32LE(seconds * SAMPLE_RATE, 40);
+    return header;
+};
+const quiet = (seconds) => Buffer.alloc(seconds * SAMPLE_RATE, 128);
+const held = new Set();
+
+/** Answers a /stream/ address: the stream, or the rest of the ones that are held. */
+function stream(request, response) {
+    if (request.url === '/stream/go') {
+        held.forEach((waiting) => waiting.write(quiet(120)));
+        held.clear();
+        response.writeHead(204, { 'access-control-allow-origin': '*' });
+        response.end();
+        return;
+    }
+
+    response.writeHead(200, { 'content-type': 'audio/wav', 'access-control-allow-origin': '*' });
+    response.write(Buffer.concat([wavHeader(600), quiet(HELD_AFTER)]));
+    held.add(response);
+}
+
 /** The page as a device gets it, with the probe after the framework; pictures served from /img/<name>.png. */
-function serve(withPage) {
+function serve(withPage, before) {
     const png = Buffer.from(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
         'base64',
@@ -164,7 +284,7 @@ function serve(withPage) {
     const server = http.createServer((request, response) => {
         if (request.url === '/receiver/') {
             // The page's Content-Security-Policy stays in force; the injected probe is allowed by its own hash.
-            const probeScript = `(${probe})();`;
+            const probeScript = `${before ? `(${before})();` : ''}(${probe})();`;
             const probeHash = crypto.createHash('sha256').update(probeScript, 'utf8').digest('base64');
             const html = withPage
                 .replace("script-src 'self'", `script-src 'sha256-${probeHash}' 'self'`)
@@ -188,6 +308,8 @@ function serve(withPage) {
             // A white cover: the brightest backdrop the scrim has to keep the text readable on (CodeRabbit, #49).
             response.writeHead(200, { 'content-type': 'image/png' });
             response.end(white);
+        } else if (request.url.startsWith('/stream/')) {
+            stream(request, response);
         } else if (request.url.startsWith('/img/')) {
             response.writeHead(200, { 'content-type': 'image/png' });
             response.end(png);
@@ -270,6 +392,9 @@ async function launch() {
             '--disable-gpu',
             '--no-sandbox',
             '--window-size=1280,720',
+            // As on a Cast device: a stream plays without a tap on the page. No sound comes out of the test.
+            '--autoplay-policy=no-user-gesture-required',
+            '--mute-audio',
             'about:blank',
         ],
         { stdio: 'ignore' },
@@ -371,10 +496,10 @@ async function launch() {
 
 /**
  * Loads the page (or `withPage`, a changed copy) in headless Chrome; returns its errors, the probe's record and an
- * `evaluate` that runs an expression in the page.
+ * `evaluate` that runs an expression in the page. `before` runs in the page before the probe (castDevice).
  */
-async function open(withPage = page) {
-    const server = await serve(withPage);
+async function open(withPage = page, before = null) {
+    const server = await serve(withPage, before);
     const closeServer = () =>
         new Promise((resolve) => {
             server.closeAllConnections();
@@ -537,7 +662,7 @@ test('the receiver page in Chrome with the real Cast framework', { timeout: 3000
         assert.deepEqual(record.cspViolations, []);
     });
 
-    await t.test('reaches context.start(), with the receiver kept for an hour of inactivity', async () => {
+    await t.test('reaches context.start(), a silent sender\'s connection kept for an hour', async () => {
         const record = await evaluate('window.probe');
         assert.equal(record.started, true);
         assert.equal(record.maxInactivity, 3600);
@@ -1182,6 +1307,170 @@ test('layout and accessibility in every state, at 1920 x 1080, on the tablet (25
 
     await t.test('no error from our script in any state', () => {
         assert.deepEqual(session.errors, []);
+    });
+});
+
+/** The sign on screen: its word, and whether it is drawn (its ring waits half a second). */
+const SIGN = `(() => {
+    const drawn = getComputedStyle(document.getElementById('state'));
+    return { shown: drawn.visibility === 'visible' && drawn.opacity === '1', word: document.getElementById('stateText').textContent };
+})()`;
+
+test('the real player on a stand-in device: the signs follow a real stream, and an idle receiver ends', { timeout: 180000 }, async (t) => {
+    const session = await open(page, castDevice);
+    t.after(() => session.close());
+    const { evaluate, origin } = session;
+    const until = (check, what) => waitFor(async () => check(await evaluate(SIGN)), what);
+    const playerState = () => evaluate('cast.framework.CastReceiverContext.getInstance().getPlayerManager().getPlayerState()');
+    const timers = () => evaluate('[...device.timers.values()].map((timer) => timer.minutes).sort((a, b) => a - b)');
+    const send = (data) => evaluate(`device.send(${JSON.stringify(data)})`);
+    const station = (name) => ({
+        type: 'LOAD',
+        autoplay: true,
+        media: {
+            contentId: `${origin}/stream/${name}`, contentType: 'audio/wav', streamType: 'LIVE',
+            metadata: { metadataType: 3, title: 'Song', images: [] }, customData: '{"station":"Radio Test"}',
+        },
+    });
+
+    await t.test('with no station the receiver ends after 5 minutes', async () => {
+        await waitFor(async () => (await timers()).length > 0, 'the idle timeout');
+        assert.deepEqual(await timers(), [5]);
+        await evaluate('device.pass(4.9)');
+        assert.equal(await evaluate('device.closed'), false);
+    });
+
+    await t.test('a station shows the ring, and none once it sounds', async () => {
+        await send(station('start'));
+        await waitFor(() => evaluate('document.body.classList.contains("loading")'), 'the ring');
+        await waitFor(async () => (await playerState()) === 'PLAYING', 'the station to play');
+        await until((sign) => !sign.shown && sign.word === '', 'the ring to go');
+    });
+
+    await t.test('a stream that runs dry shows the ring again, and no timeout ends it', async () => {
+        await until((sign) => sign.shown && sign.word === 'Loading', 'the ring');
+        assert.equal(await playerState(), 'BUFFERING');
+        // Only the page's own time to dim is running.
+        assert.deepEqual(await timers(), [5]);
+        await evaluate('device.pass(600)');
+        assert.equal(await evaluate('device.closed'), false);
+        assert.equal(await evaluate('document.body.classList.contains("resting")'), true);
+    });
+
+    await t.test('it plays on: no ring, the page still dimmed, and hours of playing never end it', async () => {
+        await evaluate(`fetch('${origin}/stream/go').then((answer) => answer.status)`);
+        await until((sign) => !sign.shown && sign.word === '', 'the ring to go');
+        assert.equal(await playerState(), 'PLAYING');
+        await evaluate('device.pass(600)');
+        assert.equal(await evaluate('device.closed'), false);
+        assert.equal(await evaluate('document.body.classList.contains("resting")'), true);
+    });
+
+    await t.test('a sender\'s pause shows the bars at full brightness; paused, the receiver ends after 20 minutes', async () => {
+        await send({ type: 'PAUSE' });
+        await until((sign) => sign.shown && sign.word === 'Paused', 'the bars');
+        assert.equal(await evaluate('document.body.classList.contains("resting")'), false);
+        assert.deepEqual(await timers(), [5, 20]);
+        await evaluate('device.pass(19)');
+        assert.equal(await evaluate('device.closed'), false);
+    });
+
+    await t.test('a resume takes the bars and the timeout away', async () => {
+        await send({ type: 'PLAY' });
+        await until((sign) => !sign.shown && sign.word === '', 'the bars to go');
+        await waitFor(async () => (await timers()).length === 1, 'the timeout to go');
+        assert.deepEqual(await timers(), [5]);
+    });
+
+    await t.test('another station straight after: the ring, not the old one\'s pause', async () => {
+        await evaluate(`(() => {
+            window.words = [];
+            new MutationObserver(() => window.words.push(document.getElementById('stateText').textContent))
+                .observe(document.getElementById('stateText'), { childList: true });
+        })()`);
+        await send(station('second'));
+        await waitFor(() => evaluate('window.words.length >= 2'), 'the second station');
+        await waitFor(async () => (await playerState()) === 'PLAYING', 'the second station to play');
+        assert.deepEqual(await evaluate('window.words'), ['Loading', '']);
+    });
+
+    await t.test('a station that is stopped leaves the idle screen, and 5 minutes later the receiver ends', async () => {
+        await send({ type: 'STOP' });
+        await waitFor(async () => (await evaluate(SCREEN)).idleVisible, 'the idle screen');
+        // The framework may hold a longer timer of its own by now (15 minutes): the first one due is what ends it.
+        assert.equal((await timers())[0], 5);
+        await evaluate('device.pass(4.9)');
+        assert.equal(await evaluate('device.closed'), false);
+        await evaluate('device.pass(5)');
+        assert.equal(await evaluate('device.closed'), true);
+    });
+
+    await t.test('no error from our script', () => {
+        assert.deepEqual(session.errors, []);
+    });
+});
+
+test('the signs and the dimmed page, at each size', { timeout: 180000 }, async (t) => {
+    const session = await open();
+    t.after(() => session.close());
+    const { evaluate, origin } = session;
+    const logo = (name) => ({ url: `${origin}/logos/${name}.png` });
+    const songMedia = {
+        metadata: { title: 'A summer song', artist: 'A band featuring a singer', albumName: 'Single', releaseDate: '2025', images: [logo('90er-stream'), logo('Profm')] },
+        customData: JSON.stringify({ station: 'Pro FM', caption: 'Live words' }),
+    };
+    const sizes = [
+        { name: '1920 x 1080', width: 1920, height: 1080, touch: false },
+        { name: 'Pixel Tablet 2560 x 1600', width: 2560, height: 1600, touch: true },
+        { name: '1280 x 720', width: 1280, height: 720, touch: false },
+        { name: 'upright 800 x 1280', width: 800, height: 1280, touch: true },
+    ];
+    for (const size of sizes) {
+        await t.test(`${size.name}: each sign in the middle of the cover, its white on its own dark disc`, async () => {
+            await resize(session, size.width, size.height);
+            await evaluate(`document.body.classList.toggle('touch', ${size.touch})`);
+            await evaluate(intercept('LOAD', { media: songMedia }));
+            for (const state of ['loading', 'paused']) {
+                await evaluate(`window.playState.setState('${state}')`);
+                await waitFor(async () => (await evaluate(SIGN)).shown, `the ${state} sign`);
+                const at = await evaluate(`(() => {
+                    const middle = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+                    const mark = getComputedStyle(document.getElementById('stateSign'), '::before');
+                    return { cover: middle('cover'), sign: middle('stateSign'), mark: parseFloat(mark.width), drawn: mark.backgroundImage !== 'none' || mark.borderTopWidth !== '0px' };
+                })()`);
+                assert.ok(Math.hypot(at.cover[0] - at.sign[0], at.cover[1] - at.sign[1]) < 2, JSON.stringify(at));
+                assert.ok(at.mark >= 36 && at.drawn, JSON.stringify(at));
+                assert.deepEqual(await problems(session, size), []);
+            }
+        });
+
+        await t.test(`${size.name}: dimmed, at each end of its way: on screen, above the system bar, readable`, async () => {
+            await evaluate('window.playState.setState("playing")');
+            await evaluate('document.body.classList.add("resting")');
+            await pause(2300);
+            for (const share of [0, 0.25, 0.5, 0.75, 0.999]) {
+                await evaluate(`(() => {
+                    const move = document.querySelector('main').getAnimations().find((a) => a.animationName === 'rest');
+                    move.pause();
+                    move.currentTime = move.effect.getTiming().duration * ${share};
+                })()`);
+                assert.deepEqual(await problems(session, size), [], `at ${share}`);
+            }
+
+            assert.equal(await evaluate('getComputedStyle(document.querySelector("main")).opacity'), '0.65');
+            await evaluate('window.playState.wake()');
+            assert.equal(await evaluate('document.querySelector("main").getAnimations().some((a) => a.animationName === "rest")'), false);
+        });
+    }
+
+    await t.test('a device that asks for reduced motion: the ring stands still, the dimmed page jumps instead of gliding', async () => {
+        await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+        await evaluate('window.playState.setState("loading"); document.body.classList.add("resting")');
+        const motion = await evaluate(`({
+            ring: getComputedStyle(document.getElementById('stateSign'), '::before').animationName,
+            page: getComputedStyle(document.querySelector('main')).animationTimingFunction,
+        })`);
+        assert.deepEqual(motion, { ring: 'none', page: 'steps(1)' });
     });
 });
 

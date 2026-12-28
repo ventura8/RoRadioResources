@@ -121,6 +121,9 @@
 
             /* The cover and the song from the same top: the station's logo level with the cover's top edge. */
             align-items: start;
+
+            /* To and from the dimmed page (body.resting). */
+            transition: opacity 2s ease;
         }
 
         /* No caption band: no gap for it either, or a full-height cover ran past the safe area (2560 x 1080). */
@@ -466,6 +469,116 @@
         }
 
         /*
+         * The stream's sign, in the middle of the cover's place: a ring while the station loads or buffers, two bars
+         * while it is paused (receiver/play-state.js). On its own dark disc, so it reads over any cover. A ring waits
+         * half a second: a moment of buffering shows nothing.
+         */
+        #state {
+            display: grid;
+            grid-area: cover;
+            place-content: center;
+            z-index: 1;
+            width: var(--cover);
+            height: var(--cover);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        body.loading #state,
+        body.paused #state {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 200ms ease, visibility 0s;
+        }
+
+        body.loading #state {
+            transition-delay: 500ms;
+        }
+
+        #stateSign {
+            display: grid;
+            place-content: center;
+            width: clamp(80px, 18vmin, 280px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: rgb(0 0 0 / 72%);
+        }
+
+        #stateSign::before {
+            content: "";
+            width: clamp(36px, 8vmin, 124px);
+            aspect-ratio: 1;
+        }
+
+        body.loading #stateSign::before {
+            border: clamp(4px, 0.9vmin, 14px) solid rgb(255 255 255 / 28%);
+            border-top-color: var(--text);
+            border-radius: 50%;
+        }
+
+        body.paused #stateSign::before {
+            background: linear-gradient(90deg, transparent 12%, var(--text) 12% 40%, transparent 40% 60%, var(--text) 60% 88%, transparent 88%);
+        }
+
+        /* The sign's word, for a screen reader only. */
+        #stateText {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        /*
+         * Nothing pressed for five minutes (receiver/play-state.js): the page dims and its content wanders, 1.5 % of the
+         * height each way in four minutes, inside the safe area and above a touch display's media bar. The backdrop dims
+         * more than the text, so the text keeps its contrast.
+         */
+        body.resting main {
+            opacity: 0.65;
+            animation: rest 240s ease-in-out infinite alternate;
+        }
+
+        body.resting #backdrop {
+            opacity: 0.35;
+        }
+
+        @keyframes rest {
+            0% {
+                transform: none;
+            }
+
+            25% {
+                transform: translate(1.5vmin, -1.5vmin);
+            }
+
+            50% {
+                transform: translate(-1.5vmin, -0.5vmin);
+            }
+
+            75% {
+                transform: translate(0.5vmin, 1.5vmin);
+            }
+
+            100% {
+                transform: translate(-1.5vmin, 1.5vmin);
+            }
+        }
+
+        @keyframes turn {
+            to {
+                transform: rotate(1turn);
+            }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            body.loading #stateSign::before {
+                animation: turn 1.2s linear infinite;
+            }
+        }
+
+        /*
          * A touch display (Pixel Tablet) draws its system media bar over the bottom of the page: progress, LIVE, the
          * output chip, previous / pause / next, from 73 % of the height down (2560 x 1600, 2026-11-14). Its time bar
          * and LIVE counter stay even though the receiver declares no SEEK: the system UI draws them and the receiver
@@ -557,8 +670,14 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            #backdrop {
+            #backdrop,
+            main {
                 transition: none;
+            }
+
+            /* A still picture burns in here too: it jumps to its next place once a minute instead of gliding. */
+            body.resting main {
+                animation-timing-function: step-end;
             }
         }
     </style>
@@ -574,6 +693,7 @@
     </section>
     <main>
         <img id="cover" alt="">
+        <div id="state"><div id="stateSign"></div><span id="stateText" role="status"></span></div>
         <section id="song" aria-live="polite">
             <div id="station" class="empty"><img alt=""><span id="stationName"></span></div>
             <p id="title"></p>
@@ -588,6 +708,7 @@
     <script src="theme.js"></script>
     <script src="layout-report.js"></script>
     <script src="fit.js"></script>
+    <script src="play-state.js"></script>
     <script src="receiver.js"></script>
 </body>
 </html>

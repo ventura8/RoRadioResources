@@ -98,6 +98,12 @@ out of spelling on purpose: `RadioStationsData.json` and `docs/releases/` are st
   Google's real Cast framework. It plays every user flow: the splash with the icon, a load, a song update, a station
   switch, the touch buttons (on screen, under the song, tapped), pause and resume, a failed stream, and the end
   back to idle.
+- One of its tests (`castDevice`) also answers the framework as a Cast device's platform does. The framework's real
+  player then plays a real stream from the test's server. It buffers, pauses, resumes and stops there, and every
+  timer of a minute or more is run by the test. This is how the signs and the idle end are checked without a device.
+- The receiver ends by the framework's own idle timeout: 5 minutes with no station, 20 minutes paused, never while a
+  station plays or buffers again. `maxInactivity` is not that time: it is how long a silent sender (a phone asleep)
+  keeps its connection.
 - `scripts/e2e/Test-ReceiverOnTablet.ps1` plays the same flows on a real Pixel Tablet over adb and Cast (a small
   sender in `scripts/e2e/cast-client.mjs`, no packages). It saves a screenshot per step, then checks
   `dumpsys media_session` and logcat. It launches the receiver and plays audio at volume 10, so run it only when

@@ -9,6 +9,7 @@ unblend
 unblended
 allowzero
 Amma
+banat
 byurl
 FASTOCTREE
 fromarray
@@ -39,6 +40,7 @@ dumpsys
 favourites
 fmstream
 gamertag
+getbbox
 getchannel
 getcolors
 getextrema
@@ -87,6 +89,7 @@ scpls
 screencap
 sdcard
 Sergiu
+senderconnected
 servertitle
 Sharpcaster
 shoutcast
