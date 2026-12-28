@@ -1,32 +1,8 @@
 {
-  "46f7ea61-da20-4534-b1df-5b7c63ac38bb": {
-    "Title": "Radio Best FM",
-    "FirstFailed": "2026-12-21",
-    "LastCounted": "2026-12-21",
+  "b47a4c31-f5a4-4fd0-bdd9-1478ba56bdae": {
+    "Title": "Radio Stil",
+    "FirstFailed": "2026-12-28",
+    "LastCounted": "2026-12-28",
     "Days": 0
-  },
-  "034bf22f-7606-412b-8595-03db065927f1": {
-    "Title": "Radio Disco Mix",
-    "FirstFailed": "2026-12-21",
-    "LastCounted": "2026-12-21",
-    "Days": 0
-  },
-  "ba477013-5671-4864-bd53-f159e3f00f5d": {
-    "Title": "Radio Party Mix",
-    "FirstFailed": "2026-12-21",
-    "LastCounted": "2026-12-21",
-    "Days": 0
-  },
-  "f684f703-0cc5-432f-a4b8-cc16a7c611ad": {
-    "Title": "Radio Traditional",
-    "FirstFailed": "2026-11-16",
-    "LastCounted": "2026-12-21",
-    "Days": 35
-  },
-  "55578395-bcfd-4fff-abad-0d7adb66ffe0": {
-    "Title": "Radio Tradiţional Popular",
-    "FirstFailed": "2026-11-16",
-    "LastCounted": "2026-12-21",
-    "Days": 35
   }
 }
