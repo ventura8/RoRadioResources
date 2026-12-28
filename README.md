@@ -101,6 +101,9 @@ out of spelling on purpose: `RadioStationsData.json` and `docs/releases/` are st
 - One of its tests (`castDevice`) also answers the framework as a Cast device's platform does. The framework's real
   player then plays a real stream from the test's server. It buffers, pauses, resumes and stops there, and every
   timer of a minute or more is run by the test. This is how the signs and the idle end are checked without a device.
+- On a station switch the framework reports the old station's end after the new LOAD: `INTERRUPTED` when it was
+  playing, `ERROR` when it had not sounded yet, then `PLAYER_LOADING` for the new one. Neither may leave the idle
+  screen up: check the visible screen, not only the sign's word.
 - The receiver ends by the framework's own idle timeout: 5 minutes with no station, 20 minutes paused, never while a
   station plays or buffers again. `maxInactivity` is not that time: it is how long a silent sender (a phone asleep)
   keeps its connection.

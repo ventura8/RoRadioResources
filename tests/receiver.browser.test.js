@@ -232,7 +232,7 @@ const OUTLINE_LOGO = (() => {
 /**
  * A station's stream for the real player: ten minutes of quiet 96 kHz, 8-bit sound by its header (Chrome starts to play
  * only with some 100 KB in hand). /stream/start sends its first `HELD_AFTER` seconds and then nothing until /stream/go
- * is asked for: the player runs dry and buffers.
+ * is asked for: the player runs dry and buffers. /stream/late-… sends nothing before that.
  */
 const SAMPLE_RATE = 96000;
 const HELD_AFTER = 4;
@@ -267,7 +267,14 @@ function stream(request, response) {
     }
 
     response.writeHead(200, { 'content-type': 'audio/wav', 'access-control-allow-origin': '*' });
-    response.write(Buffer.concat([wavHeader(600), quiet(HELD_AFTER)]));
+    const start = Buffer.concat([wavHeader(600), quiet(HELD_AFTER)]);
+    if (request.url.startsWith('/stream/late-')) {
+        // Nothing at all until /stream/go: a station that takes its time to load.
+        held.add({ write: (rest) => response.write(Buffer.concat([start, rest])) });
+        return;
+    }
+
+    response.write(start);
     held.add(response);
 }
 
@@ -1316,14 +1323,18 @@ const SIGN = `(() => {
     return { shown: drawn.visibility === 'visible' && drawn.opacity === '1', word: document.getElementById('stateText').textContent };
 })()`;
 
-test('the real player on a stand-in device: the signs follow a real stream, and an idle receiver ends', { timeout: 180000 }, async (t) => {
-    const session = await open(page, castDevice);
-    t.after(() => session.close());
-    const { evaluate, origin } = session;
+/** What the tests with castDevice ask of `session`'s page, and tell it as a sender does. */
+function onDevice({ evaluate, origin }) {
     const until = (check, what) => waitFor(async () => check(await evaluate(SIGN)), what);
     const playerState = () => evaluate('cast.framework.CastReceiverContext.getInstance().getPlayerManager().getPlayerState()');
     const timers = () => evaluate('[...device.timers.values()].map((timer) => timer.minutes).sort((a, b) => a - b)');
     const send = (data) => evaluate(`device.send(${JSON.stringify(data)})`);
+    const goOn = () => evaluate(`fetch('${origin}/stream/go').then((answer) => answer.status)`);
+    // The station's page is what a viewer sees, not the idle screen.
+    const onScreen = async (when) => {
+        const { playing, mainVisible, idleVisible } = await evaluate(SCREEN);
+        assert.deepEqual({ playing, mainVisible, idleVisible }, { playing: true, mainVisible: true, idleVisible: false }, when);
+    };
     const station = (name) => ({
         type: 'LOAD',
         autoplay: true,
@@ -1332,6 +1343,15 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
             metadata: { metadataType: 3, title: 'Song', images: [] }, customData: '{"station":"Radio Test"}',
         },
     });
+
+    return { goOn, onScreen, playerState, send, station, timers, until };
+}
+
+test('the real player on a stand-in device: the signs follow a real stream, and an idle receiver ends', { timeout: 180000 }, async (t) => {
+    const session = await open(page, castDevice);
+    t.after(() => session.close());
+    const { evaluate } = session;
+    const { goOn, onScreen, playerState, send, station, timers, until } = onDevice(session);
 
     await t.test('with no station the receiver ends after 5 minutes', async () => {
         await waitFor(async () => (await timers()).length > 0, 'the idle timeout');
@@ -1358,7 +1378,7 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
     });
 
     await t.test('it plays on: no ring, the page still dimmed, and hours of playing never end it', async () => {
-        await evaluate(`fetch('${origin}/stream/go').then((answer) => answer.status)`);
+        await goOn();
         await until((sign) => !sign.shown && sign.word === '', 'the ring to go');
         assert.equal(await playerState(), 'PLAYING');
         await evaluate('device.pass(600)');
@@ -1387,11 +1407,35 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
             window.words = [];
             new MutationObserver(() => window.words.push(document.getElementById('stateText').textContent))
                 .observe(document.getElementById('stateText'), { childList: true });
+            window.ended = [];
+            cast.framework.CastReceiverContext.getInstance().getPlayerManager()
+                .addEventListener(cast.framework.events.EventType.MEDIA_FINISHED, (event) => window.ended.push(event.endedReason));
         })()`);
-        await send(station('second'));
-        await waitFor(() => evaluate('window.words.length >= 2'), 'the second station');
+        // Its stream is silent until /stream/go, so the ring has the half second it waits for.
+        await send(station('late-second'));
+        await until((sign) => sign.shown && sign.word === 'Loading', 'the ring while the second station loads');
+        await waitFor(() => evaluate('window.ended.length > 0'), 'the end of the first station');
+        assert.deepEqual(await evaluate('window.ended'), ['INTERRUPTED']);
+        await onScreen('while the second station loads');
+        await goOn();
         await waitFor(async () => (await playerState()) === 'PLAYING', 'the second station to play');
+        await until((sign) => !sign.shown && sign.word === '', 'the ring to go');
         assert.deepEqual(await evaluate('window.words'), ['Loading', '']);
+        await onScreen('while the second station plays');
+    });
+
+    await t.test('the second station dims after its five minutes, and its next song keeps it dimmed', async () => {
+        await waitFor(async () => (await timers()).length === 1, 'the page\'s own time to dim alone');
+        assert.deepEqual(await timers(), [5]);
+        await evaluate('device.pass(5)');
+        assert.equal(await evaluate('document.body.classList.contains("resting")'), true);
+        const next = station('late-second').media;
+        next.metadata.title = 'Next song';
+        await send({ type: 'QUEUE_UPDATE', items: [{ itemId: await evaluate('device.statuses.at(-1).currentItemId'), media: next }] });
+        await waitFor(async () => (await evaluate(SCREEN)).title === 'Next song', 'the next song');
+        await onScreen('with the next song');
+        assert.equal(await evaluate('document.body.classList.contains("resting")'), true);
+        assert.equal(await evaluate('device.closed'), false);
     });
 
     await t.test('a station that is stopped leaves the idle screen, and 5 minutes later the receiver ends', async () => {
@@ -1407,6 +1451,54 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
 
     await t.test('no error from our script', () => {
         assert.deepEqual(session.errors, []);
+    });
+});
+
+test('the real player: a station replaced before it sounded, and one that fails', { timeout: 120000 }, async (t) => {
+    const session = await open(page, castDevice);
+    t.after(() => session.close());
+    const { evaluate } = session;
+    const { goOn, onScreen, playerState, send, station, timers, until } = onDevice(session);
+
+    await t.test('replaced before it sounds: the ring stays until the last one plays', async () => {
+        await waitFor(async () => (await timers()).length > 0, 'the framework to be ready');
+        await send(station('late-first'));
+        await until((sign) => sign.shown && sign.word === 'Loading', 'the ring');
+        await evaluate(`(() => {
+            window.ended = [];
+            cast.framework.CastReceiverContext.getInstance().getPlayerManager()
+                .addEventListener(cast.framework.events.EventType.MEDIA_FINISHED, (event) => window.ended.push(event.endedReason));
+        })()`);
+        await send(station('late-second'));
+        await waitFor(() => evaluate('window.ended.length > 0'), 'the end of the first station');
+        // The framework calls it an error: the first station never played.
+        assert.deepEqual(await evaluate('window.ended'), ['ERROR']);
+        await until((sign) => sign.shown && sign.word === 'Loading', 'the ring of the second station');
+        await onScreen('while the second station loads');
+        await goOn();
+        await waitFor(async () => (await playerState()) === 'PLAYING', 'the second station to play');
+        await until((sign) => !sign.shown && sign.word === '', 'the ring to go');
+        await onScreen('while the second station plays');
+        await waitFor(async () => (await timers()).length === 1, 'the page\'s own time to dim alone');
+        assert.deepEqual(await timers(), [5]);
+    });
+
+    await t.test('a station whose address answers 404 still leaves the idle screen, saying why', async () => {
+        const broken = station('broken');
+        broken.media.contentId = `${session.origin}/no-such-stream`;
+        await send(broken);
+        await waitFor(() => evaluate('document.body.classList.contains("failed")'), 'the failure on screen');
+        await pause(1000);
+        const { playing, idleVisible } = await evaluate(SCREEN);
+        assert.deepEqual({ playing, idleVisible }, { playing: false, idleVisible: true });
+        assert.match(await evaluate('document.getElementById("status").textContent'), /could not be played/);
+        assert.deepEqual(await evaluate(SIGN), { shown: false, word: '' });
+    });
+
+    await t.test('no error but the framework\'s own, for the LOADs that did not end in a playing station', () => {
+        // Google's code rejects a promise of its own with an object of its own (a minified name) for each of them.
+        const ours = session.errors.filter((error) => !/^uncaught: Uncaught \(in promise\) #<\w{1,3}>$/u.test(error));
+        assert.deepEqual(ours, []);
     });
 });
 

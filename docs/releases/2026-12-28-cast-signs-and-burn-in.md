@@ -11,6 +11,9 @@ No station changes. Every app that casts to the RoRadio receiver gets this witho
   brightness back. A new song does not.
 - A device that asks for reduced motion gets a ring that stands still, and a dimmed page that jumps to its next place
   once a minute.
+- From one station straight to another, the new station stays on screen, with its ring until it plays. Before, the
+  framework's word that the old station had ended brought the idle screen back, and it stood there while the new
+  station played, until its next song.
 
 ## The idle time is not changed
 
@@ -31,6 +34,7 @@ states that the idle timeout is on, and a test holds the real framework to the t
 
 - `tests/receiver.test.js`: 100 % lines, branches and functions of `receiver/*.js`.
 - `tests/receiver.browser.test.js`, in Chrome with Google's real framework: a real stream that starts, runs dry, plays
-  on, is paused, resumed, replaced and stopped, with the signs and the idle times at each step; the signs and the
-  dimmed page at four screen sizes, with contrast, overlap and accessibility measured.
+  on, is paused, resumed, replaced and stopped, with the signs and the idle times at each step; a station replaced
+  while it plays and while it still loads, with the page on screen and its time to dim checked; an address that answers
+  404; the signs and the dimmed page at four screen sizes, with contrast, overlap and accessibility measured.
 - Not yet seen on a real Cast device.

@@ -209,17 +209,7 @@ function step(name, request) {
 }
 
 /** The loading and paused signs, and the dimming of a screen that stands still (receiver/play-state.js). */
-const { follow, setState, wake } = window.playState;
-
-/** The idle screen's status line: ready, or why the last station stopped. */
-function showStatus(failed) {
-    setState('idle');
-    document.body.classList.remove('playing');
-    document.body.classList.toggle('failed', failed);
-    byId('status').textContent = failed
-        ? 'The station stopped: its stream could not be played. Pick it again, or another one, in RoRadio.'
-        : 'Ready to play';
-}
+const { follow, setState, showPage, showStatus, wake } = window.playState;
 
 /**
  * What the screen shows, for the senders: {"title", "artist", "station", "caption", "logo", "cover", "steps",
@@ -336,8 +326,7 @@ function show(media) {
     showSteps(data.previous, data.next);
     showPictures(metadata, data);
     // The song's screen shows first: hidden (the idle screen), the texts measured nothing and never shrank (#46).
-    document.body.classList.remove('failed');
-    document.body.classList.add('playing');
+    showPage();
     fitSong();
     report();
 }
@@ -345,6 +334,9 @@ function show(media) {
 /** The app's song update: drawn here, and the player's media information follows for the senders' notifications. */
 function updateSong(media) {
     show(media);
+    // A song that brings the page back from the idle screen (after a failure the player got over) has a sign, and a
+    // time to dim, too.
+    follow(player.getPlayerState());
     const playing = player.getMediaInformation();
     if (playing) {
         // The new song's metadata whole: an album or a year the new song has none of must not stay.
@@ -425,8 +417,25 @@ for (const type of [EventType.PLAYER_LOAD_COMPLETE, EventType.BUFFERING, EventTy
     player.addEventListener(type, () => follow(player.getPlayerState()));
 }
 
-// The station ended: the idle screen again, saying why when its stream failed.
-player.addEventListener(EventType.MEDIA_FINISHED, (event) => showStatus(Boolean(event) && event.endedReason === 'ERROR'));
+/*
+ * A station's stream starts to load. The end of the station it replaces came just before, after the LOAD: as an ERROR
+ * when that one had not sounded yet, which put the idle screen up. The new station's page again, before that is drawn.
+ */
+player.addEventListener(EventType.PLAYER_LOADING, () => {
+    showPage();
+    setState('loading');
+});
+
+/*
+ * The station ended: the idle screen again, saying why when its stream failed. INTERRUPTED is the end of a playing
+ * station that another LOAD replaced: the new station is on screen already, and stays there.
+ */
+player.addEventListener(EventType.MEDIA_FINISHED, (event) => {
+    const reason = event && event.endedReason;
+    if (reason !== 'INTERRUPTED') {
+        showStatus(reason === 'ERROR');
+    }
+});
 player.addEventListener(EventType.ERROR, (event) => {
     showStatus(true);
     reportError('player', event && event.detailedErrorCode);

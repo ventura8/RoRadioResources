@@ -28,7 +28,12 @@ function wake() {
 
 /** Shows the sign of `next`. A pause, a resume and the station's end wake the page; a moment of buffering does not. */
 function setState(next) {
-    const wakes = next !== state && [state, next].some((either) => either === 'idle' || either === 'paused');
+    if (next === state) {
+        // The same word written again would be read out again.
+        return;
+    }
+
+    const wakes = [state, next].some((either) => either === 'idle' || either === 'paused');
     state = next;
     document.body.classList.toggle('loading', state === 'loading');
     document.body.classList.toggle('paused', state === 'paused');
@@ -50,5 +55,21 @@ function follow(playerState) {
     }
 }
 
-window.playState = { follow, setState, wake };
+/** The station's page in place of the idle screen. */
+function showPage() {
+    document.body.classList.remove('failed');
+    document.body.classList.add('playing');
+}
+
+/** The idle screen in place of the station's page, and its status line: ready, or why the last station stopped. */
+function showStatus(failed) {
+    setState('idle');
+    document.body.classList.remove('playing');
+    document.body.classList.toggle('failed', failed);
+    document.getElementById('status').textContent = failed
+        ? 'The station stopped: its stream could not be played. Pick it again, or another one, in RoRadio.'
+        : 'Ready to play';
+}
+
+window.playState = { follow, setState, showPage, showStatus, wake };
 }());

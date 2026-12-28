@@ -243,6 +243,7 @@ function run(
                         ERROR: 'ERROR',
                         MEDIA_FINISHED: 'MEDIA_FINISHED',
                         PAUSE: 'PAUSE',
+                        PLAYER_LOADING: 'PLAYER_LOADING',
                         PLAYER_LOAD_COMPLETE: 'PLAYER_LOAD_COMPLETE',
                         PLAYING: 'PLAYING',
                     },
@@ -1073,6 +1074,48 @@ test('the idle screen has no sign, and a late event of the player brings none', 
     assert.deepEqual(sign(did), ['', '']);
     playerEvent(did, 'PAUSE', 'PAUSED');
     assert.deepEqual(sign(did), ['', '']);
+});
+
+test('the end of a station that another one replaced leaves the new one on screen, its ring and its time to dim', () => {
+    const did = run([load('')]);
+    playerEvent(did, 'PLAYING', 'PLAYING');
+    // The framework's order on a switch: the new LOAD, then the old station's end, then the new one's own events.
+    did.within((more) => more([load('')]));
+    did.within(() => did.playerEvents.MEDIA_FINISHED({ endedReason: 'INTERRUPTED' }));
+    assert.equal(did.body.classList.has('playing'), true);
+    assert.deepEqual(sign(did), ['loading', 'Loading']);
+    assert.equal(did.timers.size, 1);
+    playerEvent(did, 'PLAYING', 'PLAYING');
+    assert.deepEqual(sign(did), ['', '']);
+    assert.equal(did.timers.size, 1);
+});
+
+test('a station replaced before it sounded ends as an error: the new one, loading, is on screen all the same', () => {
+    const did = run([load('')]);
+    did.within((more) => more([load('')]));
+    did.within(() => did.playerEvents.MEDIA_FINISHED({ endedReason: 'ERROR' }));
+    playerEvent(did, 'PLAYER_LOADING', 'BUFFERING');
+    assert.equal(did.body.classList.has('playing'), true);
+    assert.equal(did.body.classList.has('failed'), false);
+    assert.deepEqual(sign(did), ['loading', 'Loading']);
+    assert.equal(did.timers.size, 1);
+    // The new station's own failure still says so.
+    did.within(() => did.playerEvents.MEDIA_FINISHED({ endedReason: 'ERROR' }));
+    assert.equal(did.body.classList.has('failed'), true);
+    assert.equal(did.timers.size, 0);
+});
+
+test('a song update that brings the station back from the idle screen brings its sign and its time to dim too', () => {
+    for (const [state, expected] of [['PLAYING', ['', '']], ['BUFFERING', ['loading', 'Loading']], ['PAUSED', ['paused', 'Paused']]]) {
+        const did = run([load('')]);
+        did.within(() => did.playerEvents.ERROR({}));
+        assert.equal(did.timers.size, 0);
+        did.playerState = state;
+        did.within((more) => more([update('')]));
+        assert.equal(did.body.classList.has('playing'), true);
+        assert.deepEqual(sign(did), expected, state);
+        assert.equal(did.timers.size, 1, state);
+    }
 });
 
 test('the screen dims after five minutes with nothing pressed; a press brightens it, a new song or buffering does not', () => {
