@@ -1462,13 +1462,13 @@ test('a logo that does not load leaves no broken-picture sign after one that did
         media: { metadata: { title: 'Song', images: [{ url: `${origin}/${name}.png` }] }, customData: '{"station":"Radio Test"}' },
     }));
     const visibility = () => evaluate('getComputedStyle(document.getElementById("cover")).visibility');
-    await load('logos/kissfm');
+    await load('logos/Profm');
     await waitFor(() => evaluate('document.getElementById("cover").hasAttribute("src")'), 'the first logo');
     assert.equal(await visibility(), 'visible');
     await load('no-such-logo');
     await waitFor(() => evaluate('!document.getElementById("cover").hasAttribute("src")'), 'the missing logo to be given up');
     assert.equal(await visibility(), 'hidden');
-    await load('logos/kissfm');
+    await load('logos/Profm');
     await waitFor(async () => (await visibility()) === 'visible', 'the logo that loads again');
 });
 
