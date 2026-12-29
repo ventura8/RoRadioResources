@@ -37,4 +37,6 @@ states that the idle timeout is on, and a test holds the real framework to the t
   on, is paused, resumed, replaced and stopped, with the signs and the idle times at each step; a station replaced
   while it plays and while it still loads, with the page on screen and its time to dim checked; an address that answers
   404; the signs and the dimmed page at four screen sizes, with contrast, overlap and accessibility measured.
-- Not yet seen on a real Cast device.
+- On a Google TV Streamer, in the device's own web engine with a stand-in for the Cast connection (2026-12-29): every
+  state above, 60 frames a second while the ring turns and while the page is dimmed, no script error. A device loads
+  only the published page, so the first real cast comes after the merge.
