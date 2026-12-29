@@ -22,6 +22,14 @@ class LogoFilesTest(unittest.TestCase):
                 self.assertEqual(image.format, FORMATS.get(path.suffix.lower()), "the format the extension names")
                 image.load()
 
+    def test_banat_fm_keeps_a_margin_a_rounded_tile_cannot_cut(self) -> None:
+        """Its lettering runs along the picture's bottom edge: the tile's rounded corner cut the S of SOUND."""
+        with Image.open(LOGOS / "banat-fm.png") as image:
+            left, top, right, bottom = image.convert("RGBA").getchannel("A").getbbox()
+            margins = (left / image.width, top / image.height, 1 - right / image.width, 1 - bottom / image.height)
+        # From 5 % on, the apps no longer take it for a picture that fills its square, trimmed and drawn to the edge.
+        self.assertGreaterEqual(min(margins), 0.05)
+
 
 if __name__ == "__main__":
     unittest.main()
