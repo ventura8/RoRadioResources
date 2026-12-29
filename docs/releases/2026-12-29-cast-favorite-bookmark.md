@@ -11,6 +11,8 @@ screen stays as it was.
   reaches the page. The button that has the focus carries a white ring.
 - A press asks the app for the other state. The sign changes when the app has done it, so it never shows something the
   app did not save. With several phones connected, only the one whose station plays acts on a press.
+- A press that arrives twice within a moment counts once. An undo, or a press for the next song or station, counts at
+  once, however soon it comes.
 - For tests only (a test sender's `"rects": true`): the page reports every key it gets, declares `LIKE`, and reports the
   user action a device makes of it.
 

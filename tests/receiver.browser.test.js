@@ -318,6 +318,8 @@ function serve(withPage, before) {
             response.writeHead(200, { 'content-type': 'image/png' });
             response.end(white);
         } else if (request.url.startsWith('/stream/')) {
+            // Counted as they arrive: the page's own list has a stream only once its answer has ended.
+            server.streams += request.url === '/stream/go' ? 0 : 1;
             stream(request, response);
         } else if (request.url.startsWith('/img/')) {
             response.writeHead(200, { 'content-type': 'image/png' });
@@ -327,6 +329,7 @@ function serve(withPage, before) {
             response.end();
         }
     });
+    server.streams = 0;
     return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
@@ -574,7 +577,7 @@ async function open(withPage = page, before = null) {
         throw e;
     }
 
-    return { errors, evaluate, close, send: browser.send, origin: `http://127.0.0.1:${server.address().port}` };
+    return { errors, evaluate, close, send: browser.send, streams: () => server.streams, origin: `http://127.0.0.1:${server.address().port}` };
 }
 
 /** What the page shows. */
@@ -1382,6 +1385,23 @@ test('the favorite and the bookmark: shown, tapped and reached by keys, at each 
         });
     }
 
+    await t.test('the check itself: a button past either side of the song\'s column is a cut one', async () => {
+        await show(sizes[0], { favorite: true, saved: false });
+        const beyond = (side) => evaluate(`(() => {
+            const button = document.getElementById('bookmark');
+            button.style.transform = '';
+            const [box, column] = [button, document.getElementById('song')].map((e) => e.getBoundingClientRect());
+            button.style.transform = 'translateX(' + (column.${side} - box.${side} + ${side === 'right' ? 10 : -10}) + 'px)';
+        })()`);
+        for (const side of ['right', 'left']) {
+            await beyond(side);
+            assert.ok((await problems(session, sizes[0])).some((problem) => problem.startsWith('#bookmark is cut')), side);
+        }
+
+        await evaluate('document.getElementById("bookmark").style.transform = ""');
+        assert.deepEqual(await problems(session, sizes[0]), []);
+    });
+
     await t.test('a tap on a button is one press of it, and its sign waits for the app', async () => {
         const size = sizes[1];
         await show(size, { favorite: false, saved: true });
@@ -1486,9 +1506,10 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
 
     await t.test('a favorite goes to the app and back on the real player: its status names the item to update, and the stream plays on', async () => {
         const last = () => evaluate('device.statuses.at(-1)');
-        const starts = 'performance.getEntriesByType("resource").filter((entry) => entry.name.includes("/stream/")).length';
         const { currentItemId, mediaSessionId } = await last();
-        const started = await evaluate(starts);
+        assert.ok(Number.isInteger(currentItemId), `the status names the item: ${currentItemId}`);
+        const started = session.streams();
+        assert.ok(started > 0, 'the station was asked for');
         const update = async (favorite) => {
             const { media: playing } = station('start');
             await send({ type: 'QUEUE_UPDATE', items: [{ itemId: currentItemId, media: { ...playing, customData: JSON.stringify({ station: 'Radio Test', favorite }) } }] });
@@ -1501,7 +1522,7 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
         assert.deepEqual([press.customData.on, press.currentItemId, press.mediaSessionId], [true, currentItemId, mediaSessionId]);
         await update(true);
         assert.equal((await last()).mediaSessionId, mediaSessionId);
-        assert.equal(await evaluate(starts), started);
+        assert.equal(session.streams(), started, 'the stream was not asked for again');
     });
 
     await t.test('a stream that runs dry shows the ring again, and no timeout ends it', async () => {

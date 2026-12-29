@@ -35,9 +35,17 @@ function marksShown() {
     };
 }
 
-/** Calls `press` with a pressed button's name and the state the press asks for: the opposite of its sign. */
+/** What a button's state is of, as the page shows it: the station, or its song. */
+const ABOUT = { bookmark: ['stationName', 'title', 'artist'], favorite: ['stationName'] };
+
+/**
+ * Calls `press` with a pressed button's name and what the press asks for: the opposite of its sign ("on"), and "about",
+ * the station or song it is for.
+ */
 function onPress(press) {
-    NAMES.forEach((name) => byId(name).addEventListener('click', () => press(name, !marks[name])));
+    NAMES.forEach((name) => byId(name).addEventListener('click', () => {
+        press(name, { about: JSON.stringify(ABOUT[name].map((id) => byId(id).textContent)), on: !marks[name] });
+    }));
 }
 
 /** Enter on a button: the browser would click it as well, and again for as long as the key is held. */

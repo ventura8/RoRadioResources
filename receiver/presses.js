@@ -17,8 +17,8 @@ const STEP_GAP_MS = 600;
 const RETRY_MS = 1500;
 
 const seenRequests = new Map();
-/** When each button was pressed last; previous and next count as one, the station's. */
-const lastStepAt = new Map();
+/** When each button was pressed last and what for; previous and next count as one, the station's. */
+const lastSteps = new Map();
 const buttonOf = (name) => (name === 'favorite' || name === 'bookmark' ? name : 'station');
 let lastStepId = 0;
 
@@ -28,30 +28,34 @@ function pressKey(request, name) {
 }
 
 /**
- * Whether a press of `name` with `key` at `now` repeats one already stepped on: the same request within RETRY_MS, or any
- * press of that button within STEP_GAP_MS. A clock set back (the device synced its time) is no repeat.
+ * Whether a press at `now` repeats one already stepped on: the same request (`via`) within RETRY_MS, or a press of that
+ * button for the same (`wanted`) within STEP_GAP_MS. A clock set back (the device synced its time) is no repeat.
  */
-function isRepeat(name, key, now) {
+function isRepeat({ name, via, wanted }, now) {
     const within = (at, span) => now >= at && now - at < span;
-    const resent = Boolean(key) && seenRequests.has(key) && within(seenRequests.get(key), RETRY_MS);
-    return resent || within(lastStepAt.get(buttonOf(name)), STEP_GAP_MS);
+    const resent = Boolean(via) && seenRequests.has(via) && within(seenRequests.get(via), RETRY_MS);
+    const last = lastSteps.get(buttonOf(name));
+    return resent || (last?.wanted === wanted && within(last.at, STEP_GAP_MS));
 }
 
 /**
  * A press for the app: its name and number, numbered upwards, with what else it says (`more`), or {"skipped"} for a repeat.
- * "via" names the request that made it, for the on-device test (older apps read only step and stepId).
+ * "via" names the request that made it, for the on-device test (older apps read only step and stepId). A favorite or
+ * bookmark press asks for a state (`more.on`) of a station or a song (`about`, not told to the app): one that asks for
+ * something else (an undo, the next song) is a new press however soon it comes. A previous or next has neither.
  */
-function take(name, request, more) {
+function take(name, request, { about = '', ...more } = {}) {
     const via = pressKey(request, name);
     const now = Date.now();
-    const repeat = isRepeat(name, via, now);
+    const wanted = `${more.on} ${about}`;
+    const repeat = isRepeat({ name, via, wanted }, now);
     // Each resend starts a resend's time again: a controller resending for longer than RETRY_MS never steps twice.
     seenRequests.set(via, now);
     if (repeat) {
         return { skipped: name, via };
     }
 
-    lastStepAt.set(buttonOf(name), now);
+    lastSteps.set(buttonOf(name), { at: now, wanted });
     lastStepId = Math.max(now, lastStepId + 1);
     return { ...more, step: name, stepId: lastStepId, via };
 }

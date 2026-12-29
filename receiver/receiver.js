@@ -177,7 +177,7 @@ const { handleKey, marksShown, onPress, showMarks } = window.songButtons;
  * A press asks the app for a state ("on"), not for a change: every connected sender hears it, the one whose station plays
  * here acts on it, and a press that arrives twice never undoes itself. The sign changes when that app sends its new data.
  */
-onPress((name, on) => step(name, null, { on }));
+onPress((name, asked) => step(name, null, asked));
 
 /** The loading and paused signs, and the wandering of a screen that stands still (receiver/play-state.js). */
 const { follow, setState, showPage, showStatus, wake } = window.playState;

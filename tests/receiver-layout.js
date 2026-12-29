@@ -45,12 +45,14 @@ const MEASURE = `(() => {
         const hides = style.overflow !== 'visible';
         const overflows = hides && (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1);
         // Inside the song's column (which hides what passes it), a text past the column's bottom is cut too.
-        const column = element.closest('#song');
-        const clipped = Boolean(column) && r.bottom > column.getBoundingClientRect().bottom + 1;
+        const column = element.closest('#song')?.getBoundingClientRect();
+        const clipped = Boolean(column) && r.bottom > column.bottom + 1;
+        // A text wraps within the column; a sign's box may pass its sides, where the column cuts it as well.
+        const beside = Boolean(column) && (r.right > column.right + 1 || r.left < column.left - 1);
         return [{
             selector, text, sign, left: r.left, top: r.top, right: r.right, bottom: r.bottom,
             fontSize: parseFloat(style.fontSize), fontWeight: Number(style.fontWeight), color: style.color,
-            cut: (text && (overflows || clamped || clipped)) || (sign && clipped),
+            cut: (text && (overflows || clamped || clipped)) || (sign && (clipped || beside)),
         }];
     });
 })()`;

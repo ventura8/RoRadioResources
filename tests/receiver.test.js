@@ -911,7 +911,8 @@ test('no playback buttons of its own: the system media bar has previous / pause 
     assert.equal(did.elements.next, undefined);
     assert.equal(did.elements.playPause, undefined);
     assert.deepEqual([...html.matchAll(/<button id="(\w+)"/g)].map(([, id]) => id), ['favorite', 'bookmark']);
-    assert.ok(html.indexOf('<script src="song-buttons.js"></script>') < html.indexOf('<script src="receiver.js"></script>'));
+    const [buttonsAt, receiverAt] = ['song-buttons.js', 'receiver.js'].map((file) => html.indexOf(`<script src="${file}"></script>`));
+    assert.ok(buttonsAt >= 0 && receiverAt > buttonsAt, `the buttons' script at ${buttonsAt}, the receiver's at ${receiverAt}`);
 });
 
 /** The page's two buttons as they are: hidden, or on / off. */
@@ -962,6 +963,38 @@ test('a press asks the app for the other state, once, and the sign waits for the
     assert.deepEqual(buttons(did), ['true', 'false']);
     tap('favorite', 1000);
     assert.deepEqual(sent().at(-1), ['favorite', false]);
+});
+
+test('a press right after another is a repeat only when it asks for the same: an undo, a new song and a new station are not', () => {
+    const now = (title, station, favorite, saved) => ({ type: 'LOAD', request: { media: { metadata: { title, artist: 'A band' }, customData: JSON.stringify({ station, favorite, saved }) } } });
+    const did = run([now('One', 'Pro FM', false, false)]);
+    const sent = () => did.broadcasts.map(({ customData }) => [customData.step, customData.on]);
+    const tap = (id) => did.within(() => {
+        did.clock += 50;
+        did.elements[id].listeners.click();
+    });
+    /** The app's data drawn 10 ms later, then a press 50 ms after it. */
+    const then = (data, id) => {
+        did.within((more) => more([{ ...data, gap: 10 }]));
+        tap(id);
+    };
+    tap('favorite');
+    tap('favorite');
+    assert.deepEqual(sent(), [['favorite', true]], 'one press that came twice');
+    then(now('One', 'Pro FM', true, false), 'favorite');
+    assert.deepEqual(sent().slice(1), [['favorite', false]], 'the undo');
+    tap('favorite');
+    assert.equal(sent().length, 2, 'the undo that came twice');
+    then(now('One', 'Kiss FM', true, false), 'favorite');
+    assert.deepEqual(sent().slice(2), [['favorite', false]], 'another station');
+    then(now('Two', 'Kiss FM', true, false), 'favorite');
+    assert.equal(sent().length, 3, 'a new song is the same station');
+
+    tap('bookmark');
+    tap('bookmark');
+    assert.deepEqual(sent().slice(3), [['bookmark', true]]);
+    then(now('Three', 'Kiss FM', true, false), 'bookmark');
+    assert.deepEqual(sent().slice(4), [['bookmark', true]], 'the next song');
 });
 
 /** Presses `key` on the page; whether its default was prevented. */
