@@ -177,7 +177,7 @@ function Test-Layout($Shown, [string]$Png) {
                 }
             }
         }
-        foreach ($b in $boxes | Where-Object { $_.id -notin @('cover', 'station') }) {
+        foreach ($b in $boxes | Where-Object { $_.id -notin @('cover', 'station', 'favorite', 'bookmark') }) {
             $color = @([regex]::Matches($b.color, '[\d.]+') | ForEach-Object { [double]$_.Value })
             $alpha = @(1.0, $color[3])[[int]($color.Count -gt 3)]
             # The background under the text: the median pixel of its box (the glyphs are the minority of a text box;

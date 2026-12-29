@@ -6,7 +6,9 @@
 'use strict';
 
 /** The leaves an on-device test measures on the device's own screenshot. */
-const LEAVES = ['cover', 'stationName', 'title', 'artist', 'release', 'yearLine', 'captionText'];
+const LEAVES = ['cover', 'stationName', 'favorite', 'bookmark', 'title', 'artist', 'release', 'yearLine', 'captionText'];
+/** The ones without words of their own. */
+const WORDLESS = ['station', 'cover', 'favorite', 'bookmark'];
 
 /** False when the element or anything around it is fully see-through: opacity is not inherited, its effect is. */
 function isDrawn(element) {
@@ -38,7 +40,7 @@ function layoutNow() {
             rects[id] = {
                 box: [box.left, box.top, box.right, box.bottom],
                 color: getComputedStyle(byId(id)).color,
-                text: id === 'station' || id === 'cover' ? '' : byId(id).textContent,
+                text: WORDLESS.includes(id) ? '' : byId(id).textContent,
             };
         }
     }

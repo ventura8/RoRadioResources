@@ -207,6 +207,8 @@ const ownFiles = {
     '/receiver/layout-report.js': 'text/javascript; charset=utf-8',
     '/receiver/fit.js': 'text/javascript; charset=utf-8',
     '/receiver/play-state.js': 'text/javascript; charset=utf-8',
+    '/receiver/presses.js': 'text/javascript; charset=utf-8',
+    '/receiver/song-buttons.js': 'text/javascript; charset=utf-8',
     '/receiver/icon.png': 'image/png',
 };
 
@@ -776,7 +778,8 @@ test('the receiver page in Chrome with the real Cast framework', { timeout: 3000
             assert.ok(box.bottom <= 0.72, `${box.id} ends at ${(box.bottom * 100).toFixed(1)} % of the height, above the bar`);
         }
 
-        assert.equal(await evaluate('document.querySelectorAll("button").length'), 0);
+        // An app that sends no favorite and no bookmark gets none of the page's two buttons.
+        assert.equal(await evaluate('[...document.querySelectorAll("button")].filter((b) => b.checkVisibility()).length'), 0);
         await evaluate('document.body.classList.remove("touch")');
     });
 
@@ -1313,6 +1316,120 @@ test('layout and accessibility in every state, at 1920 x 1080, on the tablet (25
     });
 
     await t.test('no error from our script in any state', () => {
+        assert.deepEqual(session.errors, []);
+    });
+});
+
+test('the favorite and the bookmark: shown, tapped and reached by keys, at each size', { timeout: 180000 }, async (t) => {
+    const session = await open();
+    t.after(() => session.close());
+    const { evaluate, origin, send } = session;
+    const image = (name) => ({ url: `${origin}/logos/${name}.png` });
+    const songMedia = (marks, caption = '') => ({
+        metadata: { title: 'A summer song', artist: 'A band featuring a singer', albumName: 'Single', releaseDate: '2025', images: [image('90er-stream'), image('Profm')] },
+        customData: JSON.stringify({ station: 'Pro FM', previous: true, next: true, caption, ...marks }),
+    });
+    const sizes = [
+        { name: '1920x1080', width: 1920, height: 1080, touch: false },
+        { name: '1280x800-touch', width: 1280, height: 800, touch: true },
+        { name: '1024x600-touch', width: 1024, height: 600, touch: true },
+        { name: '800x1280-touch', width: 800, height: 1280, touch: true },
+        { name: '1080x1920', width: 1080, height: 1920, touch: false },
+    ];
+    // RECEIVER_SHOTS: a folder that gets a picture of each state, to look at.
+    const shot = async (name) => {
+        if (process.env.RECEIVER_SHOTS) {
+            const { data } = await send('Page.captureScreenshot', { format: 'png' });
+            fs.writeFileSync(path.join(process.env.RECEIVER_SHOTS, `${name}.png`), Buffer.from(data, 'base64'));
+        }
+    };
+    const looks = `(() => ['favorite', 'bookmark'].map((id) => {
+        const button = document.getElementById(id);
+        return button.checkVisibility() ? { pressed: button.getAttribute('aria-pressed'), fill: getComputedStyle(button.firstElementChild).fill } : null;
+    }))()`;
+    const [off, on] = [{ pressed: 'false', fill: 'none' }, { pressed: 'true', fill: 'rgb(255, 255, 255)' }];
+    const show = async (size, marks, caption) => {
+        await resize(session, size.width, size.height);
+        await evaluate(`document.body.classList.toggle('touch', ${size.touch})`);
+        await evaluate(intercept('LOAD', { media: songMedia(marks, caption) }));
+        await pause(1200);
+    };
+    const pressed = async () => (await evaluate('window.probe')).broadcasts.map(({ step, on: wanted }) => [step, wanted]);
+    const key = async (name) => {
+        await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: name, windowsVirtualKeyCode: { ArrowLeft: 37, ArrowRight: 39, Enter: 13 }[name] });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: name });
+    };
+
+    for (const size of sizes) {
+        await t.test(`${size.name}: both off, both on, only a favorite, and with a caption: nothing overlaps, is cut or too small`, async () => {
+            for (const [name, marks, caption, expected] of [
+                ['off', { favorite: false, saved: false }, '', [off, off]],
+                ['on', { favorite: true, saved: true }, '', [on, on]],
+                ['station-only', { favorite: true }, '', [on, null]],
+                ['caption', { favorite: true, saved: false }, 'Live words that are being said on the station right now', [on, off]],
+            ]) {
+                await show(size, marks, caption);
+                assert.deepEqual(await evaluate(looks), expected, name);
+                await shot(`${size.name}-${name}`);
+                assert.deepEqual(await problems(session, size), [], name);
+            }
+
+            // The last state had a caption: the buttons take no room from it, it shows whenever it does without them.
+            const captionShown = 'document.getElementById("captions").checkVisibility()';
+            const withButtons = await evaluate(captionShown);
+            await show(size, {}, 'Live words that are being said on the station right now');
+            assert.equal(withButtons, await evaluate(captionShown));
+        });
+    }
+
+    await t.test('a tap on a button is one press of it, and its sign waits for the app', async () => {
+        const size = sizes[1];
+        await show(size, { favorite: false, saved: true });
+        const before = (await pressed()).length;
+        for (const id of ['favorite', 'bookmark']) {
+            const [x, y] = await evaluate(`(() => { const r = document.getElementById('${id}').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+            await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+            await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            await waitFor(async () => (await evaluate('window.probe')).broadcasts.at(-1)?.step === id, `the press of ${id}`);
+        }
+
+        assert.deepEqual((await pressed()).slice(before), [['favorite', true], ['bookmark', false]]);
+        assert.deepEqual(await evaluate(looks), [off, on]);
+        await evaluate(intercept('QUEUE_UPDATE', updateRequest(songMedia({ favorite: true, saved: false }))));
+        assert.deepEqual(await evaluate(looks), [on, off]);
+    });
+
+    await t.test('real keys: left and right move a focus that shows, Enter is one press', async () => {
+        await show(sizes[0], { favorite: true, saved: false });
+        const before = (await pressed()).length;
+        const focus = `(() => { const e = document.activeElement; return { id: e.id, ring: getComputedStyle(e).outlineStyle, wide: parseFloat(getComputedStyle(e).outlineWidth) }; })()`;
+        await key('ArrowRight');
+        await key('ArrowRight');
+        const at = await evaluate(focus);
+        assert.equal(at.id, 'bookmark');
+        assert.ok(at.ring === 'solid' && at.wide >= 3, JSON.stringify(at));
+        await shot('1920x1080-focus');
+        await key('Enter');
+        await pause(700);
+        assert.deepEqual((await pressed()).slice(before), [['bookmark', true]]);
+        await key('ArrowLeft');
+        assert.equal((await evaluate(focus)).id, 'favorite');
+    });
+
+    await t.test('the test mode with the real framework: LIKE declared, user actions intercepted, and both gone after it', async () => {
+        const last = 'window.probe.commands.at(-1) & cast.framework.messages.Command.LIKE';
+        assert.equal(await evaluate(last), 0);
+        assert.equal(await evaluate('Boolean(window.interceptors.USER_ACTION)'), false);
+        await show(sizes[0], { favorite: true, rects: true });
+        assert.ok((await evaluate(last)) > 0);
+        assert.equal(await evaluate(intercept('USER_ACTION', { userAction: 'LIKE' })), 'request');
+        const { rects } = (await evaluate('window.probe')).shown;
+        assert.ok(rects.favorite.box[2] > rects.favorite.box[0]);
+        assert.equal(rects.bookmark, undefined);
+        await show(sizes[0], { favorite: true });
+        assert.equal(await evaluate(last), 0);
+        assert.equal(await evaluate('window.interceptors.USER_ACTION'), null);
+        assert.deepEqual((await evaluate('window.probe')).interceptorErrors, []);
         assert.deepEqual(session.errors, []);
     });
 });
