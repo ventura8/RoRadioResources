@@ -1484,6 +1484,26 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
         await until((sign) => !sign.shown && sign.word === '', 'the ring to go');
     });
 
+    await t.test('a favorite goes to the app and back on the real player: its status names the item to update, and the stream plays on', async () => {
+        const last = () => evaluate('device.statuses.at(-1)');
+        const starts = 'performance.getEntriesByType("resource").filter((entry) => entry.name.includes("/stream/")).length';
+        const { currentItemId, mediaSessionId } = await last();
+        const started = await evaluate(starts);
+        const update = async (favorite) => {
+            const { media: playing } = station('start');
+            await send({ type: 'QUEUE_UPDATE', items: [{ itemId: currentItemId, media: { ...playing, customData: JSON.stringify({ station: 'Radio Test', favorite }) } }] });
+            await waitFor(() => evaluate(`document.getElementById('favorite').getAttribute('aria-pressed') === '${favorite}' && document.getElementById('favorite').checkVisibility()`), `the star ${favorite}`);
+        };
+        await update(false);
+        await evaluate('document.getElementById("favorite").click()');
+        const press = await waitFor(() => evaluate('device.statuses.findLast((status) => status.customData?.step === "favorite")'), 'the press');
+        // The app updates the item its newest status names: a press that named none would leave its answer unsent.
+        assert.deepEqual([press.customData.on, press.currentItemId, press.mediaSessionId], [true, currentItemId, mediaSessionId]);
+        await update(true);
+        assert.equal((await last()).mediaSessionId, mediaSessionId);
+        assert.equal(await evaluate(starts), started);
+    });
+
     await t.test('a stream that runs dry shows the ring again, and no timeout ends it', async () => {
         await until((sign) => sign.shown && sign.word === 'Loading', 'the ring');
         assert.equal(await playerState(), 'BUFFERING');
