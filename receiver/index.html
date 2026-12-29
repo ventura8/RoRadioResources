@@ -160,6 +160,11 @@
             box-shadow: none;
         }
 
+        /* A picture that did not load: its place stays empty, without the browser's broken-picture sign. */
+        #cover:not([src]) {
+            visibility: hidden;
+        }
+
         /* No cover for the song: the station's own logo in its place, whole, as it is drawn. */
         #cover.logo {
             object-fit: contain;
