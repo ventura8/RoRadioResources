@@ -1118,7 +1118,7 @@ test('a song update that brings the station back from the idle screen brings its
     }
 });
 
-test('the screen dims after five minutes with nothing pressed; a press brightens it, a new song or buffering does not', () => {
+test('the screen wanders after five minutes with nothing pressed; a press puts it back, a new song or buffering does not', () => {
     const did = run([]);
     assert.equal(did.timers.size, 0, 'the idle screen moves on its own');
     did.within((more) => more([load('')]));
