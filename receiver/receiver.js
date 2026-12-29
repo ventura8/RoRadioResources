@@ -208,7 +208,7 @@ function step(name, request) {
     report({ step: name, stepId: lastStepId, via: key });
 }
 
-/** The loading and paused signs, and the dimming of a screen that stands still (receiver/play-state.js). */
+/** The loading and paused signs, and the wandering of a screen that stands still (receiver/play-state.js). */
 const { follow, setState, showPage, showStatus, wake } = window.playState;
 
 /**
@@ -335,7 +335,7 @@ function show(media) {
 function updateSong(media) {
     show(media);
     // A song that brings the page back from the idle screen (after a failure the player got over) has a sign, and a
-    // time to dim, too.
+    // time to wander, too.
     follow(player.getPlayerState());
     const playing = player.getMediaInformation();
     if (playing) {
@@ -480,7 +480,7 @@ context.addEventListener(cast.framework.system.EventType.READY, markTouch);
 markTouch();
 // The touch layout and the screen's size change the room a text has: fitted again.
 window.addEventListener('resize', fitSong);
-// A touch on a dimmed display brightens it.
+// A touch on a wandering page puts it back in its place.
 window.addEventListener('pointerdown', wake);
 
 // The page's own media element: with Google's cast-media-player a touch display drew its default audio UI (the

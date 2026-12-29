@@ -1,12 +1,12 @@
 // Copyright 2026 Sergiu Alexandrescu
 // What the cast screen says about the stream, and how it spares the screen it stands on: a ring over the cover while
-// the station loads or buffers, two bars while it is paused; and after five minutes with nothing pressed the page dims
-// and its content wanders a little (class "resting"), so a cover that stands for hours does not burn into a television.
-// The signs and the dimming are drawn by receiver/index.html's styles. Loaded there before receiver.js.
+// the station loads or buffers, two bars while it is paused; and after five minutes with nothing pressed the page's
+// content wanders a little (class "resting"), so a cover that stands for hours does not burn into a television. It never
+// dims: the song stays readable. The signs and the wandering are drawn by receiver/index.html's styles. Loaded there before receiver.js.
 (function playState() {
 'use strict';
 
-/** The page dims after this long with no station started, paused or resumed and no touch. A new song does not count. */
+/** The page wanders after this long with no station started, paused or resumed and no touch. A new song does not count. */
 const REST_AFTER_MS = 300000;
 /** What each sign says to a screen reader; a state without a sign says nothing. */
 const LABELS = { loading: 'Loading', paused: 'Paused' };
@@ -17,7 +17,7 @@ const SIGNED = { BUFFERING: 'loading', PAUSED: 'paused', PLAYING: 'playing' };
 let state = 'idle';
 let restTimer = null;
 
-/** The page at full brightness, and its time to dim started again while a station is on screen. */
+/** The page in its own place, and its time to wander started again while a station is on screen. */
 function wake() {
     clearTimeout(restTimer);
     document.body.classList.remove('resting');

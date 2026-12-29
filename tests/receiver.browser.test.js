@@ -1377,7 +1377,7 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
         assert.equal(await evaluate('document.body.classList.contains("resting")'), true);
     });
 
-    await t.test('it plays on: no ring, the page still dimmed, and hours of playing never end it', async () => {
+    await t.test('it plays on: no ring, the page still wandering, and hours of playing never end it', async () => {
         await goOn();
         await until((sign) => !sign.shown && sign.word === '', 'the ring to go');
         assert.equal(await playerState(), 'PLAYING');
@@ -1424,7 +1424,7 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
         await onScreen('while the second station plays');
     });
 
-    await t.test('the second station dims after its five minutes, and its next song keeps it dimmed', async () => {
+    await t.test('the second station wanders after its five minutes, and its next song keeps it wandering', async () => {
         await waitFor(async () => (await timers()).length === 1, 'the page\'s own time to dim alone');
         assert.deepEqual(await timers(), [5]);
         await evaluate('device.pass(5)');
@@ -1540,7 +1540,7 @@ test('the real player: a station replaced before it sounded, and one that fails'
     });
 });
 
-test('the signs and the dimmed page, at each size', { timeout: 180000 }, async (t) => {
+test('the signs and the wandering page, at each size', { timeout: 180000 }, async (t) => {
     const session = await open();
     t.after(() => session.close());
     const { evaluate, origin } = session;
@@ -1574,10 +1574,15 @@ test('the signs and the dimmed page, at each size', { timeout: 180000 }, async (
             }
         });
 
-        await t.test(`${size.name}: dimmed, at each end of its way: on screen, above the system bar, readable`, async () => {
+        await t.test(`${size.name}: wandering, at each end of its way: at full brightness, on screen, above the system bar, readable`, async () => {
             await evaluate('window.playState.setState("playing")');
+            const brightness = '["main", "#backdrop"].map((part) => getComputedStyle(document.querySelector(part)).opacity)';
+            await waitFor(async () => (await evaluate(brightness)).every((opacity) => opacity === '1'), 'the page at full brightness');
             await evaluate('document.body.classList.add("resting")');
-            await waitFor(() => evaluate('getComputedStyle(document.querySelector("main")).opacity === "0.65"'), 'the page to be dimmed');
+            await waitFor(() => evaluate('document.querySelector("main").getAnimations().some((a) => a.animationName === "rest")'), 'the page to wander');
+            // Longer than the two seconds in which the page once faded.
+            await new Promise((resolve) => { setTimeout(resolve, 2200); });
+            assert.deepEqual(await evaluate(brightness), ['1', '1']);
             for (const share of [0, 0.25, 0.5, 0.75, 0.999]) {
                 await evaluate(`(() => {
                     const move = document.querySelector('main').getAnimations().find((a) => a.animationName === 'rest');
@@ -1587,13 +1592,12 @@ test('the signs and the dimmed page, at each size', { timeout: 180000 }, async (
                 assert.deepEqual(await problems(session, size), [], `at ${share}`);
             }
 
-            assert.equal(await evaluate('getComputedStyle(document.querySelector("main")).opacity'), '0.65');
             await evaluate('window.playState.wake()');
             assert.equal(await evaluate('document.querySelector("main").getAnimations().some((a) => a.animationName === "rest")'), false);
         });
     }
 
-    await t.test('a device that asks for reduced motion: the ring stands still, the dimmed page jumps instead of gliding', async () => {
+    await t.test('a device that asks for reduced motion: the ring stands still, the wandering page jumps instead of gliding', async () => {
         await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
         await evaluate('window.playState.setState("loading"); document.body.classList.add("resting")');
         const motion = await evaluate(`({

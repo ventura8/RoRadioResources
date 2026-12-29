@@ -121,9 +121,6 @@
 
             /* The cover and the song from the same top: the station's logo level with the cover's top edge. */
             align-items: start;
-
-            /* To and from the dimmed page (body.resting). */
-            transition: opacity 2s ease;
         }
 
         /* No caption band: no gap for it either, or a full-height cover ran past the safe area (2560 x 1080). */
@@ -536,17 +533,12 @@
         }
 
         /*
-         * Nothing pressed for five minutes (receiver/play-state.js): the page dims and its content wanders, 1.5 % of the
-         * height each way in four minutes, inside the safe area and above a touch display's media bar. The backdrop dims
-         * more than the text, so the text keeps its contrast.
+         * Nothing pressed for five minutes (receiver/play-state.js): the content wanders, 1.5 % of the height each way
+         * in four minutes, inside the safe area and above a touch display's media bar, so nothing burns into the screen. It
+         * keeps its full brightness: the listener reads the song from across the room (owner, 2026-12-29).
          */
         body.resting main {
-            opacity: 0.65;
             animation: rest 240s ease-in-out infinite alternate;
-        }
-
-        body.resting #backdrop {
-            opacity: 0.35;
         }
 
         @keyframes rest {
@@ -675,8 +667,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            #backdrop,
-            main {
+            #backdrop {
                 transition: none;
             }
 
