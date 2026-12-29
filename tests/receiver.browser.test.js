@@ -1454,6 +1454,24 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
     });
 });
 
+test('a logo that does not load leaves no broken-picture sign after one that did', { timeout: 60000 }, async (t) => {
+    const session = await open();
+    t.after(() => session.close());
+    const { evaluate, origin } = session;
+    const load = (name) => evaluate(intercept('LOAD', {
+        media: { metadata: { title: 'Song', images: [{ url: `${origin}/${name}.png` }] }, customData: '{"station":"Radio Test"}' },
+    }));
+    const visibility = () => evaluate('getComputedStyle(document.getElementById("cover")).visibility');
+    await load('logos/Profm');
+    await waitFor(() => evaluate('document.getElementById("cover").hasAttribute("src")'), 'the first logo');
+    assert.equal(await visibility(), 'visible');
+    await load('no-such-logo');
+    await waitFor(() => evaluate('!document.getElementById("cover").hasAttribute("src")'), 'the missing logo to be given up');
+    assert.equal(await visibility(), 'hidden');
+    await load('logos/Profm');
+    await waitFor(async () => (await visibility()) === 'visible', 'the logo that loads again');
+});
+
 test('the real player: a station left paused ends the receiver after its 20 minutes', { timeout: 60000 }, async (t) => {
     const session = await open(page, castDevice);
     t.after(() => session.close());
