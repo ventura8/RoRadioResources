@@ -180,7 +180,7 @@ const { handleKey, marksShown, onPress, showMarks } = window.songButtons;
 onPress((name, asked) => step(name, null, asked));
 
 /** The loading and paused signs, and the wandering of a screen that stands still (receiver/play-state.js). */
-const { follow, setState, showPage, showStatus, wake } = window.playState;
+const { follow, setState, showPage, showStatus, wake, watchPause } = window.playState;
 
 /**
  * What the screen shows, for the senders: {"title", "artist", "station", "caption", "logo", "cover", "steps",
@@ -485,6 +485,9 @@ window.addEventListener('keydown', (event) => {
 
 // The page's own media element: with Google's cast-media-player a touch display drew its default audio UI (the
 // station's name twice, no logo) over this page (Pixel Tablet, 2026-11-14).
+// Watched before the framework has it, so the page hears of a new stream first.
+const onStatus = watchPause(byId('media'));
+player.addEventListener(EventType.MEDIA_STATUS, () => onStatus(player.getPlayerState()));
 player.setMediaElement(byId('media'));
 
 const options = new cast.framework.CastReceiverOptions();

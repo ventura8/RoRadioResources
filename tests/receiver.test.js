@@ -92,6 +92,10 @@ function element() {
         click() {
             this.listeners.click();
         },
+        dispatchEvent({ type }) {
+            this.dispatched = [...(this.dispatched || []), type];
+            this.listeners[type]();
+        },
         setAttribute(name, value) {
             this.attributes[name] = value;
         },
@@ -251,6 +255,7 @@ function run(
                         BUFFERING: 'BUFFERING',
                         ERROR: 'ERROR',
                         MEDIA_FINISHED: 'MEDIA_FINISHED',
+                        MEDIA_STATUS: 'MEDIA_STATUS',
                         PAUSE: 'PAUSE',
                         PLAYER_LOADING: 'PLAYER_LOADING',
                         PLAYER_LOAD_COMPLETE: 'PLAYER_LOAD_COMPLETE',
@@ -1228,6 +1233,26 @@ test('a station shows the loading sign until it plays, and again while it buffer
     did.within((more) => more([load('')]));
     playerEvent(did, 'PLAYER_LOAD_COMPLETE', 'PAUSED');
     assert.deepEqual(sign(did), ['paused', 'Paused']);
+});
+
+test('a pause before the first sound: the media element, which had not started, fires its "pause" for the framework, once', () => {
+    const did = run([load('')]);
+    const { media } = did.elements;
+    const fired = () => media.dispatched || [];
+    const heard = (type) => did.within(() => media.listeners[type]());
+    playerEvent(did, 'MEDIA_STATUS', 'PAUSED');
+    assert.deepEqual(fired(), [], 'the station before it, while this one has no stream yet');
+    heard('loadedmetadata');
+    playerEvent(did, 'MEDIA_STATUS', 'PLAYING');
+    assert.deepEqual(fired(), []);
+    playerEvent(did, 'MEDIA_STATUS', 'PAUSED');
+    playerEvent(did, 'MEDIA_STATUS', 'PAUSED');
+    assert.deepEqual(fired(), ['pause'], 'once, whatever statuses follow');
+    // Started, the element tells of its pauses itself.
+    heard('loadedmetadata');
+    heard('play');
+    playerEvent(did, 'MEDIA_STATUS', 'PAUSED');
+    assert.deepEqual(fired(), ['pause']);
 });
 
 test('the idle screen has no sign, and a late event of the player brings none', () => {

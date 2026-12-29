@@ -1650,6 +1650,64 @@ test('the real player: a station left paused ends the receiver after its 20 minu
     assert.deepEqual(session.errors, []);
 });
 
+test('the real player: a pause before the first sound shows the bars, and a resume takes them away', { timeout: 60000 }, async (t) => {
+    const session = await open(page, castDevice);
+    t.after(() => session.close());
+    const { evaluate } = session;
+    const { goOn, playerState, send, station, timers, until } = onDevice(session);
+    const element = () => evaluate('(({ paused, readyState }) => ({ paused, readyState }))(document.getElementById("media"))');
+    await waitFor(async () => (await timers()).length > 0, 'the framework to be ready');
+    // The framework calls a station playing once Chrome knows its format, a moment before Chrome starts it. The pause is
+    // sent in that moment, as soon as the framework's own work is done: the media element, paused still, fires no event.
+    await evaluate(`(() => {
+        const player = cast.framework.CastReceiverContext.getInstance().getPlayerManager();
+        const loaded = () => {
+            player.removeEventListener(cast.framework.events.EventType.PLAYER_LOAD_COMPLETE, loaded);
+            queueMicrotask(() => {
+                window.atPause = { paused: document.getElementById('media').paused, state: player.getPlayerState() };
+                device.send({ type: 'PAUSE' });
+            });
+        };
+        player.addEventListener(cast.framework.events.EventType.PLAYER_LOAD_COMPLETE, loaded);
+    })()`);
+    await send(station('start'));
+    await waitFor(async () => (await playerState()) === 'PAUSED', 'the framework to pause the station');
+    assert.deepEqual(await evaluate('window.atPause'), { paused: true, state: 'PLAYING' });
+    await until((sign) => sign.shown && sign.word === 'Paused', 'the bars');
+    // A pause's 20 minutes to the receiver's end, not the 5 of the idle screen, which the framework had running.
+    await waitFor(async () => (await timers()).includes(20), 'the paused timeout');
+    assert.deepEqual(await timers(), [5, 20]);
+    // The sound arrives: the station stays paused, and says so.
+    await goOn();
+    await waitFor(async () => (await element()).readyState === 4, 'the sound to arrive');
+    assert.equal((await element()).paused, true);
+    assert.deepEqual(await evaluate(SIGN), { shown: true, word: 'Paused' });
+    await send({ type: 'PLAY' });
+    await until((sign) => !sign.shown && sign.word === '', 'the bars to go');
+    assert.equal(await playerState(), 'PLAYING');
+    // Another station from a pause: its ring, never the old one's bars again.
+    await send({ type: 'PAUSE' });
+    await until((sign) => sign.shown && sign.word === 'Paused', 'the bars again');
+    await evaluate(`(() => {
+        window.words = [];
+        new MutationObserver(() => window.words.push(document.getElementById('stateText').textContent))
+            .observe(document.getElementById('stateText'), { childList: true });
+    })()`);
+    await send(station('late-second'));
+    await until((sign) => sign.shown && sign.word === 'Loading', 'the ring of the second station');
+    await goOn();
+    await until((sign) => !sign.shown && sign.word === '', 'the second station to play');
+    assert.deepEqual(await evaluate('window.words'), ['Loading', '']);
+    // Paused while it loads: the ring until its stream is there, then the bars and a pause's 20 minutes too.
+    await send(station('late-third'));
+    await until((sign) => sign.shown && sign.word === 'Loading', 'the ring of the third station');
+    await send({ type: 'PAUSE' });
+    await goOn();
+    await until((sign) => sign.shown && sign.word === 'Paused', 'the third station\'s bars');
+    await waitFor(async () => (await timers()).includes(20), 'its paused timeout');
+    assert.deepEqual(session.errors, []);
+});
+
 test('the real player: a station replaced before it sounded, and one that fails', { timeout: 120000 }, async (t) => {
     const session = await open(page, castDevice);
     t.after(() => session.close());

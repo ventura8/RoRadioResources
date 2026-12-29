@@ -110,6 +110,8 @@ out of spelling on purpose: `RadioStationsData.json` and `docs/releases/` are st
 - On a station switch the framework reports the old station's end after the new LOAD: `INTERRUPTED` when it was
   playing, `ERROR` when it had not sounded yet, then `PLAYER_LOADING` for the new one. Neither may leave the idle
   screen up: check the visible screen, not only the sign's word.
+- A pause before a station's first sound fires no `pause` on the media element, and the framework then neither fires
+  `PAUSE` nor starts a pause's 20 minutes: `watchPause` in `receiver/play-state.js` fires it.
 - The receiver ends by the framework's own idle timeout: 5 minutes with no station, 20 minutes paused, never while a
   station plays or buffers again. `maxInactivity` is not that time: it is how long a silent sender (a phone asleep)
   keeps its connection.
