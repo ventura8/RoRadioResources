@@ -27,7 +27,7 @@
 
 <body>
   <h1>RoRadio privacy policy</h1>
-  <p class="updated">Last updated 24 December 2026. Applies to RoRadio for Windows desktop, the older Windows 10
+  <p class="updated">Last updated 29 December 2026. Applies to RoRadio for Windows desktop, the older Windows 10
     app and Xbox in the Microsoft Store, RoRadio for Android phones, tablets, TV, Android Auto, cars with
     Android Automotive OS and Wear OS watches on Google Play, and RoRadio for Linux. The sections below apply
     when your app offers the feature.</p>
@@ -171,6 +171,28 @@
     While you are signed in, RoRadio can also send the image address it found for a song or an artist to the service,
     which shares it with other listeners without saying who sent it. Your device downloads images from their hosts.
     Opening an article gives its address to your browser. On Wear OS you can open it on the paired phone.</p>
+
+  <h2 id="lyrics">Song lyrics (2.7.3 and later)</h2>
+  <p>In the full-screen player, RoRadio can show the words of the song that is playing. To find them, the app sends the
+    song's artist and title to RoRadio's own service, which runs on Cloudflare. The service asks LRCLIB (lrclib.net), a
+    public collection of lyrics. LRCLIB receives the artist and title from our service. It does not receive your IP
+    address, your account or your installation identifier.</p>
+  <p>Like any web request, yours reaches our service with your IP address. The service uses it to limit how often one
+    address may ask. It keeps the words in memory for about ten minutes, so that listeners of the same song share one
+    request, and does not save them to a database. Cloudflare's technical logs of our service may keep the request,
+    including the artist and title and technical details such as your IP address, for up to 7 days. The app does not
+    save the words on your device. Diagnostics may record whether lyrics were found and how long the text was, never
+    the words.</p>
+  <p>If you hold the rights in a text and want it removed, write to the contact address below.</p>
+
+  <h2 id="location">Your approximate location (2.7.3 and later)</h2>
+  <p>RoRadio can sort the stations by distance and show where you are on its station map. It uses your approximate
+    location for this, rounded to about one kilometre. It asks for permission only when you choose <em>Nearest
+      first</em> or <em>My location</em>. If you allowed it and keep <em>Nearest first</em>, RoRadio reads the location
+    again when it starts.</p>
+  <p>The location stays in the app's memory while the app runs. RoRadio does not save it, send it to us or anyone else,
+    or put it in diagnostics. The map is part of the app and loads nothing from the internet. You can withdraw the
+    permission in your system's settings; stations are then sorted by town.</p>
 
   <h2>Recent and saved songs</h2>
   <p>Song history starts on in every app that offers it. RoRadio keeps up to 200 recent plays and 500 songs
