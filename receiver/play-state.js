@@ -55,6 +55,31 @@ function follow(playerState) {
     }
 }
 
+/**
+ * Tells the framework of a pause its `media` element is silent about; returns what to call at each media status.
+ * The framework calls a station playing (or paused, when that was asked while it loaded) once its format is known, and
+ * the element starts a moment later. A pause before that finds the element paused already, so it fires no "pause": the
+ * apps heard of the pause, but no PAUSE followed, so this page had no bars and the framework kept the idle screen's 5
+ * minutes to end the receiver instead of a pause's 20. The element's "pause" is fired for it, once.
+ */
+function watchPause(media) {
+    let silent = false;
+    media.addEventListener('loadedmetadata', () => {
+        silent = true;
+    });
+    const heard = () => {
+        silent = false;
+    };
+    media.addEventListener('play', heard);
+    media.addEventListener('pause', heard);
+
+    return (playerState) => {
+        if (silent && playerState === 'PAUSED') {
+            media.dispatchEvent(new Event('pause'));
+        }
+    };
+}
+
 /** The station's page in place of the idle screen. */
 function showPage() {
     document.body.classList.remove('failed');
@@ -71,5 +96,5 @@ function showStatus(failed) {
         : 'Ready to play';
 }
 
-window.playState = { follow, setState, showPage, showStatus, wake };
+window.playState = { follow, setState, showPage, showStatus, wake, watchPause };
 }());

@@ -207,6 +207,8 @@ const ownFiles = {
     '/receiver/layout-report.js': 'text/javascript; charset=utf-8',
     '/receiver/fit.js': 'text/javascript; charset=utf-8',
     '/receiver/play-state.js': 'text/javascript; charset=utf-8',
+    '/receiver/presses.js': 'text/javascript; charset=utf-8',
+    '/receiver/song-buttons.js': 'text/javascript; charset=utf-8',
     '/receiver/icon.png': 'image/png',
 };
 
@@ -316,6 +318,8 @@ function serve(withPage, before) {
             response.writeHead(200, { 'content-type': 'image/png' });
             response.end(white);
         } else if (request.url.startsWith('/stream/')) {
+            // Counted as they arrive: the page's own list has a stream only once its answer has ended.
+            server.streams += request.url === '/stream/go' ? 0 : 1;
             stream(request, response);
         } else if (request.url.startsWith('/img/')) {
             response.writeHead(200, { 'content-type': 'image/png' });
@@ -325,6 +329,7 @@ function serve(withPage, before) {
             response.end();
         }
     });
+    server.streams = 0;
     return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
@@ -572,7 +577,7 @@ async function open(withPage = page, before = null) {
         throw e;
     }
 
-    return { errors, evaluate, close, send: browser.send, origin: `http://127.0.0.1:${server.address().port}` };
+    return { errors, evaluate, close, send: browser.send, streams: () => server.streams, origin: `http://127.0.0.1:${server.address().port}` };
 }
 
 /** What the page shows. */
@@ -776,7 +781,8 @@ test('the receiver page in Chrome with the real Cast framework', { timeout: 3000
             assert.ok(box.bottom <= 0.72, `${box.id} ends at ${(box.bottom * 100).toFixed(1)} % of the height, above the bar`);
         }
 
-        assert.equal(await evaluate('document.querySelectorAll("button").length'), 0);
+        // An app that sends no favorite and no bookmark gets none of the page's two buttons.
+        assert.equal(await evaluate('[...document.querySelectorAll("button")].filter((b) => b.checkVisibility()).length'), 0);
         await evaluate('document.body.classList.remove("touch")');
     });
 
@@ -1317,6 +1323,137 @@ test('layout and accessibility in every state, at 1920 x 1080, on the tablet (25
     });
 });
 
+test('the favorite and the bookmark: shown, tapped and reached by keys, at each size', { timeout: 180000 }, async (t) => {
+    const session = await open();
+    t.after(() => session.close());
+    const { evaluate, origin, send } = session;
+    const image = (name) => ({ url: `${origin}/logos/${name}.png` });
+    const songMedia = (marks, caption = '') => ({
+        metadata: { title: 'A summer song', artist: 'A band featuring a singer', albumName: 'Single', releaseDate: '2025', images: [image('90er-stream'), image('Profm')] },
+        customData: JSON.stringify({ station: 'Pro FM', previous: true, next: true, caption, ...marks }),
+    });
+    const sizes = [
+        { name: '1920x1080', width: 1920, height: 1080, touch: false },
+        { name: '1280x800-touch', width: 1280, height: 800, touch: true },
+        { name: '1024x600-touch', width: 1024, height: 600, touch: true },
+        { name: '800x1280-touch', width: 800, height: 1280, touch: true },
+        { name: '1080x1920', width: 1080, height: 1920, touch: false },
+    ];
+    // RECEIVER_SHOTS: a folder that gets a picture of each state, to look at.
+    const shot = async (name) => {
+        if (process.env.RECEIVER_SHOTS) {
+            const { data } = await send('Page.captureScreenshot', { format: 'png' });
+            fs.writeFileSync(path.join(process.env.RECEIVER_SHOTS, `${name}.png`), Buffer.from(data, 'base64'));
+        }
+    };
+    const looks = `(() => ['favorite', 'bookmark'].map((id) => {
+        const button = document.getElementById(id);
+        return button.checkVisibility() ? { pressed: button.getAttribute('aria-pressed'), fill: getComputedStyle(button.firstElementChild).fill } : null;
+    }))()`;
+    const [off, on] = [{ pressed: 'false', fill: 'none' }, { pressed: 'true', fill: 'rgb(255, 255, 255)' }];
+    const show = async (size, marks, caption) => {
+        await resize(session, size.width, size.height);
+        await evaluate(`document.body.classList.toggle('touch', ${size.touch})`);
+        await evaluate(intercept('LOAD', { media: songMedia(marks, caption) }));
+        await pause(1200);
+    };
+    const pressed = async () => (await evaluate('window.probe')).broadcasts.map(({ step, on: wanted }) => [step, wanted]);
+    const key = async (name) => {
+        await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: name, windowsVirtualKeyCode: { ArrowLeft: 37, ArrowRight: 39, Enter: 13 }[name] });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: name });
+    };
+
+    for (const size of sizes) {
+        await t.test(`${size.name}: both off, both on, only a favorite, and with a caption: nothing overlaps, is cut or too small`, async () => {
+            for (const [name, marks, caption, expected] of [
+                ['off', { favorite: false, saved: false }, '', [off, off]],
+                ['on', { favorite: true, saved: true }, '', [on, on]],
+                ['station-only', { favorite: true }, '', [on, null]],
+                ['caption', { favorite: true, saved: false }, 'Live words that are being said on the station right now', [on, off]],
+            ]) {
+                await show(size, marks, caption);
+                assert.deepEqual(await evaluate(looks), expected, name);
+                await shot(`${size.name}-${name}`);
+                assert.deepEqual(await problems(session, size), [], name);
+            }
+
+            // The last state had a caption: the buttons take no room from it, it shows whenever it does without them.
+            const captionShown = 'document.getElementById("captions").checkVisibility()';
+            const withButtons = await evaluate(captionShown);
+            await show(size, {}, 'Live words that are being said on the station right now');
+            assert.equal(withButtons, await evaluate(captionShown));
+        });
+    }
+
+    await t.test('the check itself: a button past either side of the song\'s column is a cut one', async () => {
+        await show(sizes[0], { favorite: true, saved: false });
+        const beyond = (side) => evaluate(`(() => {
+            const button = document.getElementById('bookmark');
+            button.style.transform = '';
+            const [box, column] = [button, document.getElementById('song')].map((e) => e.getBoundingClientRect());
+            button.style.transform = 'translateX(' + (column.${side} - box.${side} + ${side === 'right' ? 10 : -10}) + 'px)';
+        })()`);
+        for (const side of ['right', 'left']) {
+            await beyond(side);
+            assert.ok((await problems(session, sizes[0])).some((problem) => problem.startsWith('#bookmark is cut')), side);
+        }
+
+        await evaluate('document.getElementById("bookmark").style.transform = ""');
+        assert.deepEqual(await problems(session, sizes[0]), []);
+    });
+
+    await t.test('a tap on a button is one press of it, and its sign waits for the app', async () => {
+        const size = sizes[1];
+        await show(size, { favorite: false, saved: true });
+        const before = (await pressed()).length;
+        for (const id of ['favorite', 'bookmark']) {
+            const [x, y] = await evaluate(`(() => { const r = document.getElementById('${id}').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+            await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+            await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            await waitFor(async () => (await evaluate('window.probe')).broadcasts.at(-1)?.step === id, `the press of ${id}`);
+        }
+
+        assert.deepEqual((await pressed()).slice(before), [['favorite', true], ['bookmark', false]]);
+        assert.deepEqual(await evaluate(looks), [off, on]);
+        await evaluate(intercept('QUEUE_UPDATE', updateRequest(songMedia({ favorite: true, saved: false }))));
+        assert.deepEqual(await evaluate(looks), [on, off]);
+    });
+
+    await t.test('real keys: left and right move a focus that shows, Enter is one press', async () => {
+        await show(sizes[0], { favorite: true, saved: false });
+        const before = (await pressed()).length;
+        const focus = `(() => { const e = document.activeElement; return { id: e.id, ring: getComputedStyle(e).outlineStyle, wide: parseFloat(getComputedStyle(e).outlineWidth) }; })()`;
+        await key('ArrowRight');
+        await key('ArrowRight');
+        const at = await evaluate(focus);
+        assert.equal(at.id, 'bookmark');
+        assert.ok(at.ring === 'solid' && at.wide >= 3, JSON.stringify(at));
+        await shot('1920x1080-focus');
+        await key('Enter');
+        await pause(700);
+        assert.deepEqual((await pressed()).slice(before), [['bookmark', true]]);
+        await key('ArrowLeft');
+        assert.equal((await evaluate(focus)).id, 'favorite');
+    });
+
+    await t.test('the test mode with the real framework: LIKE declared, user actions intercepted, and both gone after it', async () => {
+        const last = 'window.probe.commands.at(-1) & cast.framework.messages.Command.LIKE';
+        assert.equal(await evaluate(last), 0);
+        assert.equal(await evaluate('Boolean(window.interceptors.USER_ACTION)'), false);
+        await show(sizes[0], { favorite: true, rects: true });
+        assert.ok((await evaluate(last)) > 0);
+        assert.equal(await evaluate(intercept('USER_ACTION', { userAction: 'LIKE' })), 'request');
+        const { rects } = (await evaluate('window.probe')).shown;
+        assert.ok(rects.favorite.box[2] > rects.favorite.box[0]);
+        assert.equal(rects.bookmark, undefined);
+        await show(sizes[0], { favorite: true });
+        assert.equal(await evaluate(last), 0);
+        assert.equal(await evaluate('window.interceptors.USER_ACTION'), null);
+        assert.deepEqual((await evaluate('window.probe')).interceptorErrors, []);
+        assert.deepEqual(session.errors, []);
+    });
+});
+
 /** The sign on screen: its word, and whether it is drawn (its ring waits half a second). */
 const SIGN = `(() => {
     const drawn = getComputedStyle(document.getElementById('state'));
@@ -1365,6 +1502,27 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
         await waitFor(() => evaluate('document.body.classList.contains("loading")'), 'the ring');
         await waitFor(async () => (await playerState()) === 'PLAYING', 'the station to play');
         await until((sign) => !sign.shown && sign.word === '', 'the ring to go');
+    });
+
+    await t.test('a favorite goes to the app and back on the real player: its status names the item to update, and the stream plays on', async () => {
+        const last = () => evaluate('device.statuses.at(-1)');
+        const { currentItemId, mediaSessionId } = await last();
+        assert.ok(Number.isInteger(currentItemId), `the status names the item: ${currentItemId}`);
+        const started = session.streams();
+        assert.ok(started > 0, 'the station was asked for');
+        const update = async (favorite) => {
+            const { media: playing } = station('start');
+            await send({ type: 'QUEUE_UPDATE', items: [{ itemId: currentItemId, media: { ...playing, customData: JSON.stringify({ station: 'Radio Test', favorite }) } }] });
+            await waitFor(() => evaluate(`document.getElementById('favorite').getAttribute('aria-pressed') === '${favorite}' && document.getElementById('favorite').checkVisibility()`), `the star ${favorite}`);
+        };
+        await update(false);
+        await evaluate('document.getElementById("favorite").click()');
+        const press = await waitFor(() => evaluate('device.statuses.findLast((status) => status.customData?.step === "favorite")'), 'the press');
+        // The app updates the item its newest status names: a press that named none would leave its answer unsent.
+        assert.deepEqual([press.customData.on, press.currentItemId, press.mediaSessionId], [true, currentItemId, mediaSessionId]);
+        await update(true);
+        assert.equal((await last()).mediaSessionId, mediaSessionId);
+        assert.equal(session.streams(), started, 'the stream was not asked for again');
     });
 
     await t.test('a stream that runs dry shows the ring again, and no timeout ends it', async () => {
@@ -1489,6 +1647,64 @@ test('the real player: a station left paused ends the receiver after its 20 minu
     assert.equal(await evaluate('device.closed'), false);
     await evaluate('device.pass(20)');
     assert.equal(await evaluate('device.closed'), true);
+    assert.deepEqual(session.errors, []);
+});
+
+test('the real player: a pause before the first sound shows the bars, and a resume takes them away', { timeout: 60000 }, async (t) => {
+    const session = await open(page, castDevice);
+    t.after(() => session.close());
+    const { evaluate } = session;
+    const { goOn, playerState, send, station, timers, until } = onDevice(session);
+    const element = () => evaluate('(({ paused, readyState }) => ({ paused, readyState }))(document.getElementById("media"))');
+    await waitFor(async () => (await timers()).length > 0, 'the framework to be ready');
+    // The framework calls a station playing once Chrome knows its format, a moment before Chrome starts it. The pause is
+    // sent in that moment, as soon as the framework's own work is done: the media element, paused still, fires no event.
+    await evaluate(`(() => {
+        const player = cast.framework.CastReceiverContext.getInstance().getPlayerManager();
+        const loaded = () => {
+            player.removeEventListener(cast.framework.events.EventType.PLAYER_LOAD_COMPLETE, loaded);
+            queueMicrotask(() => {
+                window.atPause = { paused: document.getElementById('media').paused, state: player.getPlayerState() };
+                device.send({ type: 'PAUSE' });
+            });
+        };
+        player.addEventListener(cast.framework.events.EventType.PLAYER_LOAD_COMPLETE, loaded);
+    })()`);
+    await send(station('start'));
+    await waitFor(async () => (await playerState()) === 'PAUSED', 'the framework to pause the station');
+    assert.deepEqual(await evaluate('window.atPause'), { paused: true, state: 'PLAYING' });
+    await until((sign) => sign.shown && sign.word === 'Paused', 'the bars');
+    // A pause's 20 minutes to the receiver's end, not the 5 of the idle screen, which the framework had running.
+    await waitFor(async () => (await timers()).includes(20), 'the paused timeout');
+    assert.deepEqual(await timers(), [5, 20]);
+    // The sound arrives: the station stays paused, and says so.
+    await goOn();
+    await waitFor(async () => (await element()).readyState === 4, 'the sound to arrive');
+    assert.equal((await element()).paused, true);
+    assert.deepEqual(await evaluate(SIGN), { shown: true, word: 'Paused' });
+    await send({ type: 'PLAY' });
+    await until((sign) => !sign.shown && sign.word === '', 'the bars to go');
+    assert.equal(await playerState(), 'PLAYING');
+    // Another station from a pause: its ring, never the old one's bars again.
+    await send({ type: 'PAUSE' });
+    await until((sign) => sign.shown && sign.word === 'Paused', 'the bars again');
+    await evaluate(`(() => {
+        window.words = [];
+        new MutationObserver(() => window.words.push(document.getElementById('stateText').textContent))
+            .observe(document.getElementById('stateText'), { childList: true });
+    })()`);
+    await send(station('late-second'));
+    await until((sign) => sign.shown && sign.word === 'Loading', 'the ring of the second station');
+    await goOn();
+    await until((sign) => !sign.shown && sign.word === '', 'the second station to play');
+    assert.deepEqual(await evaluate('window.words'), ['Loading', '']);
+    // Paused while it loads: the ring until its stream is there, then the bars and a pause's 20 minutes too.
+    await send(station('late-third'));
+    await until((sign) => sign.shown && sign.word === 'Loading', 'the ring of the third station');
+    await send({ type: 'PAUSE' });
+    await goOn();
+    await until((sign) => sign.shown && sign.word === 'Paused', 'the third station\'s bars');
+    await waitFor(async () => (await timers()).includes(20), 'its paused timeout');
     assert.deepEqual(session.errors, []);
 });
 

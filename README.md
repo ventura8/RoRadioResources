@@ -90,8 +90,9 @@ out of spelling on purpose: `RadioStationsData.json` and `docs/releases/` are st
 
 ### The Cast receiver's tests
 
-- `receiver/receiver.js` is the page's whole script (none inline in `receiver/index.html`).
-  `tests/receiver.test.js` loads it with the framework stubbed. `Invoke-Tests.ps1` runs Node's coverage over it and
+- `receiver/receiver.js` is the page's main script, with one file per part beside it (none inline in
+  `receiver/index.html`): a new file also goes into the page, both tests' lists and `Invoke-Lint.ps1`'s ESLint line.
+  `tests/receiver.test.js` loads them with the framework stubbed. `Invoke-Tests.ps1` runs Node's coverage over it and
   fails below 100 % lines, branches and functions. Every change to the script comes with the tests that keep it at
   100 %.
 - `tests/receiver.browser.test.js` serves the page and its files (a missing file is a 404) to headless Chrome with
@@ -101,9 +102,16 @@ out of spelling on purpose: `RadioStationsData.json` and `docs/releases/` are st
 - One of its tests (`castDevice`) also answers the framework as a Cast device's platform does. The framework's real
   player then plays a real stream from the test's server. It buffers, pauses, resumes and stops there, and every
   timer of a minute or more is run by the test. This is how the signs and the idle end are checked without a device.
+- The favorite and the bookmark (`receiver/song-buttons.js`) show only when the app sends `favorite` or `saved`. A
+  press never changes the sign: it tells the app the wanted state, and the app's next update draws it. Set
+  `RECEIVER_SHOTS` to an existing folder and that test saves a picture of every state there.
+- With `"rects": true` in its customData a test sender also gets every key the page receives (`key`), and what the
+  device makes of `LIKE` (`userAction`). Outside this test mode neither is on.
 - On a station switch the framework reports the old station's end after the new LOAD: `INTERRUPTED` when it was
   playing, `ERROR` when it had not sounded yet, then `PLAYER_LOADING` for the new one. Neither may leave the idle
   screen up: check the visible screen, not only the sign's word.
+- A pause before a station's first sound fires no `pause` on the media element, and the framework then neither fires
+  `PAUSE` nor starts a pause's 20 minutes: `watchPause` in `receiver/play-state.js` fires it.
 - The receiver ends by the framework's own idle timeout: 5 minutes with no station, 20 minutes paused, never while a
   station plays or buffers again. `maxInactivity` is not that time: it is how long a silent sender (a phone asleep)
   keeps its connection.

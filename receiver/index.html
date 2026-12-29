@@ -25,7 +25,10 @@
         then loads the new station here.
         Touch displays (2.4.5): the page plays through its own audio element and declares uiConfig.touchScreenOptimizedApp,
         so a Pixel Tablet or a Nest Hub shows this page, not Google's default audio UI. The device still draws its
-        system media bar (previous / pause / next) over the bottom; the page keeps above it and has no buttons of its own.
+        system media bar (previous / pause / next) over the bottom; the page keeps above it and draws none of those itself.
+        Favorite and bookmark (2.7.3): the customData's "favorite" and "saved" (true or false) show the page's two buttons
+        under the station's name; without a field there is no such button. A press is told to the app as a step is,
+        {"step": "favorite"|"bookmark", "on": the wanted state, "stepId": n}, and the sign follows the app's next update.
         The cover fills the safe area's height on the left (the station's logo takes its place when the song has no
         cover), the station's logo heads the song's column, and the text is sized for a room away from the TV.
         Layout rules (Cast design guidelines): everything inside a 5 % safe area, text at least 24 px at 720p, white on
@@ -255,12 +258,68 @@
          */
 
         /* The station's name beside its logo: never a placeholder, nothing when the app sends none. */
-        #stationName {
+        #stationText {
             min-width: 0;
             margin-left: clamp(10px, 2vmin, 28px);
+        }
+
+        #stationName {
+            display: block;
             color: var(--muted);
             font-size: clamp(22px, 4vmin, 56px);
             overflow-wrap: anywhere;
+        }
+
+        /* The favorite and the bookmark under the name, their signs in line with its first letter. */
+        #marks {
+            --button: clamp(48px, 7vmin, 120px);
+
+            display: flex;
+            gap: clamp(4px, 0.8vmin, 12px);
+            margin-left: calc(var(--button) * -0.2);
+        }
+
+        /* Never under 48 px, a finger's target; the sign takes the middle 60 %. */
+        #marks button {
+            flex: none;
+            width: var(--button);
+            height: var(--button);
+            padding: calc(var(--button) * 0.2);
+            border: 0;
+            border-radius: 50%;
+            background: none;
+            color: var(--text);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #marks button[hidden] {
+            display: none;
+        }
+
+        #marks svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: currentcolor;
+            stroke-width: 2;
+            stroke-linejoin: round;
+        }
+
+        #marks [aria-pressed="true"] svg {
+            fill: currentcolor;
+        }
+
+        /* A finger on it shows at once; the sign itself waits for the app's answer. */
+        #marks button:active {
+            background: rgb(255 255 255 / 24%);
+        }
+
+        /* Where a television remote or a keyboard is; drawn inside the button, as the song's column hides what passes it. */
+        #marks button:focus-visible {
+            outline: clamp(3px, 0.4vmin, 6px) solid var(--text);
+            outline-offset: -4px;
+            background: rgb(255 255 255 / 16%);
         }
 
         #station img:not([src]) {
@@ -664,6 +723,11 @@
             #station {
                 justify-content: center;
             }
+
+            #marks {
+                justify-content: center;
+                margin-left: 0;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -691,7 +755,17 @@
         <img id="cover" alt="">
         <div id="state"><div id="stateSign"></div><span id="stateText" role="status"></span></div>
         <section id="song" aria-live="polite">
-            <div id="station" class="empty"><img alt=""><span id="stationName"></span></div>
+            <div id="station" class="empty">
+                <img alt="">
+                <div id="stationText">
+                    <span id="stationName"></span>
+                    <!-- The app's star and bookmark: the same signs, outlined when off and filled when on (receiver/song-buttons.js). -->
+                    <div id="marks">
+                        <button id="favorite" type="button" aria-label="Favorite station" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14.8 8.7 21.3 9.5 16.5 14 17.7 20.4 12 17.3 6.3 20.4 7.5 14 2.7 9.5 9.2 8.7Z"/></svg></button>
+                        <button id="bookmark" type="button" aria-label="Bookmark song" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H19V21L12 16 5 21Z"/></svg></button>
+                    </div>
+                </div>
+            </div>
             <p id="title"></p>
             <p id="artist"></p>
             <p id="release"><span id="album"></span><span id="year"></span></p>
@@ -705,6 +779,8 @@
     <script src="layout-report.js"></script>
     <script src="fit.js"></script>
     <script src="play-state.js"></script>
+    <script src="presses.js"></script>
+    <script src="song-buttons.js"></script>
     <script src="receiver.js"></script>
 </body>
 </html>

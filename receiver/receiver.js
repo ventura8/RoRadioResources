@@ -102,13 +102,16 @@ function markTone(image, url) {
 
 /** Text from the app's JSON, or nothing for any other value. */
 const text = (value) => (typeof value === 'string' ? value : '');
+/** An on / off state from the app's JSON, or null for none. */
+const mark = (value) => (typeof value === 'boolean' ? value : null);
 
 /**
- * The app's data for this item: {"caption", "previous", "next", "station", "logo"} as JSON text; a plain string (older
- * app builds) is the caption alone, with no steps.
+ * The app's data for this item: {"caption", "previous", "next", "station", "logo", "favorite", "saved"} as JSON text; a
+ * plain string (older app builds) is the caption alone, with no steps. An app that sends no "favorite" or "saved" (an
+ * older one, or no song known) gets no such button.
  */
 function appData(customData) {
-    const none = { caption: '', logo: '', next: false, previous: false, rects: false, station: '', theme: null };
+    const none = { caption: '', favorite: null, logo: '', next: false, previous: false, rects: false, saved: null, station: '', theme: null };
     if (typeof customData !== 'string') {
         return none;
     }
@@ -119,10 +122,12 @@ function appData(customData) {
             const data = JSON.parse(customData);
             return {
                 caption: text(data.caption),
+                favorite: mark(data.favorite),
                 logo: text(data.logo),
                 next: data.next === true,
                 previous: data.previous === true,
                 rects: data.rects === true,
+                saved: mark(data.saved),
                 station: text(data.station),
                 theme: themeOf(data.theme),
             };
@@ -134,7 +139,10 @@ function appData(customData) {
     return { ...none, caption: customData };
 }
 
-const { Command } = cast.framework.messages;
+const { Command, MessageType } = cast.framework.messages;
+/** Test mode, asked for by a test sender only ({"rects": true} in its customData). */
+let withRects = false;
+
 /*
  * A radio station is live: pause and the volume, never SEEK. With SEEK declared (the framework's default) a touch
  * display drew a scrubber and a time over the system media bar that moved nothing on a live stream; the app has no
@@ -147,75 +155,38 @@ const steps = { next: false, previous: false };
 
 /**
  * Previous / next as the app offers them: declared only for a step the station has, so the device's own media
- * controls (smart display, Google TV, Google Home) show exactly those.
+ * controls (smart display, Google TV, Google Home) show exactly those. LIKE in the test mode only (setTestMode).
  */
 function showSteps(previous, next) {
-    const commands = baseCommands | (previous ? Command.QUEUE_PREV : 0) | (next ? Command.QUEUE_NEXT : 0);
+    const commands = baseCommands | (previous ? Command.QUEUE_PREV : 0) | (next ? Command.QUEUE_NEXT : 0) | (withRects ? Command.LIKE : 0);
     player.setSupportedMediaCommands(commands, true);
     steps.next = next;
     steps.previous = previous;
 }
 
+/** A press, for the app: a media status whose customData names it (receiver/presses.js), with what else it says (`more`). */
+function step(name, request, more) {
+    const press = window.presses.take(name, request, more);
+    // Test mode: a press taken for a repeat is reported too, so the device test sees what was dropped and why.
+    report(press.skipped && !withRects ? {} : press);
+}
+
+/** The favorite and the bookmark under the station's name (receiver/song-buttons.js). */
+const { handleKey, marksShown, onPress, showMarks } = window.songButtons;
 /*
- * One press is one step. A device's controller sends again a jump it got no answer to, with the same request id, and a
- * press could fire twice within a moment: one tap on the Pixel Tablet's next went seven stations on (2026-11-14). A
- * request id seen within RETRY_MS is the same press, and a step within STEP_GAP_MS of the last one is the same press
- * too. A request id counts for a few seconds only, and 0 (or none) not at all: the tablet's own media bar sends every
- * press with the same request id, and a remembered id took every later previous / next for the first one's repeat
- * (one previous worked, then nothing, 2026-11-14). A resend is the same direction too, and comes within RETRY_MS:
- * next, then previous a moment later with the bar's one request id, is two presses (Greptile, #43).
+ * A press asks the app for a state ("on"), not for a change: every connected sender hears it, the one whose station plays
+ * here acts on it, and a press that arrives twice never undoes itself. The sign changes when that app sends its new data.
  */
-const STEP_GAP_MS = 600;
-const RETRY_MS = 1500;
-
-/** Test mode, asked for by a test sender only ({"rects": true} in its customData). */
-let withRects = false;
-const seenRequests = new Map();
-let lastStepAt = -Infinity;
-let lastStepId = 0;
-
-/** The press a request is: its sender, request id and direction, or '' when it carries no id to tell a resend by. */
-function pressKey(request, name) {
-    return request && request.requestId ? `${request.senderId}/${request.requestId}/${name}` : '';
-}
-
-/**
- * Whether a press with `key` at `now` repeats one already stepped on: the same request within RETRY_MS, or any press
- * within STEP_GAP_MS. A clock set back (the device synced its time) is no repeat.
- */
-function isRepeat(key, now) {
-    const within = (at, span) => now >= at && now - at < span;
-    const resent = Boolean(key) && seenRequests.has(key) && within(seenRequests.get(key), RETRY_MS);
-    return resent || within(lastStepAt, STEP_GAP_MS);
-}
-
-/** A previous / next press, for the app: a media status whose customData names it, numbered upwards. */
-function step(name, request) {
-    const key = pressKey(request, name);
-    const now = Date.now();
-    const repeat = isRepeat(key, now);
-    // Each resend starts a resend's time again: a controller resending for longer than RETRY_MS never steps twice.
-    seenRequests.set(key, now);
-    if (repeat) {
-        // Test mode: a press taken for a repeat is reported too, so the device test sees what was dropped and why.
-        report(withRects ? { skipped: name, via: key } : {});
-        return;
-    }
-
-    lastStepAt = now;
-    lastStepId = Math.max(now, lastStepId + 1);
-    // "via" names the request that made the step, for the on-device test (older apps read only step and stepId).
-    report({ step: name, stepId: lastStepId, via: key });
-}
+onPress((name, asked) => step(name, null, asked));
 
 /** The loading and paused signs, and the wandering of a screen that stands still (receiver/play-state.js). */
-const { follow, setState, showPage, showStatus, wake } = window.playState;
+const { follow, setState, showPage, showStatus, wake, watchPause } = window.playState;
 
 /**
  * What the screen shows, for the senders: {"title", "artist", "station", "caption", "logo", "cover", "steps",
  * "defaultTitle"} in the media status's customData, so an E2E test (or the app) can check the screen without OCR.
  * "logo" and "cover" are true once the picture loaded; "defaultTitle" is true while no song is known (the title is
- * empty or the station's own name).
+ * empty or the station's own name). "favorite" and "saved" are there while their buttons are.
  */
 function shownNow() {
     const title = byId('title').textContent;
@@ -230,6 +201,7 @@ function shownNow() {
         steps: { ...steps },
         theme,
         title,
+        ...marksShown(),
         ...(withRects ? layoutNow() : {}),
     };
 }
@@ -311,9 +283,27 @@ function showLogo(logo, station, coverLogo) {
     markTone(byId('cover'), coverLogo);
 }
 
+/** A press on the device's own controls that has no button here yet, told to the test sender and passed on. */
+function reportUserAction(request) {
+    report({ userAction: request.userAction });
+    return request;
+}
+
+/**
+ * The test mode on or off. It alone also asks how a television's remote could reach the page: every key the page gets is
+ * told to the senders (keydown, below), and LIKE is declared (showSteps) with what the device makes of it.
+ */
+function setTestMode(on) {
+    if (on !== withRects) {
+        withRects = on;
+        player.setMessageInterceptor(MessageType.USER_ACTION, on ? reportUserAction : null);
+    }
+}
+
 /** The item's modes: the test mode, and the app's cover colour theme (or the default look without one). */
 function applyModes(data) {
-    ({ rects: withRects, theme } = data);
+    setTestMode(data.rects);
+    ({ theme } = data);
     applyTheme(theme);
 }
 
@@ -323,6 +313,7 @@ function show(media) {
     const data = appData(media.customData);
     applyModes(data);
     showText(metadata, data);
+    showMarks(data);
     showSteps(data.previous, data.next);
     showPictures(metadata, data);
     // The song's screen shows first: hidden (the idle screen), the texts measured nothing and never shrank (#46).
@@ -345,8 +336,6 @@ function updateSong(media) {
         player.setMediaInformation(playing, true);
     }
 }
-
-const { MessageType } = cast.framework.messages;
 
 /**
  * A station is a live stream whatever a sender says: LIVE, no duration, so the device draws no time and no scrubber.
@@ -456,9 +445,10 @@ window.addEventListener('error', (event) => reportError('script', errorName(even
 window.addEventListener('unhandledrejection', (event) => reportError('promise', errorName(event && event.reason)));
 
 /*
- * No buttons of the page's own: a touch display (Pixel Tablet) always draws its system media bar (progress,
- * LIVE, the output chip, previous / pause / next) over the page's bottom, whatever the receiver declares. Its
- * previous / next reach the page as a QUEUE_UPDATE jump (above), so a second set of buttons only duplicated them.
+ * No play, pause, previous or next of the page's own: a touch display (Pixel Tablet) always draws its system media bar
+ * (progress, LIVE, the output chip, previous / pause / next) over the page's bottom, whatever the receiver declares. Its
+ * previous / next reach the page as a QUEUE_UPDATE jump (above), so a second set of buttons only duplicated them. The
+ * bar has no favorite and no bookmark: those two are the page's (receiver/song-buttons.js).
  */
 
 /** Whether this device takes touch (Pixel Tablet, Nest Hub): the page then keeps clear of the system media bar. */
@@ -482,9 +472,22 @@ markTouch();
 window.addEventListener('resize', fitSong);
 // A touch on a wandering page puts it back in its place.
 window.addEventListener('pointerdown', wake);
+// A key for the two buttons moves along them, presses one, and wakes the page as a touch does; any other is not touched.
+window.addEventListener('keydown', (event) => {
+    if (withRects) {
+        report({ key: event.key });
+    }
+
+    if (handleKey(event)) {
+        wake();
+    }
+});
 
 // The page's own media element: with Google's cast-media-player a touch display drew its default audio UI (the
 // station's name twice, no logo) over this page (Pixel Tablet, 2026-11-14).
+// Watched before the framework has it, so the page hears of a new stream first.
+const onStatus = watchPause(byId('media'));
+player.addEventListener(EventType.MEDIA_STATUS, () => onStatus(player.getPlayerState()));
 player.setMediaElement(byId('media'));
 
 const options = new cast.framework.CastReceiverOptions();

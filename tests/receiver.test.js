@@ -16,6 +16,8 @@ const themeScript = path.join(__dirname, '..', 'receiver', 'theme.js');
 const layoutScript = path.join(__dirname, '..', 'receiver', 'layout-report.js');
 const fitScript = path.join(__dirname, '..', 'receiver', 'fit.js');
 const playStateScript = path.join(__dirname, '..', 'receiver', 'play-state.js');
+const pressesScript = path.join(__dirname, '..', 'receiver', 'presses.js');
+const buttonsScript = path.join(__dirname, '..', 'receiver', 'song-buttons.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'receiver', 'index.html'), 'utf8');
 assert.ok(html.includes('<script src="receiver.js"></script>'), 'receiver/index.html loads receiver.js');
 assert.ok(
@@ -23,7 +25,7 @@ assert.ok(
     'receiver/index.html loads logo-outline.js before receiver.js',
 );
 assert.ok(!/<script>/.test(html), 'receiver/index.html has no inline script');
-const source = fs.readFileSync(script, 'utf8');
+const source = [script, pressesScript, buttonsScript].map((file) => fs.readFileSync(file, 'utf8')).join('\n');
 
 test('metadata that looks like markup is drawn as text, never parsed as HTML', () => {
     const markup = '<img src=x onerror=alert(1)>';
@@ -68,7 +70,7 @@ test('the Content-Security-Policy allows the page\'s own receiver.js, no inline 
 });
 
 // The framework's own values (cast.framework.messages.Command).
-const Command = { PAUSE: 1, SEEK: 2, STREAM_VOLUME: 4, STREAM_MUTE: 8, QUEUE_NEXT: 64, QUEUE_PREV: 128 };
+const Command = { PAUSE: 1, SEEK: 2, STREAM_VOLUME: 4, STREAM_MUTE: 8, QUEUE_NEXT: 64, QUEUE_PREV: 128, LIKE: 16384 };
 // Live radio: pause and the volume, never SEEK (no scrubber or time on a touch display's media bar).
 const BASE = Command.PAUSE | Command.STREAM_VOLUME | Command.STREAM_MUTE;
 const { QUEUE_NEXT, QUEUE_PREV } = Command;
@@ -82,6 +84,17 @@ function element() {
         attributes: {},
         addEventListener(type, handler) {
             this.listeners[type] = handler;
+        },
+        // As a real one: the page's own focus, and a click that reaches its listener.
+        focus() {
+            document.activeElement = this;
+        },
+        click() {
+            this.listeners.click();
+        },
+        dispatchEvent({ type }) {
+            this.dispatched = [...(this.dispatched || []), type];
+            this.listeners[type]();
         },
         setAttribute(name, value) {
             this.attributes[name] = value;
@@ -181,7 +194,7 @@ function run(
     // The page's timers (the time to dim): kept, and run when the test says so.
     did.timers = new Map();
     did.calls = [];
-    const types = ['LOAD', 'QUEUE_UPDATE', 'QUEUE_NEXT', 'QUEUE_PREV', 'MEDIA_STATUS'];
+    const types = ['LOAD', 'QUEUE_UPDATE', 'QUEUE_NEXT', 'QUEUE_PREV', 'MEDIA_STATUS', 'USER_ACTION'];
     const context = {
         getPlayerManager: () => player,
         start: (options) => {
@@ -242,6 +255,7 @@ function run(
                         BUFFERING: 'BUFFERING',
                         ERROR: 'ERROR',
                         MEDIA_FINISHED: 'MEDIA_FINISHED',
+                        MEDIA_STATUS: 'MEDIA_STATUS',
                         PAUSE: 'PAUSE',
                         PLAYER_LOADING: 'PLAYER_LOADING',
                         PLAYER_LOAD_COMPLETE: 'PLAYER_LOAD_COMPLETE',
@@ -344,6 +358,10 @@ function run(
         require(fitScript);
         delete require.cache[playStateScript];
         require(playStateScript);
+        delete require.cache[pressesScript];
+        require(pressesScript);
+        delete require.cache[buttonsScript];
+        require(buttonsScript);
         delete require.cache[script];
         require(script);
         play(messages, interceptors, did);
@@ -356,6 +374,7 @@ function run(
         Object.assign(globalThis, saved);
     }
 
+    did.document = sandbox.document;
     did.body = sandbox.document.body;
     did.root = sandbox.document.documentElement.style;
     did.interceptors = interceptors;
@@ -889,14 +908,162 @@ test('a touch display is marked, so the page keeps clear of its system media bar
     assert.equal(run([]).touch, false);
 });
 
-test('no buttons of its own: the system media bar has previous / pause / next, and a step the station lacks is not declared', () => {
+test('no playback buttons of its own: the system media bar has previous / pause / next, and a step the station lacks is not declared', () => {
     const did = run([load(JSON.stringify({ previous: false, next: true }))], { touch: true });
     assert.deepEqual(did.shown.steps, { next: true, previous: false });
     assert.equal(did.supported, BASE | QUEUE_NEXT);
     assert.equal(did.elements.previous, undefined);
     assert.equal(did.elements.next, undefined);
     assert.equal(did.elements.playPause, undefined);
-    assert.ok(!/<button/.test(html), 'receiver/index.html has no buttons');
+    assert.deepEqual([...html.matchAll(/<button id="(\w+)"/g)].map(([, id]) => id), ['favorite', 'bookmark']);
+    const [buttonsAt, receiverAt] = ['song-buttons.js', 'receiver.js'].map((file) => html.indexOf(`<script src="${file}"></script>`));
+    assert.ok(buttonsAt >= 0 && receiverAt > buttonsAt, `the buttons' script at ${buttonsAt}, the receiver's at ${receiverAt}`);
+});
+
+/** The page's two buttons as they are: hidden, or on / off. */
+const buttons = (did) => ['favorite', 'bookmark'].map((id) => (did.elements[id].hidden ? 'none' : did.elements[id].attributes['aria-pressed']));
+/** A LOAD with the app's favorite and bookmark. */
+const marked = (marks, more = {}) => load(JSON.stringify({ station: 'Pro FM', ...marks, ...more }));
+
+test('the favorite and the bookmark show as the app sends them, and not at all without a yes or a no', () => {
+    const cases = [
+        [{}, ['none', 'none'], {}],
+        [{ favorite: false }, ['false', 'none'], { favorite: false }],
+        [{ favorite: true, saved: false }, ['true', 'false'], { favorite: true, saved: false }],
+        [{ favorite: false, saved: true }, ['false', 'true'], { favorite: false, saved: true }],
+        [{ favorite: 'true', saved: 1 }, ['none', 'none'], {}],
+        [{ favorite: null, saved: null }, ['none', 'none'], {}],
+    ];
+    for (const [marks, drawn, shown] of cases) {
+        const did = run([marked(marks)]);
+        assert.deepEqual(buttons(did), drawn, JSON.stringify(marks));
+        const { favorite, saved } = did.shown;
+        assert.deepEqual(JSON.parse(JSON.stringify({ favorite, saved })), shown);
+    }
+
+    assert.deepEqual(buttons(run([load('An older app: a caption')])), ['none', 'none']);
+});
+
+test('a press asks the app for the other state, once, and the sign waits for the app', () => {
+    const did = run([marked({ favorite: false, saved: true })]);
+    const tap = (id, gap) => did.within(() => {
+        did.clock += gap;
+        did.elements[id].listeners.click();
+    });
+    tap('favorite', 1000);
+    // The other button right after it is a press of its own; the same one again within a moment is not.
+    tap('bookmark', 100);
+    tap('favorite', 100);
+    const sent = () => did.broadcasts.map(({ customData }) => [customData.step, customData.on]);
+    assert.deepEqual(sent(), [['favorite', true], ['bookmark', false]]);
+    assert.deepEqual(buttons(did), ['false', 'true'], 'nothing changes without the app');
+    const ids = did.broadcasts.map(({ customData }) => customData.stepId);
+    assert.ok(ids[1] > ids[0]);
+
+    // No answer: pressed again later, it asks for the same.
+    tap('favorite', 1000);
+    assert.deepEqual(sent().at(-1), ['favorite', true]);
+
+    did.within((more) => more([update(JSON.stringify({ station: 'Pro FM', favorite: true, saved: false }))]));
+    assert.deepEqual(buttons(did), ['true', 'false']);
+    tap('favorite', 1000);
+    assert.deepEqual(sent().at(-1), ['favorite', false]);
+});
+
+test('a press right after another is a repeat only when it asks for the same: an undo, a new song and a new station are not', () => {
+    const now = (title, station, favorite, saved) => ({ type: 'LOAD', request: { media: { metadata: { title, artist: 'A band' }, customData: JSON.stringify({ station, favorite, saved }) } } });
+    const did = run([now('One', 'Pro FM', false, false)]);
+    const sent = () => did.broadcasts.map(({ customData }) => [customData.step, customData.on]);
+    const tap = (id) => did.within(() => {
+        did.clock += 50;
+        did.elements[id].listeners.click();
+    });
+    /** The app's data drawn 10 ms later, then a press 50 ms after it. */
+    const then = (data, id) => {
+        did.within((more) => more([{ ...data, gap: 10 }]));
+        tap(id);
+    };
+    tap('favorite');
+    tap('favorite');
+    assert.deepEqual(sent(), [['favorite', true]], 'one press that came twice');
+    then(now('One', 'Pro FM', true, false), 'favorite');
+    assert.deepEqual(sent().slice(1), [['favorite', false]], 'the undo');
+    tap('favorite');
+    assert.equal(sent().length, 2, 'the undo that came twice');
+    then(now('One', 'Kiss FM', true, false), 'favorite');
+    assert.deepEqual(sent().slice(2), [['favorite', false]], 'another station');
+    then(now('Two', 'Kiss FM', true, false), 'favorite');
+    assert.equal(sent().length, 3, 'a new song is the same station');
+
+    tap('bookmark');
+    tap('bookmark');
+    assert.deepEqual(sent().slice(3), [['bookmark', true]]);
+    then(now('Three', 'Kiss FM', true, false), 'bookmark');
+    assert.deepEqual(sent().slice(4), [['bookmark', true]], 'the next song');
+});
+
+/** Presses `key` on the page; whether its default was prevented. */
+function keyDown(did, key, repeat = false) {
+    let prevented = false;
+    did.within(() => {
+        did.clock += 1000;
+        did.windowEvents.keydown({ key, preventDefault: () => (prevented = true), repeat });
+    });
+    return prevented;
+}
+
+test('left and right move between the two buttons, Enter presses the one with the focus', () => {
+    const did = run([marked({ favorite: false, saved: false })]);
+    const focused = () => ['favorite', 'bookmark'].find((id) => did.document.activeElement === did.elements[id]);
+    assert.equal(keyDown(did, 'Enter'), false, 'no button has the focus yet');
+    assert.equal(did.broadcasts.length, 0);
+    const way = ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft'].map((key) => {
+        assert.equal(keyDown(did, key), false);
+        return focused();
+    });
+    assert.deepEqual(way, ['favorite', 'bookmark', 'bookmark', 'favorite', 'favorite']);
+    keyDown(did, 'ArrowDown');
+    assert.equal(focused(), 'favorite');
+
+    assert.equal(keyDown(did, 'Enter'), true, 'the browser does not click it a second time');
+    assert.equal(keyDown(did, 'Enter', true), true);
+    assert.deepEqual(did.broadcasts.map(({ customData }) => customData.step), ['favorite'], 'a held key is one press');
+    // Not the test mode: no key is told to anyone.
+    assert.ok(did.statuses.every(({ customData }) => !('key' in customData)));
+});
+
+test('the keys are left alone with no button to go to: none sent, or the idle screen', () => {
+    const none = run([marked({})]);
+    keyDown(none, 'ArrowRight');
+    assert.equal(none.document.activeElement, undefined);
+
+    const idle = run([marked({ favorite: true })]);
+    idle.within(() => idle.playerEvents.MEDIA_FINISHED({}));
+    keyDown(idle, 'ArrowRight');
+    assert.equal(idle.document.activeElement, undefined);
+
+    const one = run([marked({ favorite: true })]);
+    keyDown(one, 'ArrowLeft');
+    keyDown(one, 'ArrowRight');
+    assert.equal(one.document.activeElement, one.elements.favorite);
+});
+
+test('the test mode alone reports keys and user actions, and declares LIKE', () => {
+    const did = run([marked({ favorite: false })]);
+    assert.equal(did.supported & Command.LIKE, 0);
+    assert.equal(did.interceptors.USER_ACTION, undefined);
+
+    did.within((more) => more([marked({ favorite: false }, { rects: true }), marked({ favorite: false }, { rects: true })]));
+    assert.equal(did.commands.at(-1).commands, BASE | Command.LIKE);
+    keyDown(did, 'MediaPlayPause');
+    assert.equal(did.statuses.at(-1).customData.key, 'MediaPlayPause');
+    const request = { userAction: 'LIKE' };
+    assert.equal(did.within(() => did.interceptors.USER_ACTION(request)), request);
+    assert.equal(did.statuses.at(-1).customData.userAction, 'LIKE');
+
+    did.within((more) => more([marked({ favorite: false })]));
+    assert.equal(did.commands.at(-1).commands, BASE);
+    assert.equal(did.interceptors.USER_ACTION, null);
 });
 
 test('a logo that is already the cover (no song cover) is not shown twice', () => {
@@ -1066,6 +1233,26 @@ test('a station shows the loading sign until it plays, and again while it buffer
     did.within((more) => more([load('')]));
     playerEvent(did, 'PLAYER_LOAD_COMPLETE', 'PAUSED');
     assert.deepEqual(sign(did), ['paused', 'Paused']);
+});
+
+test('a pause before the first sound: the media element, which had not started, fires its "pause" for the framework, once', () => {
+    const did = run([load('')]);
+    const { media } = did.elements;
+    const fired = () => media.dispatched || [];
+    const heard = (type) => did.within(() => media.listeners[type]());
+    playerEvent(did, 'MEDIA_STATUS', 'PAUSED');
+    assert.deepEqual(fired(), [], 'the station before it, while this one has no stream yet');
+    heard('loadedmetadata');
+    playerEvent(did, 'MEDIA_STATUS', 'PLAYING');
+    assert.deepEqual(fired(), []);
+    playerEvent(did, 'MEDIA_STATUS', 'PAUSED');
+    playerEvent(did, 'MEDIA_STATUS', 'PAUSED');
+    assert.deepEqual(fired(), ['pause'], 'once, whatever statuses follow');
+    // Started, the element tells of its pauses itself.
+    heard('loadedmetadata');
+    heard('play');
+    playerEvent(did, 'MEDIA_STATUS', 'PAUSED');
+    assert.deepEqual(fired(), ['pause']);
 });
 
 test('the idle screen has no sign, and a late event of the player brings none', () => {

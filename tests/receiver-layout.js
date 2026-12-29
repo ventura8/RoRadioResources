@@ -9,7 +9,7 @@
 //   - contrast at least WCAG AA (4.5:1, or 3:1 for large text) against the real background: the text is hidden, the
 //     screen is captured, and the text colour is measured against every pixel under the text box;
 //   - axe-core (pinned in scripts/ci/package.json) finds no violation;
-//   - every control (none today) is at least 48 x 48 px.
+//   - every control (the favorite and the bookmark) is at least 48 x 48 px.
 'use strict';
 
 const fs = require('node:fs');
@@ -23,7 +23,7 @@ const SYSTEM_BAR = 0.28;
 
 /** The page's leaves: every text and picture the listener sees. */
 // The loading and paused sign is not one: it stands on the cover on purpose (its place is tested on its own).
-const LEAVES = ['#appIcon', '#status', '#hint', '#cover', '#station img', '#stationName', '#title', '#artist', '#release', '#yearLine', '#captionText'];
+const LEAVES = ['#appIcon', '#status', '#hint', '#cover', '#station img', '#stationName', '#favorite', '#bookmark', '#title', '#artist', '#release', '#yearLine', '#captionText'];
 
 /** Runs in the page: the visible leaves with their boxes, text sizes, colours and whether a text is cut. */
 const MEASURE = `(() => {
@@ -34,7 +34,9 @@ const MEASURE = `(() => {
         const style = getComputedStyle(element);
         const shown = element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
         const text = element.tagName !== 'IMG' && element.textContent.trim() !== '';
-        if (!shown || r.width < 1 || r.height < 1 || (element.tagName === 'IMG' && !element.getAttribute('src')) || (element.tagName !== 'IMG' && !text)) {
+        // A button's sign is drawn in its text colour: no words, the same look at its contrast, as large text (3:1).
+        const sign = element.tagName === 'BUTTON';
+        if (!shown || r.width < 1 || r.height < 1 || (element.tagName === 'IMG' && !element.getAttribute('src')) || (element.tagName !== 'IMG' && !text && !sign)) {
             return [];
         }
 
@@ -43,12 +45,14 @@ const MEASURE = `(() => {
         const hides = style.overflow !== 'visible';
         const overflows = hides && (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1);
         // Inside the song's column (which hides what passes it), a text past the column's bottom is cut too.
-        const column = element.closest('#song');
-        const clipped = Boolean(column) && r.bottom > column.getBoundingClientRect().bottom + 1;
+        const column = element.closest('#song')?.getBoundingClientRect();
+        const clipped = Boolean(column) && r.bottom > column.bottom + 1;
+        // A text wraps within the column; a sign's box may pass its sides, where the column cuts it as well.
+        const beside = Boolean(column) && (r.right > column.right + 1 || r.left < column.left - 1);
         return [{
-            selector, text, left: r.left, top: r.top, right: r.right, bottom: r.bottom,
+            selector, text, sign, left: r.left, top: r.top, right: r.right, bottom: r.bottom,
             fontSize: parseFloat(style.fontSize), fontWeight: Number(style.fontWeight), color: style.color,
-            cut: text && (overflows || clamped || clipped),
+            cut: (text && (overflows || clamped || clipped)) || (sign && (clipped || beside)),
         }];
     });
 })()`;
@@ -135,9 +139,9 @@ async function contrastProblems(session, leaves) {
     const shot = await session.send('Page.captureScreenshot', { format: 'png' });
     await session.evaluate('document.getElementById("hide-text").remove()');
     const image = decode(Buffer.from(shot.data, 'base64'));
-    for (const leaf of leaves.filter((l) => l.text)) {
+    for (const leaf of leaves.filter((l) => l.text || l.sign)) {
         const color = rgba(leaf.color);
-        const large = leaf.fontSize >= 24 || (leaf.fontWeight >= 700 && leaf.fontSize >= 18.66);
+        const large = leaf.sign || leaf.fontSize >= 24 || (leaf.fontWeight >= 700 && leaf.fontSize >= 18.66);
         const needed = large ? 3 : 4.5;
         let worst = Infinity;
         for (let y = Math.max(0, Math.floor(leaf.top)); y < Math.min(image.height, Math.ceil(leaf.bottom)); y += 2) {
