@@ -10,7 +10,7 @@
     "cspell": "10.7.0",
     "editorconfig-checker": "7.0.0",
     "eslint": "10.17.0",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "html-validate": "11.29.0",
     "markdownlint-cli2": "0.24.2",
     "postcss-html": "2.0.1",
