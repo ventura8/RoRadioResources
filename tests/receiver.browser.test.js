@@ -1454,6 +1454,26 @@ test('the real player on a stand-in device: the signs follow a real stream, and 
     });
 });
 
+test('the real player: a station left paused ends the receiver after its 20 minutes', { timeout: 60000 }, async (t) => {
+    const session = await open(page, castDevice);
+    t.after(() => session.close());
+    const { evaluate } = session;
+    const { goOn, playerState, send, station, timers, until } = onDevice(session);
+    await waitFor(async () => (await timers()).length > 0, 'the framework to be ready');
+    await send(station('late-first'));
+    await until((sign) => sign.shown && sign.word === 'Loading', 'the ring');
+    await goOn();
+    await waitFor(async () => (await playerState()) === 'PLAYING', 'the station to play');
+    await send({ type: 'PAUSE' });
+    await until((sign) => sign.shown && sign.word === 'Paused', 'the bars');
+    await waitFor(async () => (await timers()).includes(20), 'the paused timeout');
+    await evaluate('device.pass(19.9)');
+    assert.equal(await evaluate('device.closed'), false);
+    await evaluate('device.pass(20)');
+    assert.equal(await evaluate('device.closed'), true);
+    assert.deepEqual(session.errors, []);
+});
+
 test('the real player: a station replaced before it sounded, and one that fails', { timeout: 120000 }, async (t) => {
     const session = await open(page, castDevice);
     t.after(() => session.close());
@@ -1488,7 +1508,7 @@ test('the real player: a station replaced before it sounded, and one that fails'
         broken.media.contentId = `${session.origin}/no-such-stream`;
         await send(broken);
         await waitFor(() => evaluate('document.body.classList.contains("failed")'), 'the failure on screen');
-        await pause(1000);
+        await waitFor(async () => (await playerState()) === 'IDLE', 'the framework to be done with the station');
         const { playing, idleVisible } = await evaluate(SCREEN);
         assert.deepEqual({ playing, idleVisible }, { playing: false, idleVisible: true });
         assert.match(await evaluate('document.getElementById("status").textContent'), /could not be played/);
@@ -1539,7 +1559,7 @@ test('the signs and the dimmed page, at each size', { timeout: 180000 }, async (
         await t.test(`${size.name}: dimmed, at each end of its way: on screen, above the system bar, readable`, async () => {
             await evaluate('window.playState.setState("playing")');
             await evaluate('document.body.classList.add("resting")');
-            await pause(2300);
+            await waitFor(() => evaluate('getComputedStyle(document.querySelector("main")).opacity === "0.65"'), 'the page to be dimmed');
             for (const share of [0, 0.25, 0.5, 0.75, 0.999]) {
                 await evaluate(`(() => {
                     const move = document.querySelector('main').getAnimations().find((a) => a.animationName === 'rest');
