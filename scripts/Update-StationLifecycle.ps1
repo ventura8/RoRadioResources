@@ -12,7 +12,8 @@
       2. Retires a station that has failed that way for -RetireAfterDays days in a row (30): its block leaves
          RadioStationsData.json and goes, verbatim, to RetiredStations.json with its category, the station before it,
          its last url and logo, the dates and the evidence. RoRadio keeps a removed station's favorite and last-station
-         GUID, so a station that comes back is a favorite again.
+         GUID, so a station that comes back is a favorite again. Its place leaves StationPlaces.json too, and is noted
+         in its entry (Place): a restored station is on the map again once somebody puts it back.
       3. Rechecks the retired stations whose time has come: 30 days after retirement, then 60 days after that check,
          then 90, then 120 (-RecheckDays times the number of checks so far, plus one). The old url and a search of
          every source (Update-StationUrls.ps1) are tried; a url that plays in two probes restores the station to its
@@ -28,6 +29,9 @@
 
 .PARAMETER RetiredPath
     The retired stations. Default: RetiredStations.json next to this folder.
+
+.PARAMETER PlacesPath
+    Where the stations are. Default: StationPlaces.json beside the station list; without the file no place is dropped.
 
 .PARAMETER StatePath
     The first-failed dates (JSON: GUID -> { Title, FirstFailed }).
@@ -63,6 +67,7 @@
 param(
     [string]$Catalog,
     [string]$RetiredPath,
+    [string]$PlacesPath,
     [Parameter(Mandatory)] [string]$StatePath,
     [Parameter(Mandatory)] [string]$ResultsPath,
     [Parameter(Mandatory)] [int]$Probed,
@@ -78,6 +83,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $Catalog = @($Catalog, (Join-Path $root 'RadioStationsData.json')) | Where-Object { $_ } | Select-Object -First 1
 $RetiredPath = @($RetiredPath, (Join-Path $root 'RetiredStations.json')) | Where-Object { $_ } | Select-Object -First 1
+$PlacesPath = @($PlacesPath, (Join-Path (Split-Path $Catalog -Parent) 'StationPlaces.json')) | Where-Object { $_ } | Select-Object -First 1
 . (Join-Path $PSScriptRoot 'lib/Catalog.ps1')
 . (Join-Path $PSScriptRoot 'lib/Resilience.ps1')
 $invariant = [Globalization.CultureInfo]::InvariantCulture
@@ -92,6 +98,9 @@ $stations = @(Read-StationList $text)
 $results = @(Get-Content $ResultsPath -Raw -Encoding utf8 | ConvertFrom-Json | Where-Object { $_ })
 $retired = [Collections.Generic.List[object]]::new()
 if (Test-Path $RetiredPath) { foreach ($entry in @(Get-Content $RetiredPath -Raw -Encoding utf8 | ConvertFrom-Json)) { $retired.Add($entry) } }
+$places = $null
+if (Test-Path $PlacesPath) { $places = Get-Content $PlacesPath -Raw -Encoding utf8 }
+$placesBefore = $places
 $state = [ordered]@{}
 if (Test-Path $StatePath) {
     $saved = Get-Content $StatePath -Raw -Encoding utf8 | ConvertFrom-Json
@@ -148,6 +157,11 @@ foreach ($result in $gone | Where-Object { -not $mass -and $_.Complete -ne $fals
         Checks      = 0
         NextCheck   = Format-Day $today.AddDays($RecheckDays)
         Evidence    = "Dead, with every source read and nothing found, for $($state[$result.Guid].Days) counted days since $($state[$result.Guid].FirstFailed) ($($result.Tried) candidate(s) tried on $Date)."
+    }
+    $place = $places | Where-Object { $_ } | ForEach-Object { Get-StationPlace $_ $result.Guid }
+    if ($place) {
+        $entry | Add-Member -NotePropertyName Place -NotePropertyValue $place
+        $places = Get-PlacesWithoutStation $places $result.Guid
     }
     $text = $removed
     $retiredNow.Add($entry)
@@ -220,6 +234,7 @@ $written = @(Read-StationList $text | ForEach-Object { $_.Guid })
 if (Compare-Object @($expected | Sort-Object) @($written | Sort-Object)) { throw 'The list after retiring and restoring is not the expected one; nothing was written.' }
 if (($retiredNow.Count + $restoredNow.Count) -gt 0 -and $PSCmdlet.ShouldProcess($Catalog, "Retire $($retiredNow.Count), restore $($restoredNow.Count) station(s)")) {
     Write-FileAtomic $Catalog $text $hasBom
+    if ($places -cne $placesBefore) { Write-FileAtomic $PlacesPath $places }
 }
 if ($PSCmdlet.ShouldProcess($RetiredPath, 'Write the retired stations')) {
     Write-FileAtomic $RetiredPath ((ConvertTo-Json -InputObject @($retired | Sort-Object Title) -Depth 4) + "`n")

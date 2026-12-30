@@ -79,3 +79,26 @@ function Read-StationList([string]$Text) {
         }
     }
 }
+
+# The place of a station in StationPlaces.json's text as { name, region, country, lat, lon }, or $null.
+function Get-StationPlace([string]$Text, [string]$Guid) {
+    ($Text | ConvertFrom-Json).places | Where-Object { $_.stations -ccontains $Guid } | Select-Object -First 1 -Property name, region, country, lat, lon
+}
+
+# StationPlaces.json's text without the station, and without its place when it was the only station there. A place is
+# flat but for its list of stations, which is what the patterns rely on; every other line stays as it is.
+function Get-PlacesWithoutStation([string]$Text, [string]$Guid) {
+    $id = '"' + [regex]::Escape($Guid) + '"'
+    $alone = '\{[^{}]*"stations"\s*:\s*\[\s*' + $id + '\s*\][^{}]*\}'
+    # In this order: the only station of its place (with the comma after or before the place), then one of several.
+    foreach ($pattern in "$alone\s*,\s*", ",\s*$alone", $alone, "$id\s*,\s*", ",\s*$id") {
+        $updated = [regex]::new($pattern).Replace($Text, '', 1)
+        if ($updated -cne $Text) { break }
+    }
+    # Read back: exactly this station is gone, or nothing is written.
+    $expected = @(($Text | ConvertFrom-Json).places.stations | Where-Object { $_ -cne $Guid }) -join ' '
+    if ($expected -cne (@(($updated | ConvertFrom-Json).places.stations) -join ' ')) {
+        throw "StationPlaces.json without $Guid is not the expected file; nothing was written."
+    }
+    $updated
+}

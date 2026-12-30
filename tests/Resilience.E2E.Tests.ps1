@@ -92,6 +92,12 @@ Describe 'Retiring stations that are gone (Update-StationLifecycle.ps1)' {
             'not-in-the-list'    = @{ Title = 'Radio Ghost'; FirstFailed = '2026-11-01' }
             'fixed-since'        = @{ Title = 'Radio Fixed'; FirstFailed = '2026-11-01' }
         } | ConvertTo-Json)
+        $script:placesPath = Join-Path $work 'StationPlaces.json'
+        $script:placeLine = '  {{"name": "Iași", "region": "Iași", "country": "RO", "lat": 47.16, "lon": 27.6, "stations": ["' + $stationIds['Radio Alive'] + '"{0}]}},'
+        $script:lastLine = '  {"name": "Abrud", "region": "Alba", "country": "RO", "lat": 46.27, "lon": 23.06, "stations": ["' + $stationIds['Radio Last'] + '"]},'
+        $script:solo = '  {"name": "Zalău", "region": "Sălaj", "country": "RO", "lat": 47.18, "lon": 23.06, "stations": ["' + $stationIds['Radio Solo'] + '"]}'
+        $places = @('{ "version": 1, "places": [', $lastLine, ($placeLine -f ", `"$($stationIds['Radio Gone'])`""), $solo, '] }') -join "`n"
+        [IO.File]::WriteAllText($placesPath, "$places`n")
         $script:before = [IO.File]::ReadAllText($catalog)
         $script:outcome = Invoke-Lifecycle @{ Catalog = $catalog; RetiredPath = $retiredPath; StatePath = $statePath; ResultsPath = $resultsPath; Probed = 100; Date = '2026-12-16'; ReportPath = (Join-Path $work 'life.md') }
         $script:after = Read-TestCatalog $catalog
@@ -132,6 +138,24 @@ Describe 'Retiring stations that are gone (Update-StationLifecycle.ps1)' {
         $expected = Get-ListWithoutStation (Get-ListWithoutStation $before $stationIds['Radio Gone']) $stationIds['Radio Last']
         $text | Should -BeExactly $expected
         [IO.File]::ReadAllBytes($catalog)[0..2] | Should -Be @(0xEF, 0xBB, 0xBF)
+    }
+
+    It 'takes a retired station off the map, a town with no other station too, and notes its place in its entry' {
+        $left = @('{ "version": 1, "places": [', ($placeLine -f ''), $solo, '] }') -join "`n"
+        [IO.File]::ReadAllText($placesPath) | Should -BeExactly "$left`n" -Because 'every other line stays as it was'
+        ($retired | Where-Object Title -eq 'Radio Gone').Place.name | Should -Be 'Iași'
+        $place = ($retired | Where-Object Title -eq 'Radio Last').Place
+        "$($place.name) $($place.region) $($place.country) $($place.lat) $($place.lon)" | Should -Be 'Abrud Alba RO 46.27 23.06'
+    }
+
+    It 'removes a station from the places wherever it stands, and never writes a file with anything else changed' {
+        $text = '{"version": 1, "places": [{"name": "A", "stations": ["1", "2", "3"]}, {"name": "B", "stations": ["4"]}]}'
+        Get-PlacesWithoutStation $text '1' | Should -BeExactly $text.Replace('"1", ', '')
+        Get-PlacesWithoutStation $text '3' | Should -BeExactly $text.Replace(', "3"', '')
+        Get-PlacesWithoutStation $text '4' | Should -BeExactly $text.Replace(', {"name": "B", "stations": ["4"]}', '')
+        Get-PlacesWithoutStation '{"version": 1, "places": [{"name": "B", "stations": ["4"]}]}' '4' | Should -BeExactly '{"version": 1, "places": []}'
+        Get-StationPlace $text '9' | Should -BeNullOrEmpty
+        { Get-PlacesWithoutStation $text.Replace('"3"', '"1"') '1' } | Should -Throw '*nothing was written*'
     }
 
     It 'retires nothing and counts no day when too many stations fail at once' {

@@ -678,17 +678,20 @@ Describe 'Publishing the refresh (Publish-Refresh.ps1: the release note, the pul
         Get-Content $conflict.Summary -Raw | Should -Match 'may need a rebase'
     }
 
-    It 'commits RetiredStations.json, and puts the trend of the last runs in the issue' {
+    It 'commits RetiredStations.json and StationPlaces.json, and puts the trend of the last runs in the issue' {
         $checkout = Initialize-Checkout 'trend'
         Set-Content -Path $urlReport -Encoding utf8 -Value @('Probed 3 stations; 1 failed twice; 0 fixed.', '', '## Retired (dead)', '', '| Station |', '| :--- |', '| Radio Iota |')
         Set-Content -Path (Join-Path $checkout.Folder 'RetiredStations.json') -Value '[]'
+        Set-Content -Path (Join-Path $checkout.Folder 'StationPlaces.json') -Value '{ "version": 1, "places": [] }'
         $metrics = Join-Path $checkout.Temp 'runs.jsonl'
         Set-Content -Path $metrics -Encoding utf8 -Value @(
             '{"Date":"2026-11-09","Probed":229,"Failing":9,"Fixed":1,"Unresolved":7,"Retired":0,"Restored":0,"Retries":2,"Stages":{"urls":600},"Sources":{"myradioonline":{"Queries":9,"Hits":1,"Milliseconds":900}}}'
             'not json'
             '{"Date":"2026-11-16","Probed":229,"Failing":8,"Fixed":0,"Unresolved":7,"Retired":1,"Restored":0,"Retries":0,"Stages":{"urls":540},"Sources":{"myradioonline":{"Queries":8,"Hits":0,"Milliseconds":800}}}')
         Invoke-Publish $checkout @{ StationCount = 1; MetricsPath = $metrics } | Out-Null
-        @(git --git-dir $checkout.Remote ls-tree -r --name-only automation/station-refresh) | Should -Contain 'RetiredStations.json'
+        $committed = @(git --git-dir $checkout.Remote ls-tree -r --name-only automation/station-refresh)
+        $committed | Should -Contain 'RetiredStations.json'
+        $committed | Should -Contain 'StationPlaces.json'
         $issue = Get-Content (Join-Path $checkout.Temp 'refresh-issue.md') -Raw
         $issue | Should -Match '## Trend'
         $issue | Should -Match '\| 2026-11-16 \| 229 \| 8 \| 0 \| 7 \| 1 \| 0 \| 0 \| 9 \|'

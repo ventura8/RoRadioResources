@@ -5,6 +5,7 @@ The station list of [RoRadio](https://github.com/ventura8/RoRadio), in one place
 | File | What it is |
 | :--- | :--- |
 | `RadioStationsData.json` | Every station: categories, and for each station its `GUID`, `Title`, `Url`, `ImageUrl`, `Description`. UTF-8 with BOM, LF (CRLF in a Windows checkout with `core.autocrlf`). |
+| `StationPlaces.json` | Where the stations are, for the app's station map: per town its `name`, `region`, `country`, `lat`, `lon` and the GUIDs of its `stations`. UTF-8 without BOM, one town a line. |
 | `RadioLogos/` | The station logos, one file per `ImageUrl` (the name exactly, case included: Pages is case-sensitive). PNG preferred, at most 400 px on the longest side, a few tens of KB. |
 | `scripts/Test-StationStreams.ps1` | Probes the streams and says which are `alive`, `dead`, `http-NNN` or `no-audio`. |
 | `scripts/Update-StationUrls.ps1` | Finds a verified current url for every broken station and writes it into the list. |
@@ -30,6 +31,21 @@ The station list of [RoRadio](https://github.com/ventura8/RoRadio), in one place
   `https://ventura8.github.io/RoRadioResources/RadioLogos/<ImageUrl>`. Apps older than that change (2.0.1, 1.6.x)
   only know their bundled logos: a station given a new `ImageUrl` shows no logo there until they update, so an
   existing logo is replaced in place (same file name) when it only needs refreshing.
+
+- **The places** (`StationPlaces.json`): RoRadio from 2.7.4 fetches them once a run, behind the station list, and
+  shows them when the map or the Radio page is next opened. Older apps and RoRadio 1.x never read the file.
+
+## Rules for editing the places
+
+- The apps refuse a file whole when one entry is wrong, and then keep the places they have. The tests check for
+  everything they refuse: a `version` other than 1, a town without a name, listed twice or with impossible
+  coordinates, a station listed twice.
+- `version` stays 1 until every app that should see the map reads another one. A new field needs no new version.
+- A name is shown as it is written here in every language of the app, so write it as the town itself does ("Iași").
+- Give a station only a place that is known. A station without one is counted under the map as not shown.
+- A station that leaves the list leaves this file too; the weekly refresh does that for the ones it retires.
+- RoRadio's `scripts/map/convert_station_places.py` writes the file from the researched list. A single town can be
+  corrected by hand: one line.
 
 ## Rules for editing the list
 
@@ -174,7 +190,7 @@ What the manual revival of 2026-09-29 (137 failing stations, two rounds) taught,
    128 px, logo-shaped and not blank; the same image for several stations is a placeholder and is not used. It is
    written as `<slug>.png`, at most 400 px. An existing logo is never replaced or renamed by the workflow.
 5. Runs the tests (`scripts/ci/Invoke-Tests.ps1`), then `Publish-Refresh.ps1` writes the release note
-   `docs/releases/<date>-refresh.md`, commits the list, the logos and the note to `automation/station-refresh`,
+   `docs/releases/<date>-refresh.md`, commits the list, the places, the logos and the note to `automation/station-refresh`,
    opens (or updates) a pull request whose body is the note (logos shown from that commit), squash-merges it, and
    asks Pages to rebuild.
 6. Keeps the issue **"Stations the weekly refresh could not fix"** current: the stations that need review, the
@@ -207,7 +223,9 @@ stations fail at once.
 - Its block leaves `RadioStationsData.json` and goes verbatim to `RetiredStations.json`, with:
   - its category, and the station it followed;
   - its last url and logo (the file stays in `RadioLogos/`, for when it comes back);
-  - since when it failed, when it was retired, and the evidence.
+  - since when it failed, when it was retired, and the evidence;
+  - its place (`Place`), which leaves `StationPlaces.json`. Restoring the station does not put it back on the map:
+    add its GUID to its town again by hand.
 - Retired stations are **rechecked** 30 days after retirement, then 60 days after that check, then 90, then 120.
   A recheck tries the old url and every source. A failed recheck is published too, so the next check waits.
 - A url that played in two probes **restores** the station. The old url gets a second probe of its own. The station
