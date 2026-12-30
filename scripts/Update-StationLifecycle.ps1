@@ -83,7 +83,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $Catalog = @($Catalog, (Join-Path $root 'RadioStationsData.json')) | Where-Object { $_ } | Select-Object -First 1
 $RetiredPath = @($RetiredPath, (Join-Path $root 'RetiredStations.json')) | Where-Object { $_ } | Select-Object -First 1
-$PlacesPath = @($PlacesPath, (Join-Path (Split-Path $Catalog -Parent) 'StationPlaces.json')) | Where-Object { $_ } | Select-Object -First 1
+if (-not $PlacesPath) { $PlacesPath = [IO.Path]::Combine((Split-Path $Catalog -Parent), 'StationPlaces.json') }
 . (Join-Path $PSScriptRoot 'lib/Catalog.ps1')
 . (Join-Path $PSScriptRoot 'lib/Resilience.ps1')
 $invariant = [Globalization.CultureInfo]::InvariantCulture

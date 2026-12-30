@@ -116,8 +116,11 @@ Describe 'StationPlaces.json' {
                     $number = $axis.Value -is [double] -or $axis.Value -is [long]
                     if (-not $number -or -not [double]::IsFinite($axis.Value) -or [Math]::Abs($axis.Value) -gt $axis.Limit) { "${town}: impossible coordinates" }
                 }
-                if (-not $place.stations) { "${town}: no station" }
+                if ($place.stations -isnot [array]) { "${town}: the stations are not a list" } elseif (-not $place.stations) { "${town}: no station" }
+                # What Get-PlacesWithoutStation relies on to take a retired station out without touching another line.
+                if (@($place.PSObject.Properties.Value) -match '[{}]') { "${town}: a brace in a text" }
                 foreach ($station in $place.stations) {
+                    if (-not $Text.Contains("`"$station`"")) { "${town}: $station is written with an escape" }
                     if ($Listed -cnotcontains $station) { "${town}: $station is not in the station list" }
                     if (-not $seen.Add($station)) { "${town}: $station has a place already" }
                 }
@@ -140,6 +143,9 @@ Describe 'StationPlaces.json' {
         @{ Problem = '*impossible coordinates'; Old = '23.06'; New = '"23.06"' }
         @{ Problem = '*impossible coordinates'; Old = '23.06'; New = 'null' }
         @{ Problem = '*no station'; Old = '"a"'; New = '' }
+        @{ Problem = '*not a list'; Old = '["a"]'; New = '"a"' }
+        @{ Problem = '*a brace in a text'; Old = '"Alba"'; New = '"Alba {1}"' }
+        @{ Problem = '*written with an escape'; Old = '"a"'; New = '"\u0061"' }
         @{ Problem = '*not in the station list'; Old = '"a"'; New = '"A"' }
         @{ Problem = '*has a place already'; Old = '"a"'; New = '"a", "a"' }
         @{ Problem = '*listed twice'; Old = '] }'; New = ', {"name": "Abrud", "region": "Alba", "country": "RO", "lat": 1, "lon": 1, "stations": ["b"]}] }' }

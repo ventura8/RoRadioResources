@@ -158,6 +158,23 @@ Describe 'Retiring stations that are gone (Update-StationLifecycle.ps1)' {
         { Get-PlacesWithoutStation $text.Replace('"3"', '"1"') '1' } | Should -Throw '*nothing was written*'
     }
 
+    It 'takes a list named without a folder' {
+        $folder = New-Item -ItemType Directory -Path (Join-Path $work 'bare')
+        Copy-Item $catalog (Join-Path $folder 'list.json')
+        Set-Content -Path (Join-Path $folder 'none.json') -Value '[]'
+        $startedIn = [Environment]::CurrentDirectory
+        Push-Location $folder
+        # As in a console opened there: .NET reads files from this folder, not from PowerShell's.
+        [Environment]::CurrentDirectory = "$folder"
+        try {
+            { Invoke-Lifecycle @{ Catalog = 'list.json'; RetiredPath = (Join-Path $folder 'retired.json'); StatePath = (Join-Path $folder 'failing.json'); ResultsPath = 'none.json'; Probed = 100; Date = '2026-12-16' } } | Should -Not -Throw
+        }
+        finally {
+            Pop-Location
+            [Environment]::CurrentDirectory = $startedIn
+        }
+    }
+
     It 'retires nothing and counts no day when too many stations fail at once' {
         $massState = Join-Path $work 'mass/failing.json'
         New-Item -ItemType Directory -Force -Path (Split-Path $massState) | Out-Null
