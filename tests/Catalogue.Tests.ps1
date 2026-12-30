@@ -66,9 +66,9 @@ Describe 'RadioStationsData.json' {
     }
 
     It 'spells <Name> as its stream does between songs (the apps take only the name itself as "no song")' -ForEach @(
-        @{ Name = 'Radio Guerrilla'; Url = 'http://live.guerrillaradio.ro:8010/guerrilla.aac' }
+        @{ Name = 'Radio Guerrilla'; Guid = 'b74e91d2-0fc0-4498-9d78-9a4a1cab8402' }
     ) {
-        @($stations | Where-Object Url -EQ $Url | ForEach-Object { $_.Title }) | Should -BeExactly $Name
+        @($stations | Where-Object GUID -EQ $Guid | ForEach-Object { $_.Title }) | Should -BeExactly $Name
     }
 
     It 'never gives two stations the same url' {
