@@ -2,7 +2,7 @@
 
 No station, url or logo changes.
 
-- `StationPlaces.json` is new: the towns of RoRadio's station map with their coordinates and stations. 435 of the 504
+- `StationPlaces.json` is new: the towns of RoRadio's station map with their coordinates and stations. 445 of the 504
   stations have a place, in 111 towns.
 - RoRadio 2.7.4, the first with the map, fetches it from here, so a town can be added or corrected without an app
   update. Older apps and RoRadio 1.x do not read it.
