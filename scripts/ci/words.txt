@@ -111,3 +111,7 @@ zizmor
 kilometre
 LRCLIB
 lrclib
+Abrud
+Iași
+Sălaj
+Zalău

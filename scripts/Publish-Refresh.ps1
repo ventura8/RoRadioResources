@@ -13,10 +13,10 @@
          unresolved and failing ones, the retired, restored and rechecked ones, the sources that could not be read,
          the refresh's own pull request when its CI fails, and the trend of the last runs (-MetricsPath). It is
          closed when there is nothing left.
-      3. When something changed: commits the list, RetiredStations.json, the logos and the note to -Branch on top of
-         the newest -Base (a base that moved is rebased onto), pushes it, opens (or updates) the pull request whose
-         body is the note with the logos read from that commit, and merges it when -Merge is set and the change is
-         small enough (-MaxUrls, -MaxLogos); otherwise it says why on the pull request.
+      3. When something changed: commits the list, RetiredStations.json, StationPlaces.json, the logos and the note to
+         -Branch on top of the newest -Base (a base that moved is rebased onto), pushes it, opens (or updates) the
+         pull request whose body is the note with the logos read from that commit, and merges it when -Merge is set
+         and the change is small enough (-MaxUrls, -MaxLogos); otherwise it says why on the pull request.
       4. When nothing changed and a refresh pull request from an earlier run is still open: closes it, since master
          needs nothing from it any more.
 
@@ -249,7 +249,7 @@ $title = "Refresh $UrlCount station url(s), $LogoCount logo(s), $StationCount st
 Invoke-Git @('config', 'user.name', 'github-actions[bot]') | Out-Null
 Invoke-Git @('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com') | Out-Null
 Invoke-Git @('switch', '-q', '-C', $Branch) | Out-Null
-$changed = @('RadioStationsData.json', 'RetiredStations.json', 'RadioLogos', $note) | Where-Object { Test-Path (Join-Path $RepositoryPath $_) }
+$changed = @('RadioStationsData.json', 'RetiredStations.json', 'StationPlaces.json', 'RadioLogos', $note) | Where-Object { Test-Path (Join-Path $RepositoryPath $_) }
 Invoke-Git (@('add') + $changed) | Out-Null
 Invoke-Git @('commit', '-q', '-m', $title) | Out-Null
 # master may have moved while the refresh ran: the commit is put on top of it, so the pull request does not conflict.

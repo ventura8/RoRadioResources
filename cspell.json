@@ -7,6 +7,7 @@
   "ignorePaths": [
     "RadioStationsData.json",
     "RetiredStations.json",
+    "StationPlaces.json",
     "docs/releases/**",
     "RadioLogos/**",
     "index.html",

@@ -98,6 +98,64 @@ Describe 'RetiredStations.json' {
     }
 }
 
+Describe 'StationPlaces.json' {
+    BeforeAll {
+        # What RoRadio's StationPlaces.Parse refuses: the app then ignores the whole file and keeps the places it has.
+        function Get-PlacesProblem([string]$Text, [string[]]$Listed) {
+            if ($Text.Length -gt 1MB) { 'the apps read at most 1 MB' }
+            $document = $Text | ConvertFrom-Json
+            if ($document.version -isnot [long] -or $document.version -ne 1) { "version is '$($document.version)', the apps read only 1" }
+            $towns = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            foreach ($place in $document.places) {
+                $town = "$($place.name), $($place.region), $($place.country)"
+                if ([string]::IsNullOrWhiteSpace($place.name) -or $place.name -cne $place.name.Trim() -or $place.name.Length -gt 100) { "${town}: no usable name" }
+                if ($place.country -cnotmatch '^[A-Z]{2}$') { "${town}: the country is not two capital letters" }
+                if (-not $towns.Add("$($place.country)|$($place.region)|$($place.name)")) { "${town}: listed twice" }
+                foreach ($axis in @{ Value = $place.lat; Limit = 90 }, @{ Value = $place.lon; Limit = 180 }) {
+                    $number = $axis.Value -is [double] -or $axis.Value -is [long]
+                    if (-not $number -or -not [double]::IsFinite($axis.Value) -or [Math]::Abs($axis.Value) -gt $axis.Limit) { "${town}: impossible coordinates" }
+                }
+                if ($place.stations -isnot [array]) { "${town}: the stations are not a list" } elseif (-not $place.stations) { "${town}: no station" }
+                # What Get-PlacesWithoutStation relies on to take a retired station out without touching another line.
+                if (@($place.PSObject.Properties.Value) -match '[{}]') { "${town}: a brace in a text" }
+                foreach ($station in $place.stations) {
+                    if (-not $Text.Contains("`"$station`"")) { "${town}: $station is written with an escape" }
+                    if ($Listed -cnotcontains $station) { "${town}: $station is not in the station list" }
+                    if (-not $seen.Add($station)) { "${town}: $station has a place already" }
+                }
+            }
+        }
+    }
+
+    It 'is a file the apps read: every station is in the list and has one place, with a name and possible coordinates' {
+        $text = [IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'StationPlaces.json'))
+        @(Get-PlacesProblem $text @($stations | ForEach-Object { $_.GUID })) | Should -BeNullOrEmpty
+        @(($text | ConvertFrom-Json).places).Count | Should -BeGreaterThan 50
+    }
+
+    It 'refuses what the apps would refuse (the check above, on known bad files): <Problem>' -ForEach @(
+        @{ Problem = '*read only 1'; Old = '"version": 1'; New = '"version": 2' }
+        @{ Problem = '*read only 1'; Old = '"version": 1'; New = '"version": "1"' }
+        @{ Problem = '*no usable name'; Old = '"Abrud"'; New = '" "' }
+        @{ Problem = '*two capital letters'; Old = '"RO"'; New = '""' }
+        @{ Problem = '*impossible coordinates'; Old = '46.27'; New = '96.27' }
+        @{ Problem = '*impossible coordinates'; Old = '23.06'; New = '"23.06"' }
+        @{ Problem = '*impossible coordinates'; Old = '23.06'; New = 'null' }
+        @{ Problem = '*no station'; Old = '"a"'; New = '' }
+        @{ Problem = '*not a list'; Old = '["a"]'; New = '"a"' }
+        @{ Problem = '*a brace in a text'; Old = '"Alba"'; New = '"Alba {1}"' }
+        @{ Problem = '*written with an escape'; Old = '"a"'; New = '"\u0061"' }
+        @{ Problem = '*not in the station list'; Old = '"a"'; New = '"A"' }
+        @{ Problem = '*has a place already'; Old = '"a"'; New = '"a", "a"' }
+        @{ Problem = '*listed twice'; Old = '] }'; New = ', {"name": "Abrud", "region": "Alba", "country": "RO", "lat": 1, "lon": 1, "stations": ["b"]}] }' }
+    ) {
+        $good = '{ "version": 1, "places": [{"name": "Abrud", "region": "Alba", "country": "RO", "lat": 46.27, "lon": 23.06, "stations": ["a"]}] }'
+        @(Get-PlacesProblem $good @('a', 'b')) | Should -BeNullOrEmpty
+        @(Get-PlacesProblem $good.Replace($Old, $New) @('a', 'b')) | Should -BeLike $Problem
+    }
+}
+
 Describe 'RadioLogos' {
     It 'has the file every ImageUrl names, with the same case (GitHub Pages is case-sensitive)' {
         $missing = @($stations | Where-Object { $_.ImageUrl -and $logoNames -cnotcontains $_.ImageUrl } | ForEach-Object { "$($_.Title): $($_.ImageUrl)" })
