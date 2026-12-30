@@ -214,12 +214,19 @@
     listening times in car search results.</p>
   <ul>
     <li>On Windows desktop, Linux, Android phones, tablets, TV and Wear OS, open Settings &rsaquo;
-      <em>Keep song history</em>. Choose <em>Clear recent songs</em> to keep your saved songs, or
-      <em>Clear saved songs</em> to remove the displayed saved songs while keeping recent plays (applying to
-      your account and synced devices when signed in, or to the paired phone and watch when signed out).
-      Turning history off while signed out deletes both lists after confirmation; while signed in, it clears
-      local recent songs and pauses sync while leaving saved songs in your account.</li>
-    <li>Android Auto uses the phone's library and Settings. A car with Android Automotive OS keeps its own local
+      <em>Keep song history</em>. Choose <em>Clear recent</em> (<em>Clear recent songs</em> before version
+      2.7.4) to remove the recent songs and keep your saved songs. From version 2.7.4 it also removes the recently
+      played stations, except on Wear OS, which keeps no such list. Choose <em>Clear saved songs</em> to remove the
+      displayed saved songs while keeping recent plays (applying to your account and synced devices when signed in,
+      or to the paired phone and watch when signed out).</li>
+    <li>In the same apps, turning history off deletes the recent songs, the recently played stations and the saved
+      songs after confirmation. <strong>While you are signed in, it also removes those saved songs from your account
+        and your synced devices</strong>, as soon as the app reaches the sync service. Sync itself stays on.</li>
+    <li>From version 2.7.4, RoRadio for Windows desktop, Linux and Android keeps up to 200 recently played stations on
+      the device, also after you close the app. While history is off, they last only until the app closes.</li>
+    <li>Android Auto uses the phone's library and Settings. The recent stations in the car's own list, in the
+      Android widget and in the Windows taskbar menu are separate short lists, which <em>Clear recent</em> does not
+      remove. A car with Android Automotive OS keeps its own local
       recent history and syncs saved songs when signed in; manage it in the car's Settings while parked.</li>
     <li>On Xbox and in the older Windows app, use <em>Clear recent songs</em> in Settings (or in <em>Recent
         songs</em> from the full-screen player) to keep saved songs, or turn off <em>Keep song history</em> in
