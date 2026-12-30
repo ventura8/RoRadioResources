@@ -65,6 +65,12 @@ Describe 'RadioStationsData.json' {
         Get-Duplicate @($stations | ForEach-Object { $_.Title.Trim().ToLowerInvariant() }) | Should -BeNullOrEmpty
     }
 
+    It 'spells <Name> as its stream does between songs (the apps take only the name itself as "no song")' -ForEach @(
+        @{ Name = 'Radio Guerrilla'; Guid = 'b74e91d2-0fc0-4498-9d78-9a4a1cab8402' }
+    ) {
+        @($stations | Where-Object GUID -EQ $Guid | ForEach-Object { $_.Title }) | Should -BeExactly $Name
+    }
+
     It 'never gives two stations the same url' {
         Get-Duplicate @($stations | ForEach-Object { $_.Url }) | Should -BeNullOrEmpty
     }
