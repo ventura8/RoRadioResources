@@ -654,14 +654,6 @@
             bottom: var(--system-bar);
         }
 
-        /*
-         * The bar leaves with the station: the idle screen goes down to the edge, or the last cover showed below it
-         * (Pixel Tablet, 2026-12-24). Only its content keeps above the bar's place.
-         */
-        body.touch #idle {
-            padding-bottom: var(--system-bar);
-        }
-
         /* Less height above the bar: the logo and the song's text a size smaller, so a long song still fits. */
         body.touch #station img {
             width: clamp(56px, 14vmin, 240px);

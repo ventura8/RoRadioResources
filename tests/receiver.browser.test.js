@@ -786,7 +786,7 @@ test('the receiver page in Chrome with the real Cast framework', { timeout: 3000
         await evaluate('document.body.classList.remove("touch")');
     });
 
-    await t.test('on a touch display the idle screen covers the last cover to the bottom edge, its text above the bar', async () => {
+    await t.test('on a touch display the idle screen covers the last cover to the bottom edge, its content in the middle', async () => {
         const m = media(origin, { title: 'Song', artist: 'Artist', cover: 'cover', logo: 'logo', customData: '' });
         await evaluate('document.body.classList.add("touch")');
         await evaluate(intercept('LOAD', loadRequest(m)));
@@ -800,13 +800,14 @@ test('the receiver page in Chrome with the real Cast framework', { timeout: 3000
                 box: [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round),
                 colour: getComputedStyle(element).backgroundColor,
                 onTop: [0.5, 0.75, 0.99].map((y) => document.elementFromPoint(innerWidth * 0.1, innerHeight * y).id),
-                text: document.getElementById('hint').getBoundingClientRect().bottom / innerHeight,
+                middle: (document.getElementById('appIcon').getBoundingClientRect().top + document.getElementById('hint').getBoundingClientRect().bottom) / 2 / innerHeight,
             };
         })()`);
         assert.deepEqual(idle.box, [0, 0, 0, 0]);
         assert.match(idle.colour, /^rgb\(/, 'opaque');
         assert.deepEqual(idle.onTop, ['idle', 'idle', 'idle']);
-        assert.ok(idle.text <= 0.72, `the text ends at ${(idle.text * 100).toFixed(1)} % of the height`);
+        // Kept above the bar's place, it stood far too high with no bar there (owner, 2026-12-30). It wanders by 1 %.
+        assert.ok(Math.abs(idle.middle - 0.5) <= 0.02, `the middle is at ${(idle.middle * 100).toFixed(1)} % of the height`);
         await evaluate('document.body.classList.remove("touch")');
     });
 
